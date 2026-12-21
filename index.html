@@ -1011,6 +1011,8 @@
     /* Gallery video wrapper */
     .g-video-wrap { position:relative; width:100%; height:100%; outline:1px solid rgba(242,237,229,0.12); }
     .g-video-cover { position:absolute; inset:0; z-index:1; cursor:default; }
+    .g-sound-prompt { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:2; background:rgba(10,10,10,.72); border:1px solid rgba(242,237,229,.35); color:var(--text); font-family:var(--f); font-size:10px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; padding:9px 16px; cursor:pointer; display:none; }
+    .g-sound-prompt.show { display:block; }
     #gallery.expanded .g-video-wrap { outline:none; }
 
     /* Hover preview iframe — dimensions set by JS to guarantee cover
@@ -2838,10 +2840,26 @@
     /* Mute / unmute toggle */
     gMuteBtn.addEventListener('click', () => {
       if (!currentPlayer) return;
-      isMuted = !isMuted;
-      currentPlayer.setMuted(isMuted).catch(() => {});
-      gMuteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
+      setSound(currentPlayer, isMuted);
     });
+
+    /* Turn sound on/off and sync the button + prompt with what the player really reports */
+    function syncSoundUI(player) {
+      if (player !== currentPlayer) return;
+      player.getMuted().then(m => {
+        if (player !== currentPlayer) return;
+        isMuted = m;
+        gMuteBtn.textContent = m ? 'Unmute' : 'Mute';
+        const prompt = gMedia.querySelector('.g-sound-prompt');
+        if (prompt) prompt.classList.toggle('show', m);
+      }).catch(() => {});
+    }
+    function setSound(player, on) {
+      const p = on
+        ? player.setVolume(1).then(() => player.setMuted(false))
+        : player.setMuted(true);
+      return p.catch(() => {}).then(() => syncSoundUI(player));
+    }
 
     /* Mobile description toggle */
     gDescMore.addEventListener('click', () => {
@@ -3450,6 +3468,7 @@
       });
       return vimeoAPIPromise;
     }
+    loadVimeoAPI();
 
     function renderGalleryItem(i, skipFade) {
       const item = gItems[i];
@@ -3481,11 +3500,16 @@
             const player = new Vimeo.Player(iframe);
             player.ready().then(() => {
               currentPlayer = player;
-              /* Try to unmute — mobile browsers may block this */
-              player.setMuted(false)
-                .then(() => { isMuted = false; gMuteBtn.textContent = 'Mute'; })
-                .catch(() => { isMuted = true;  gMuteBtn.textContent = 'Unmute'; });
-              player.setVolume(1).catch(() => {});
+              /* background=1 always starts muted and re-mutes when playback
+                 begins, so unmute on ready AND on the first play. Phones may
+                 block this; the button and "Tap for sound" prompt then show
+                 the real state so one tap turns sound on. */
+              player.on('volumechange', () => syncSoundUI(player));
+              setSound(player, true);
+              player.on('play', function onFirstPlay() {
+                player.off('play', onFirstPlay);
+                setSound(player, true);
+              });
               gMuteBtn.style.display = 'inline';
               iframe.style.opacity = '1';
               /* Keep loader until fade completes */
@@ -3497,11 +3521,21 @@
           const cover = document.createElement('div');
           cover.className = 'g-video-cover';
 
+          const soundPrompt = document.createElement('button');
+          soundPrompt.className = 'g-sound-prompt';
+          soundPrompt.type = 'button';
+          soundPrompt.textContent = 'Tap for sound';
+          soundPrompt.addEventListener('click', e => {
+            e.stopPropagation();
+            if (currentPlayer) setSound(currentPlayer, true);
+          });
+
           /* Double click on video → expand/collapse */
           cover.addEventListener('dblclick', () => setExpanded(!gallery.classList.contains('expanded')));
 
           wrap.appendChild(iframe);
           wrap.appendChild(cover);
+          wrap.appendChild(soundPrompt);
           gMedia.appendChild(wrap);
         } else if (item.src) {
           currentPlayer = null;
