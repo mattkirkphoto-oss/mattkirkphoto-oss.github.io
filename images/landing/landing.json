@@ -1,21 +1,21 @@
 {
   "photography": [
-    "images/photography/project-4/009.webp",
-    { "photo": "images/photography/project-1/005.webp", "position": "center top", "phonePosition": "25% center" },
-    { "photo": "images/photography/project-7/003.webp", "phonePosition": "90% center" },
-    { "photo": "images/photography/project-6/006.webp", "phonePosition": "44% center" },
-    { "photo": "images/photography/project-4/000.webp", "position": "center 10%" },
-    { "photo": "images/photography/project-3/000.webp", "phonePosition": "56% center" },
-    { "photo": "images/photography/project-8/002.webp", "phonePosition": "48% center" },
-    { "photo": "images/photography/project-4/003.webp", "position": "center 10%", "phonePosition": "38% center" }
+    { "photo": "images/photography/project-4/009.webp", "phonePosition": "46.1% 50%" },
+    { "photo": "images/photography/project-3/000.webp", "phonePosition": "50.6% 50%" },
+    { "photo": "images/photography/project-1/005.webp", "position": "100% 3.3%", "zoom": 1.05, "phonePosition": "27.6% 10.3%", "phoneZoom": 1 },
+    { "photo": "images/photography/project-7/003.webp", "position": "50% 100%", "phonePosition": "55.4% 100%", "phoneZoom": 1.12 },
+    { "photo": "images/photography/project-6/006.webp", "position": "50% 100%", "phonePosition": "45.8% 64.1%" },
+    { "photo": "images/photography/project-4/000.webp", "position": "50% 10%", "phonePosition": "27.8% 50%" },
+    { "photo": "images/photography/project-8/002.webp", "phonePosition": "50.2% 50%" },
+    { "photo": "images/photography/project-4/003.webp", "position": "53% 44.7%", "zoom": 1.1, "phonePosition": "44% 50%", "phoneZoom": 1 }
   ],
   "film": [
-    { "photo": "images/film/project-2/cover.webp", "phonePosition": "66% center" },
-    { "photo": "images/film/project-3/004.webp", "zoom": 1.34, "position": "40% center", "phonePosition": "46% center" },
-    { "photo": "images/film/project-4/010.webp", "position": "center 20%", "phonePosition": "73% center" },
-    { "photo": "images/film/project-2/004.webp", "zoom": 1.06, "phonePosition": "60% center" },
-    { "photo": "images/film/project-3/005.webp", "zoom": 1.34 },
-    { "photo": "images/film/project-4/001.webp", "phonePosition": "66% center" },
-    "images/film/project-1/cover.webp"
+    { "photo": "images/film/project-2/cover.webp", "phonePosition": "56.1% 50%" },
+    { "photo": "images/film/project-2/004.webp", "position": "63.6% 48.7%", "zoom": 1.06, "phonePosition": "47.6% 46.6%" },
+    { "photo": "images/film/project-4/010.webp", "position": "82.5% 20%", "phonePosition": "54% 50%" },
+    { "photo": "images/film/project-3/004.webp", "position": "28.1% 51.3%", "zoom": 1.33, "phonePosition": "39.2% 51.8%", "phoneZoom": 1.34 },
+    { "photo": "images/film/project-3/005.webp", "zoom": 1.34, "phonePosition": "51.6% 50.1%" },
+    { "photo": "images/film/project-4/001.webp", "phonePosition": "85.9% 50%" },
+    { "photo": "images/film/project-1/cover.webp", "phonePosition": "48.7% 50%" }
   ]
 }

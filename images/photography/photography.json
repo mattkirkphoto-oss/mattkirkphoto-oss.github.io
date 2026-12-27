@@ -3,18 +3,18 @@
   "groups": [
     {
       "title": "Fashion & Editorial",
-      "hero": "project-4",
+      "hero": { "project": "project-4", "position": "74.9% 0%", "zoom": 1.1, "phonePosition": "45.6% 12.4%" },
       "projects": ["project-8", "project-10"]
     },
     {
       "title": "Theatre",
-      "hero": { "project": "project-1", "position": "center top", "phonePosition": "25% center" },
+      "hero": { "project": "project-1", "position": "50% 0%", "phonePosition": "25% 50%" },
       "projects": ["project-6", "project-11", "project-12"]
     },
     {
       "title": "Events",
-      "hero": "project-7",
-      "projects": ["project-2", "project-3", "project-5", "project-9"]
+      "hero": "project-3",
+      "projects": ["project-2", "project-7", "project-5", "project-9"]
     }
   ]
 }
