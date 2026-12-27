@@ -19,13 +19,13 @@
   <meta name="theme-color" content="#0a0a0a">
 
   <!-- OpenGraph — controls link previews in iMessage, WhatsApp, Instagram DMs etc.
-       Once live: replace YOUR_DOMAIN with your domain.
-       Save a 1200×630px image as images/og-cover.jpg for the preview image. -->
+       The picture is images/og-cover.webp, 1200×630px. -->
   <meta property="og:type"        content="website">
   <meta property="og:title"       content="Matt Kirkham — Photographer &amp; Filmmaker">
   <meta property="og:description" content="Photography and film based in Cambridge.">
   <meta property="og:image"       content="https://mattkirkham.com/images/og-cover.webp">
   <meta property="og:url"         content="https://mattkirkham.com">
+  <link rel="canonical" href="https://mattkirkham.com/">
   <meta name="twitter:card"       content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -527,10 +527,10 @@
     #film-detail {
       position:fixed; inset:0; z-index:450;
       background:var(--bg);
-      opacity:0; pointer-events:none;
-      transition:opacity 0.5s var(--ease);
+      opacity:0; pointer-events:none; visibility:hidden;
+      transition:opacity 0.5s var(--ease), visibility 0s linear .5s;
     }
-    #film-detail.open { opacity:1; pointer-events:all; }
+    #film-detail.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity 0.5s var(--ease); }
     #fd-scroll {
       position:absolute; inset:0;
       overflow-y:auto; overflow-x:hidden;
@@ -950,9 +950,9 @@
 
     #gallery {
       position:fixed; inset:0; z-index:500; background:rgba(8,8,8,.98);
-      display:flex; flex-direction:column; opacity:0; pointer-events:none; transition:opacity .4s ease;
+      display:flex; flex-direction:column; opacity:0; pointer-events:none; visibility:hidden; transition:opacity .4s ease, visibility 0s linear .4s;
     }
-    #gallery.open { opacity:1; pointer-events:all; }
+    #gallery.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity .4s ease; }
     #g-head {
       flex-shrink:0; height:52px; padding:0 44px;
       display:flex; align-items:center; justify-content:space-between;
@@ -1180,10 +1180,10 @@
       background:rgba(8,8,8,.97);
       display:flex; flex-direction:column;
       align-items:center; justify-content:center; gap:16px;
-      opacity:0; pointer-events:none;
-      transition:opacity .35s ease;
+      opacity:0; pointer-events:none; visibility:hidden;
+      transition:opacity .35s ease, visibility 0s linear .35s;
     }
-    #grade-lightbox.open { opacity:1; pointer-events:all; }
+    #grade-lightbox.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity .35s ease; }
     #grade-lightbox-slider {
       width: min(90vw, 1200px, calc(75vh * 16 / 9));
       position:relative; overflow:hidden; background:var(--bg2);
@@ -1313,12 +1313,12 @@
       background:none; border:var(--line) solid var(--rule); border-radius:50%;
       width:40px; height:40px; cursor:pointer;
       display:flex; align-items:center; justify-content:center;
-      opacity:0; pointer-events:none;
-      transition:opacity .4s ease, border-color .25s;
+      opacity:0; pointer-events:none; visibility:hidden;
+      transition:opacity .4s ease, border-color .25s, visibility 0s linear .4s;
       color:var(--mid);
     }
     #back-top svg { display:block; }
-    #back-top.vis { opacity:1; pointer-events:all; }
+    #back-top.vis { opacity:1; pointer-events:all; visibility:visible; transition:opacity .4s ease, border-color .25s; }
     #back-top:hover { border-color:var(--mid); color:var(--text); }
 
     .fi { opacity:0; transform:translateY(20px); transition:opacity .8s ease, transform .8s ease; }
@@ -1755,7 +1755,7 @@
 
   <nav id="nav">
     <a href="#hero" class="nav-logo">Matt Kirkham</a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu">Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false">Menu</button>
   </nav>
 
   <!-- Mobile nav overlay — outside nav to avoid stacking context issues -->
@@ -1822,7 +1822,7 @@
   <div id="film-detail" role="dialog" aria-modal="true" aria-label="Film detail">
     <span id="fd-eyebrow">Works 03 / Film</span>
     <button id="fd-close">Close</button>
-    <div id="fd-scroll">
+    <div id="fd-scroll" tabindex="-1">
       <div id="fd-hero">
         <div id="fd-hero-media"></div>
         <div id="fd-hero-overlay">
@@ -1861,7 +1861,7 @@
 
   <!-- ── COLOUR GRADING ──────────────────────────────────── -->
   <!-- ── COLOUR GRADING LIGHTBOX ─────────────────────────── -->
-  <div id="grade-lightbox" role="dialog" aria-modal="true" aria-label="Colour grading comparison">
+  <div id="grade-lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="Colour grading comparison">
     <button id="grade-lightbox-close">Close</button>
     <div id="grade-lightbox-slider">
       <img class="grade-before-img" src="" alt="Before">
@@ -1903,7 +1903,7 @@
         </div>
 
         <div id="skills-toggle">
-          <button id="skills-btn">Skills &amp; Tools</button>
+          <button id="skills-btn" aria-expanded="false" aria-controls="skills-panel">Skills &amp; Tools</button>
           <div id="skills-panel">
             <div class="skills-group">
               <span class="skills-label">Skills</span>
@@ -1939,24 +1939,24 @@
       </div>
       <div class="contact-r">
         <a href="https://instagram.com/mattkirkhamphoto" class="social-a" target="_blank" rel="noopener noreferrer">@mattkirkhamphoto</a>
-        <p class="copy">&copy; 2026 Matt Kirkham</p>
+        <p class="copy">&copy; <span id="copy-year">2026</span> Matt Kirkham</p>
       </div>
     </div>
   </footer>
 
-  <div id="gallery" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div id="gallery" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="g-title">
     <div id="g-head">
       <span id="g-title"></span>
       <span id="g-meta"></span>
-      <button id="g-close">Close</button>
+      <button id="g-close" type="button">Close</button>
     </div>
     <div id="g-sheet" tabindex="-1"></div>
     <div id="g-desc"></div>
     <button id="g-desc-more" aria-label="Toggle description">Read more</button>
     <div id="g-stage">
-      <button class="g-arrow" id="g-prev">&#8592;</button>
+      <button class="g-arrow" id="g-prev" aria-label="Previous">&#8592;</button>
       <div id="g-media"></div>
-      <button class="g-arrow" id="g-next">&#8594;</button>
+      <button class="g-arrow" id="g-next" aria-label="Next">&#8594;</button>
       <button id="g-collapse-btn">Collapse</button>
     </div>
     <div id="g-thumbs"></div>
@@ -2033,7 +2033,7 @@
            { "vimeo": "VIMEO_ID" }
          ]
        }
-       cover.jpg in the same folder is always the grid thumbnail.
+       cover.webp in the same folder is the grid thumbnail, unless "cover" names another.
        Images appear in gallery in the order listed.
 
        ── FILM-ONLY EXTENDED FIELDS ──────────────────────────
@@ -2149,7 +2149,7 @@
         });
         return {
           folder,
-          cover:         folder + (meta.cover || 'cover.jpg'),
+          cover:         folder + (meta.cover || 'cover.webp'),
           title:         meta.title       || '',
           titleMark:     meta.titleMark ? folder + meta.titleMark : '',
           /* Optional separate composition for the centred hero context.
@@ -2219,6 +2219,7 @@
 
     /* ── TAB TITLE + GRAIN PAUSE ── */
     document.title = 'MATT KIRKHAM';
+    document.getElementById('copy-year').textContent = new Date().getFullYear();
     document.addEventListener('visibilitychange', () => {
       /* Pause grain animation when tab is hidden — no point animating off-screen */
       document.getElementById('grain').style.animationPlayState =
@@ -2369,9 +2370,17 @@
         navOverlay.appendChild(a);
       });
 
+      /* The menu covers the bar, so it needs a Close of its own, in the same place */
+      const shut = document.createElement('button');
+      shut.type = 'button'; shut.className = 'nav-toggle'; shut.textContent = 'Close';
+      shut.style.cssText = 'position:absolute;top:0;right:12px;height:56px;padding:0 14px;opacity:.85';
+      shut.addEventListener('click', () => { closeNav(); toggle.focus({ preventScroll:true }); });
+      navOverlay.appendChild(shut);
+
       document.body.appendChild(navOverlay);
       document.body.style.overflow = 'hidden';
-      toggle.textContent = 'Close';
+      toggle.setAttribute('aria-expanded', 'true');
+      shut.focus({ preventScroll:true });
     }
 
     function closeNav() {
@@ -2379,8 +2388,9 @@
       document.body.removeChild(navOverlay);
       navOverlay = null;
       document.body.style.overflow = '';
-      toggle.textContent = 'Menu';
+      toggle.setAttribute('aria-expanded', 'false');
     }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && navOverlay) { closeNav(); toggle.focus({ preventScroll:true }); } });
 
     toggle.addEventListener('click', e => {
       e.stopPropagation();
@@ -2396,6 +2406,7 @@
     skillsBtn.addEventListener('click', () => {
       const open = skillsPanel.classList.toggle('open');
       skillsBtn.classList.toggle('open', open);
+      skillsBtn.setAttribute('aria-expanded', open);
     });
 
     /* ── GRADING TOGGLE ── */
@@ -2827,6 +2838,8 @@
     }
 
     function initGradeSlider(slider) {
+      if (slider.dataset.ready) return;   /* already set up */
+      slider.dataset.ready = '1';
       const afterImg = slider.querySelector('.grade-after-img');
       const handle   = slider.querySelector('.grade-handle');
       let dragging = false;
@@ -2859,6 +2872,54 @@
     loadGrading();
     const siteReady = init();
 
+    /* ── SCREENS THAT OPEN OVER THE SITE ──
+       Film pages, the video and stills viewer, and the grading comparison.
+       Close, Esc and the browser's Back button all close the top one only, and
+       the keyboard stays inside it. The photography pages do the same with
+       their own history steps, see PROJECT PAGE. */
+    const layerFrom = [];   /* what was in use before each one opened */
+    let layerBusy = false;
+    const layerList = () => [
+      [gradeLightbox, closeGradeLightbox],
+      [gallery, closeGallery],
+      [filmDetail, closeFilmDetail]
+    ].filter(([el]) => el.classList.contains('open'));
+    /* Everything behind the top screen is out of reach of the keyboard */
+    function syncLayers() {
+      const top = layerList()[0]?.[0];
+      landingRest.forEach(el => { el.inert = !!top && el !== top; });
+    }
+    /* The site stays where it was behind an open screen. Without this the browser can
+       jump back to the top of a section when the screen is closed. */
+    function keepPlace() { history.scrollRestoration = 'manual'; }
+    window.addEventListener('popstate', () => setTimeout(() => { if (!layerList().length) history.scrollRestoration = 'auto'; }, 200));
+    function openLayer(name, focusOn) {
+      layerFrom.push(document.activeElement);
+      layerBusy = false;
+      syncLayers();
+      focusOn.focus({ preventScroll:true });
+      keepPlace();
+      history.pushState({ layer:name }, '');
+    }
+    function layerBack() {
+      if (layerBusy || !layerList().length) return;
+      layerBusy = true;
+      history.back();
+    }
+    window.addEventListener('popstate', e => {
+      const top = layerList()[0];
+      if (top && !(top[0] === gallery && gallery.classList.contains('has-sheet'))) {
+        e.stopImmediatePropagation();
+        layerBusy = false;
+        top[1]();
+        curOff();
+        const from = layerFrom.pop();
+        if (from && from !== document.body) from.focus({ preventScroll:true });
+      } else if (!top && e.state && e.state.layer) {
+        e.stopImmediatePropagation();   /* Forward button after closing one: nothing to reopen */
+      }
+    });
+
     /* ── GRADING LIGHTBOX ── */
     const gradeLightbox      = document.getElementById('grade-lightbox');
     const gradeLightboxSlider = document.getElementById('grade-lightbox-slider');
@@ -2877,19 +2938,21 @@
       gradeLightbox.classList.add('open');
       document.body.style.overflow = 'hidden';
       initGradeSlider(gradeLightboxSlider);
+      openLayer('grade', gradeLightbox);
     }
 
     function closeGradeLightbox() {
       gradeLightbox.classList.remove('open');
       document.body.style.overflow = '';
+      syncLayers();
     }
 
-    gradeLightboxClose.addEventListener('click', closeGradeLightbox);
+    gradeLightboxClose.addEventListener('click', layerBack);
     gradeLightbox.addEventListener('click', e => {
-      if (e.target === gradeLightbox) closeGradeLightbox();
+      if (e.target === gradeLightbox) layerBack();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && gradeLightbox.classList.contains('open')) closeGradeLightbox();
+      if (e.key === 'Escape' && gradeLightbox.classList.contains('open')) layerBack();
     });
 
     /* Delegate expand button clicks from grading grid */
@@ -3730,6 +3793,7 @@
       filmDetail.classList.add('open');
       document.body.style.overflow = 'hidden';
       fdScroll.scrollTop = 0;
+      openLayer('film', fdScroll);
     }
 
     function closeFilmDetail() {
@@ -3745,6 +3809,7 @@
       if (!gallery.classList.contains('open')) {
         document.body.style.overflow = '';
       }
+      syncLayers();
     }
 
     function navigateFilmDetail(delta) {
@@ -3759,13 +3824,13 @@
       }, 260);
     }
 
-    fdClose.addEventListener('click', closeFilmDetail);
+    fdClose.addEventListener('click', layerBack);
     fdPrev.addEventListener('click', () => navigateFilmDetail(-1));
     fdNext.addEventListener('click', () => navigateFilmDetail(1));
     document.addEventListener('keydown', e => {
       if (!filmDetail.classList.contains('open')) return;
       if (gallery.classList.contains('open')) return; /* let gallery handle keys */
-      if (e.key === 'Escape')     closeFilmDetail();
+      if (e.key === 'Escape')     layerBack();
       if (e.key === 'ArrowRight') navigateFilmDetail(1);
       if (e.key === 'ArrowLeft')  navigateFilmDetail(-1);
     });
@@ -4132,6 +4197,7 @@
       gallery.classList.add('open');
       gSheet.scrollTop = 0;
       gSheet.focus({ preventScroll:true });
+      keepPlace();
       history.pushState({ gallery:'project' }, '');
     }
     /* Going in and out of the viewer, the photo itself grows or shrinks from
@@ -4232,7 +4298,7 @@
     /* One step back. Goes through the browser's history so the page and the
        Back button never disagree. */
     function galleryBack() {
-      if (!gallery.classList.contains('has-sheet')) { closeGallery(); return; }
+      if (!gallery.classList.contains('has-sheet')) { layerBack(); return; }
       if (sheetBusy) return;
       sheetBusy = true;
       history.back();
@@ -4301,9 +4367,10 @@
       renderGalleryItem(0, true);
       gallery.classList.remove('sheet', 'has-sheet');
       gClose.textContent = 'Close';
-      if (el.dataset.section === 'photography') openSheet(p, el);
       gallery.classList.add('open');
       document.body.style.overflow = 'hidden';
+      if (el.dataset.section === 'photography') { openSheet(p, el); syncLayers(); }
+      else openLayer('gallery', gallery);
     }
 
     /* Load Vimeo Player API on demand — used to unmute background=1 players */
@@ -4485,9 +4552,10 @@
       if (!filmDetail.classList.contains('open')) {
         document.body.style.overflow = '';
       }
+      syncLayers();
     }
     gClose.addEventListener('click', galleryBack);
-    gallery.addEventListener('click', e => { if (e.target===gallery) closeGallery(); });
+    gallery.addEventListener('click', e => { if (e.target===gallery) galleryBack(); });
 
     /* ── LANDING ──
        Shows when the page opens without a section in the address. Links
