@@ -1468,6 +1468,30 @@
       .landing-title { padding:.28em .6em; }   /* keeps the two-line title apart from the next */
       .landing-stage img { object-position:var(--posm, center) !important; }
     }
+    /* Phones and tablets. Safari cuts fixed elements off above its floating
+       toolbar, so here the landing is part of the page instead (the script keeps
+       it level with the screen) and the picture carries on behind the toolbar.
+       The titles and project name keep to the part above it. */
+    @media (hover: none) and (pointer: coarse) {
+      #landing { position:absolute; top:0; bottom:auto; height:100vh; height:calc(100lvh + env(safe-area-inset-bottom)); }
+      .landing-titles { bottom:auto; height:100vh; height:100svh; }
+      #landing.open ~ * { visibility:hidden; }
+      body:has(#landing.open) #grain { display:none; }
+      /* With no mouse to point with, the lit title needs to stand out more,
+         and the one that is tapped most of all */
+      .landing-title { position:relative; transition:color .6s ease, opacity .6s ease; opacity:.5; }
+      .landing-title.on { opacity:1; }
+      .landing-title::after {
+        content:""; position:absolute; left:50%; bottom:0; width:64px; height:1px; margin-left:-32px;
+        background:var(--text); transform:scaleX(0); transition:transform .6s var(--ease);
+      }
+      .landing-title.on::after { transform:scaleX(.5); }
+      .landing-titles.picked .landing-title { opacity:0; transition-duration:.2s; }
+      .landing-titles.picked .landing-title.on { opacity:1; }
+      .landing-titles.picked .landing-title.on span { scale:1.06; transition-duration:.35s; }
+      .landing-titles.picked .landing-title.on::after { transform:scaleX(2.2); transition-duration:.35s; }
+      .landing-titles.picked .landing-cap { opacity:0; }
+    }
     /* Respect OS-level reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -3882,6 +3906,15 @@
       setTimeout(() => { if (left !== landingSides[landingSide]) changeLandingImage(left, true); }, LANDING_FADE + 200);
     }
 
+    /* Matches the phone styles, where the landing is part of the page */
+    const landingInPage = window.matchMedia('(hover: none) and (pointer: coarse)');
+    let landingPut = 0;   /* keeps it level while it is open or fading out, then parks it */
+    function placeLanding() {
+      if (!landingInPage.matches) { landing.style.top = ''; return; }
+      if (landing.classList.contains('open') || landingPut) landing.style.top = window.scrollY + 'px';
+    }
+    window.addEventListener('scroll', placeLanding, { passive:true });
+
     function showLanding() {
       if (landing.classList.contains('open')) return;
       if (gallery.classList.contains('open')) closeGallery();
@@ -3891,9 +3924,11 @@
       landingChosen = false;
       landingNext = landingSide;
       landingSince = performance.now();
-      landingTitles.classList.remove('gone');
+      landingTitles.classList.remove('gone', 'picked');
       landingSides.forEach((s, k) => { s.link.classList.toggle('on', k === landingSide); loadLandingSide(s); });
       landing.classList.add('open');
+      if (landingInPage.matches) window.scrollTo({ top:0, behavior:'instant' });
+      placeLanding();
       landingRest.forEach(el => { el.inert = true; });
       document.body.style.overflow = 'hidden';
       clearInterval(landingTimer);
@@ -3905,6 +3940,8 @@
       clearInterval(landingTimer);
       clearTimeout(landingTurn);
       landing.classList.remove('open');
+      clearTimeout(landingPut);
+      landingPut = setTimeout(() => { landingPut = 0; if (!landing.classList.contains('open')) landing.style.top = ''; }, 500);
       landingRest.forEach(el => { el.inert = false; });
       document.body.style.overflow = '';
       curOff();
@@ -3946,17 +3983,19 @@
         clearTimeout(landingTurn);
         showLandingSide(i);
         landingChosen = true;
-        landingTitles.classList.add('gone');
+        /* On touch screens the tapped title lights up for a moment first */
+        landingTitles.classList.add(landingInPage.matches ? 'picked' : 'gone');
         const hash = side.link.getAttribute('href');
         /* Also wait for the project grids, so the section is at its final position */
         await Promise.all([
-          new Promise(r => setTimeout(r, landingCalm ? 0 : 400)),
+          new Promise(r => setTimeout(r, landingCalm ? 0 : landingInPage.matches ? 500 : 400)),
           Promise.race([siteReady, new Promise(r => setTimeout(r, 2500))])
         ]);
         if (!landing.classList.contains('open')) return;
         history.pushState(null, '', hash);
         hideLanding();
         document.querySelector(hash).scrollIntoView({ behavior: 'instant' });
+        placeLanding();
       });
     });
 
