@@ -27,6 +27,8 @@ says in its project.json. To use a different photo for the hero, write:
 OPTIONAL EXTRAS, for framing the hero. Put them inside the same { }:
     "position": "center 30%"          which part stays in view
     "phonePosition": "70% center"     the same, on phones
+    "zoom": 1.3                       crops in closer (1 is normal)
+    "phoneZoom": 1.3                  the same, on phones
 
 RULES
 - Put a comma after every item in a list except the last one.

@@ -1503,7 +1503,138 @@
       #grain { display: none; }
     }
 
-  </style>
+      /* ── PHOTOGRAPHY: statement, groups, project page ── */
+    #photography .section-inner { padding-bottom:64px; }
+    .ph-intro { display:grid; grid-template-columns:1fr 2.4fr; gap:44px; }
+    .ph-label { font-size:9px; font-weight:300; letter-spacing:.35em; text-transform:uppercase; color:var(--mid); padding-top:10px; }
+    .ph-statement { font-size:clamp(18px,1.9vw,27px); font-weight:200; line-height:1.6; color:var(--text); max-width:30em; }
+    .ph-jump { display:flex; flex-wrap:wrap; gap:14px 40px; margin-top:40px; }
+    .ph-jump a { font-size:10px; font-weight:300; letter-spacing:.24em; text-transform:uppercase; color:var(--text); text-decoration:none; opacity:.7; padding:6px 0; border-bottom:1px solid var(--rule); transition:opacity .3s, border-color .3s; }
+    .ph-jump a:hover { opacity:1; border-color:var(--text); }
+    .ph-hero { display:block; position:relative; width:100%; height:calc(100vh - 56px); height:calc(100svh - 56px); min-height:460px; overflow:hidden; border:0; padding:0; background:var(--bg2); color:var(--text); font-family:var(--f); text-align:left; cursor:none; }
+    .ph-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 2.4s cubic-bezier(.2,.6,.2,1); }
+    .ph-hero img, .pv-lead .pv-frame img { object-position:var(--pos, center); transform-origin:var(--pos, center); scale:var(--zoom, 1); }
+    @media (orientation:portrait) { .ph-hero img, .pv-lead .pv-frame img { object-position:var(--posm, center); transform-origin:var(--posm, center); scale:var(--zoomm, 1); } }
+    .ph-plain { max-width:1440px; margin:0 auto; padding:64px 44px 0; }
+    .ph-hero:hover img { transform:scale(1.025); }
+    .ph-hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, #0a0a0a 4px, rgba(10,10,10,.9) 7%, rgba(10,10,10,.62) 20%, rgba(10,10,10,.2) 42%, transparent 65%); }
+    .ph-hero-text { position:absolute; z-index:1; left:44px; right:44px; bottom:40px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+    .ph-hero-text .section-title { line-height:1.3; }
+    .ph-hero-by { font-size:10px; font-weight:300; letter-spacing:.2em; text-transform:uppercase; line-height:2; flex-shrink:0; }
+    .ph-hero-by small { display:block; font-size:9px; opacity:.72; }
+    .ph-group { scroll-margin-top:56px; }
+    .ph-cards { max-width:1440px; margin:0 auto; padding:48px 44px 110px; }
+    .ph-cards.three { grid-template-columns:repeat(3,1fr); }
+
+    #g-sheet { display:none; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#3a3632 transparent; }
+    #gallery.sheet #g-sheet { display:block; }
+    #gallery.sheet:not(.growing) #g-stage, #gallery.sheet:not(.growing) #g-thumbs, #gallery.sheet:not(.growing) #g-foot,
+    #gallery.has-sheet #g-desc, #gallery.has-sheet #g-desc-more { display:none; }
+    .pv-frame { position:relative; display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; }
+    .pv-frame img { display:block; width:100%; height:auto; }
+    .pv-title { font-size:clamp(22px,3.5vw,46px); font-weight:200; letter-spacing:.2em; line-height:1.35; text-transform:uppercase; overflow-wrap:break-word; }
+    .pv-text { font-size:14px; font-weight:300; line-height:1.9; color:var(--text); opacity:.85; max-width:44em; }
+    .pv-meta { font-size:9px; font-weight:300; letter-spacing:.28em; text-transform:uppercase; color:var(--mid); }
+    .pv-in { animation:pv-in .7s var(--ease) both; }
+    @keyframes pv-in { from { opacity:0; } }
+
+    /* Opening photo */
+    .pv-lead { position:relative; height:calc(100vh - 52px); height:calc(100svh - 52px); }
+    .pv-lead .pv-frame, .pv-lead img { height:100%; object-fit:cover; }
+    @media (min-aspect-ratio:1/1) { .pv-lead .pv-frame.tall img { object-fit:contain; } }
+    .pv-lead::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, #080808 4px, rgba(8,8,8,.9) 7%, rgba(8,8,8,.62) 20%, rgba(8,8,8,.2) 42%, transparent 60%); pointer-events:none; }
+    .pv-lead-text { position:absolute; z-index:1; left:44px; right:44px; bottom:40px; pointer-events:none; }
+    .pv-lead-text .pv-meta { display:block; margin-top:12px; color:var(--text); opacity:.8; }
+
+    /* One large photo, the rest small beside it */
+    .pv-split { display:grid; grid-template-columns:2.1fr 1fr; gap:44px; height:100%; padding:36px 44px; }
+    .pv-big { position:relative; min-height:0; }
+    .pv-big .pv-frame { position:absolute; inset:0; height:100%; }
+    .pv-big img { position:absolute; inset:0; width:auto; height:auto; max-width:100%; max-height:100%; opacity:0; transition:opacity .45s ease; }
+    .pv-big img.on { opacity:1; }
+    .pv-side { min-height:0; overflow-y:auto; scrollbar-width:none; }
+    .pv-side .pv-title { font-size:clamp(18px,1.8vw,26px); }
+    .pv-side .pv-meta { display:block; margin:12px 0 18px; }
+    .pv-side .pv-text { font-size:13px; }
+    .pv-thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:32px; }
+    .pv-thumbs img { aspect-ratio:3/2; object-fit:cover; opacity:.45; transition:opacity .3s; }
+    .pv-thumbs .on img, .pv-thumbs .pv-frame:hover img { opacity:1; }
+
+    .pv-split { height:calc(100vh - 52px); height:calc(100svh - 52px); padding-top:64px; }
+
+    /* Hairlines, matching the original site: thin line round every photo, brighter on the selected one, rules between blocks */
+    .ph-hero { border-top:1px solid var(--rule); }
+    .ph-hero-by { align-self:stretch; border-top:1px solid var(--rule); padding-top:14px; }
+    .pv-frame img { outline:1px solid rgba(242,237,229,.1); outline-offset:-1px; transition:outline-color .3s ease; }
+    .pv-frame:hover img { outline-color:rgba(242,237,229,.28); }
+    .pv-lead .pv-frame img { outline:none; }
+    .pv-lead-text .pv-meta { border-top:1px solid rgba(242,237,229,.2); padding-top:14px; margin-top:16px; }
+    .pv-thumbs img { transition:opacity .3s, outline-color .3s; }
+    .pv-thumbs .on img { outline-color:rgba(242,237,229,.55); }
+    .pv-side .pv-text { border-top:1px solid var(--rule); padding-top:18px; }
+    .pv-side .pv-thumbs { border-top:1px solid var(--rule); padding-top:22px; margin-top:26px; }
+
+    @media (max-width:900px) {
+      .ph-intro { grid-template-columns:1fr; gap:18px; }
+      .ph-jump { margin-top:28px; gap:12px 26px; }
+      .ph-hero { height:78svh; }
+      .ph-hero-text { left:20px; right:20px; bottom:26px; flex-direction:column; align-items:flex-start; gap:12px; }
+      .ph-hero-by { text-align:left; }
+      .ph-cards, .ph-cards.three { grid-template-columns:1fr; padding:32px 20px 72px; }
+      .pv-lead { height:78svh; }
+      .pv-lead-text { left:20px; right:20px; bottom:26px; }
+      .pv-split { display:flex; flex-direction:column; gap:22px; height:auto; padding:0 0 40px; }
+      .pv-big { position:sticky; top:0; z-index:1; width:100%; aspect-ratio:3/2; background:#080808; }
+      .pv-big img { margin:0 auto; }
+      .pv-side { overflow:visible; padding:0 20px; }
+      .pv-split { height:auto; padding-top:0; }
+
+    }
+    #gallery.has-sheet { background:#080808; }
+
+    /* Stop the photos 2px short of the edge, under the solid end of the fade, so no sliver shows */
+    .ph-hero { background:var(--bg); }
+    .ph-hero img, .pv-lead .pv-frame img { height:calc(100% - 2px); }
+    #g-sheet:focus { outline:none; }
+    .pv-split { box-sizing:border-box; }
+    .pv-lead-row, .pv-side-top { display:flex; justify-content:space-between; gap:20px; }
+    .pv-lead-row { border-top:1px solid rgba(242,237,229,.2); padding-top:14px; margin-top:16px; }
+    .pv-lead-text .pv-lead-row .pv-meta { border:0; padding:0; margin:0; transition:opacity .3s; }
+    .pv-lead:hover .pv-lead-row .pv-meta:last-child { opacity:1; }
+    .pv-side .pv-side-top .pv-meta { margin:0 0 16px; }
+    .pv-big .pv-frame { touch-action:pan-y; }
+    .pv-big img { transition:opacity .45s ease, outline-color .3s ease; }
+    /* While a photo grows or shrinks, the project page lies over the viewer and the two cross-fade */
+    #gallery.growing #g-sheet { display:block; position:absolute; top:52px; left:0; right:0; bottom:0; z-index:4; pointer-events:none; }
+    .g-fly { position:fixed; z-index:6; object-fit:cover; pointer-events:none; }
+    #gallery.has-sheet #g-media { transition:opacity .22s ease, padding .35s ease; }
+    /* Small movements, in the same style as the rest of the site */
+    .g-ghost { position:absolute; object-fit:contain; pointer-events:none; }
+    .ph-hero-by small { display:flex; align-items:center; gap:14px; transition:opacity .3s; }
+    .ph-hero-by small::after { content:''; width:26px; height:1px; background:currentColor; transition:width .4s var(--ease); }
+    .ph-hero:hover .ph-hero-by small, .ph-hero:focus-visible .ph-hero-by small { opacity:1; }
+    .ph-hero:hover .ph-hero-by small::after, .ph-hero:focus-visible .ph-hero-by small::after { width:56px; }
+    .pv-lead { overflow:hidden; }
+    .pv-lead .pv-frame img { animation:pv-settle 1.8s cubic-bezier(.2,.6,.2,1) both; }
+    @keyframes pv-settle { from { transform:scale(1.045); } }
+    .pv-lead .pv-title, .pv-lead-row { animation:pv-rise .9s .15s var(--ease) both; }
+    .pv-lead-row { animation-delay:.3s; }
+    @keyframes pv-rise { from { opacity:0; transform:translateY(16px); } }
+    .pv-see i { display:inline-block; font-style:normal; margin-left:6px; transition:transform .4s var(--ease); }
+    .pv-lead:hover .pv-see i { transform:translateY(4px); }
+    .pv-side-top, .pv-side .pv-text, .pv-thumbs .pv-frame { opacity:0; transform:translateY(14px); transition:opacity .6s ease var(--d, 0ms), transform .6s var(--ease) var(--d, 0ms); }
+    .pv-side .pv-text { --d:70ms; }
+    .vis .pv-side-top, .vis .pv-thumbs .pv-frame { opacity:1; transform:none; }
+    .pv-split.vis .pv-side .pv-text { opacity:.85; transform:none; }
+    .pv-thumbs .pv-frame { overflow:hidden; }
+    .pv-thumbs .pv-frame img { outline:none; transition:opacity .3s ease, transform .95s ease; }
+    .pv-thumbs .pv-frame::after { content:''; position:absolute; inset:0; border:1px solid rgba(242,237,229,.1); transition:border-color .3s ease; pointer-events:none; }
+    .pv-thumbs .pv-frame:hover img { transform:scale(1.05); }
+    .pv-thumbs .pv-frame:hover::after { border-color:rgba(242,237,229,.28); }
+    .pv-thumbs .pv-frame.on::after { border-color:rgba(242,237,229,.55); }
+    .pv-thumbs .pv-frame:focus-visible { outline:1px solid rgba(242,237,229,.55); outline-offset:3px; }
+    @media (prefers-reduced-motion: reduce) { .pv-in, .pv-lead .pv-frame img, .pv-lead .pv-title, .pv-lead-row { animation:none; } .ph-hero img, .pv-big img { transition:none; } }
+</style>
 </head>
 <body>
 
@@ -1587,8 +1718,15 @@
         <h2 class="section-title">Photography</h2>
         <span class="section-idx">WORKS 01</span>
       </div>
-      <div class="project-grid" id="grid-photography"></div>
+      <div class="ph-intro fi">
+        <span class="ph-label">Statement</span>
+        <div>
+          <p class="ph-statement" id="ph-statement"></p>
+          <nav class="ph-jump" id="ph-jump" aria-label="Photography groups"></nav>
+        </div>
+      </div>
     </div>
+    <div id="grid-photography"></div>
   </section>
 
   <section id="videography" class="work-section">
@@ -1744,6 +1882,7 @@
       <span id="g-meta"></span>
       <button id="g-close">Close</button>
     </div>
+    <div id="g-sheet" tabindex="-1"></div>
     <div id="g-desc"></div>
     <button id="g-desc-more" aria-label="Toggle description">Read more</button>
     <div id="g-stage">
@@ -1771,7 +1910,10 @@
        To add a project:
          1. Create a folder under images/photography/, images/videography/,
             or images/film/ and upload your files.
-         2. Add one line here with the folder path.
+         2. Videography and film: add one line here with the folder path.
+            Photography: add the folder's name to a group in
+            images/photography/photography.json instead (see the README there).
+            The photography list below is only a fallback for that file.
 
        Everything else — title, caption, year, description, image order —
        lives in a project.json file inside each folder. See below.
@@ -1983,7 +2125,8 @@
 
     async function init() {
       await Promise.all(['photography', 'videography', 'film'].map(async section => {
-        const projects = await Promise.all(PROJECTS_DEF[section].map(fetchProject));
+        const folders  = section === 'photography' ? await readPhotoList() : PROJECTS_DEF[section];
+        const projects = await Promise.all(folders.map(fetchProject));
         resolvedProjects[section] = projects.filter(Boolean);
         if (section === 'film') { renderFilmList(); }
         else renderGrid(section);
@@ -2199,7 +2342,7 @@
       if (!grid) return;
       const projects = resolvedProjects[section] || [];
       if (!projects.length) return;
-      grid.innerHTML = projects.map((p, i) => {
+      const cards = projects.map((p, i) => {
         const hasVideo = p.gallery && p.gallery.some(g => g.vimeo);
         return `<div class="project fi${i%2===1?' d1':''}" data-section="${section}" data-idx="${i}" role="button" tabindex="0" aria-label="Open ${p.title}">
           <div class="project-thumb">
@@ -2212,7 +2355,13 @@
             <div class="info-r">${p.year}<br>${p.category}</div>
           </div>
         </div>`;
-      }).join('');
+      });
+      grid.innerHTML = section === 'photography' ? groupPhotoCards(projects, cards) : cards.join('');
+      grid.querySelectorAll('.ph-hero').forEach(el => {
+        el.addEventListener('click', openGallery);
+        el.addEventListener('mouseenter', curView);
+        el.addEventListener('mouseleave', curOff);
+      });
       /* Use filmIO for film cards so they re-animate on every scroll-in */
       grid.querySelectorAll('.fi').forEach(el => {
         if (section === 'film' && filmIO) filmIO.observe(el);
@@ -2220,8 +2369,9 @@
       });
 
       /* Auto-try cover format variants (avif → webp → jpg) then Vimeo oEmbed */
+      grid.querySelectorAll('.ph-hero').forEach(el => titlePhotoFallback(el.querySelector('img'), projects[+el.dataset.idx]));
       grid.querySelectorAll('.project').forEach((el, i) => {
-        const p   = projects[i];
+        const p   = projects[+el.dataset.idx];
         const img = el.querySelector('.project-img');
         if (!img) return;
 
@@ -2253,7 +2403,7 @@
       const canHover = window.matchMedia('(hover: hover)').matches;
       const isMobile = window.matchMedia('(max-width: 900px)').matches;
       grid.querySelectorAll('.project').forEach((el, i) => {
-        const p     = projects[i];
+        const p     = projects[+el.dataset.idx];
         const thumb = el.querySelector('.project-thumb');
         el.addEventListener('mouseenter', () => curView());
         el.addEventListener('mouseleave', () => curOff());
@@ -3535,6 +3685,355 @@
       if (e.key === 'ArrowLeft')  navigateFilmDetail(-1);
     });
 
+    /* ── PHOTOGRAPHY GROUPS ──
+       The statement, the groups, the order of projects and the hero of each
+       group all come from images/photography/photography.json (see the README
+       there). If that file is missing or has a typo, every project in
+       PROJECTS_DEF is shown in one plain grid instead. */
+    let PHOTO_GROUPS = [];
+    async function readPhotoList() {
+      let list = {};
+      try {
+        const r = await fetch('images/photography/photography.json', { cache:'no-cache' });
+        if (r.ok) list = await r.json();
+      } catch (_) { console.warn('photography.json could not be read, check it for a missing comma or quote'); }
+      const statement = document.getElementById('ph-statement');
+      statement.textContent = list.statement || '';
+      const groups = (Array.isArray(list.groups) ? list.groups : []).filter(g => g && g.title);
+      PHOTO_GROUPS = groups.map((g, i) => {
+        const hero = typeof g.hero === 'string' ? { project: g.hero } : g.hero || {};
+        return { id: 'g' + (i + 1), title: g.title, hero, projects: (Array.isArray(g.projects) ? g.projects : []).filter(n => n !== hero.project) };
+      });
+      const names = PHOTO_GROUPS.flatMap(g => [g.hero.project, ...g.projects]).filter(Boolean);
+      return names.length ? [...new Set(names)].map(n => `images/photography/${n}/`) : PROJECTS_DEF.photography;
+    }
+    const photoFolder = p => p.folder.split('/').slice(-2)[0];
+
+    /* The project's own cover, unless the group picks another photo for its hero */
+    function titlePhoto(p) {
+      const g = PHOTO_GROUPS.find(g => g.hero.project === photoFolder(p));
+      return g && g.hero.photo ? p.folder + g.hero.photo : p.cover;
+    }
+    /* How it is framed: the group's hero setting, then the project's own thumbPosition */
+    function titlePhotoStyle(p) {
+      const g = PHOTO_GROUPS.find(g => g.hero.project === photoFolder(p));
+      const hero = g ? g.hero : {}, pos = hero.position || p.thumbPosition || 'center';
+      return `--pos:${pos};--posm:${hero.phonePosition || pos};--zoom:${+hero.zoom || 1};--zoomm:${+hero.phoneZoom || 1}`;
+    }
+    function titlePhotoFallback(img, p) {
+      const tries = [p.cover, p.folder + 'cover.webp', p.folder + 'cover.jpg'].filter(s => s !== img.getAttribute('src'));
+      img.addEventListener('error', () => { if (tries.length) img.src = tries.shift(); });
+    }
+
+    function groupPhotoCards(projects, cards) {
+      const jump = document.getElementById('ph-jump');
+      if (!PHOTO_GROUPS.length) { jump.innerHTML = ''; return `<div class="project-grid ph-cards">${cards.join('')}</div>`; }
+      const find = n => projects.findIndex(p => photoFolder(p) === n);
+      jump.innerHTML = PHOTO_GROUPS.map(g => `<a href="#photo-${g.id}">${g.title}</a>`).join('');
+      return PHOTO_GROUPS.map(g => {
+        const h = find(g.hero.project), p = projects[h];
+        const rest = g.projects.map(find).filter(i => i >= 0);
+        return `<div class="ph-group" id="photo-${g.id}">
+          ${p ? `<button type="button" class="ph-hero" data-section="photography" data-idx="${h}">
+            <img src="${titlePhoto(p)}" alt="" loading="lazy" decoding="async" style="${titlePhotoStyle(p)}">
+            <span class="ph-hero-text fi"><span class="section-title">${g.title}</span><span class="ph-hero-by">${p.title}<small>View project</small></span></span>
+          </button>` : `<h3 class="section-title ph-plain">${g.title}</h3>`}
+          <div class="project-grid ph-cards${rest.length === 3 ? ' three' : ''}">${rest.map(i => cards[i]).join('')}</div>
+        </div>`;
+      }).join('');
+    }
+    /* ── PROJECT PAGE ──
+       A full-screen opening photo, then one large photo with the small ones
+       beside it. The large photo opens the full-screen viewer.
+       Close, Esc and the browser's Back button all go back one step:
+       viewer, then project page, then the site. */
+    const gSheet = document.getElementById('g-sheet');
+    const gCalm  = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let sheetIdx = 0, sheetFrom = null, sheetBusy = false;
+
+    function drawSheet(p, at) {
+      const n = p.gallery.length;
+      const lead = titlePhoto(p);
+      sheetIdx = Math.min(at ?? (p.gallery[0].src === lead ? 1 : 0), n - 1);
+      const frame = (i, label) => `<button type="button" class="pv-frame" data-gi="${i}" aria-label="${label}"><img src="${p.gallery[i].src}" alt="" decoding="async"></button>`;
+      gSheet.innerHTML = `<div class="pv-in">
+        <div class="pv-lead"><button type="button" class="pv-frame" aria-label="See all ${n} photos"><img src="${lead}" alt="" decoding="async" style="${titlePhotoStyle(p)}"></button>
+          <div class="pv-lead-text"><h3 class="pv-title">${p.title}</h3>
+            <div class="pv-lead-row"><span class="pv-meta">${p.category} &middot; ${p.year}</span><span class="pv-meta pv-see">See all ${n} photos <i>&darr;</i></span></div></div></div>
+        <div class="pv-split">
+          <div class="pv-big">${frame(sheetIdx, 'Open this photo full screen')}</div>
+          <div class="pv-side"><div class="pv-side-top"><span class="pv-meta">About the shoot</span><span class="pv-meta" id="pv-count"></span></div>
+            <p class="pv-text">${p.text || ''}</p>
+            <div class="pv-thumbs">${p.gallery.map((_, i) => frame(i, `Photo ${i + 1} of ${n}`)).join('')}</div></div>
+        </div></div>`;
+      gSheet.querySelector('.pv-big img').classList.add('on');
+      showSheetPhoto(sheetIdx);
+
+      titlePhotoFallback(gSheet.querySelector('.pv-lead img'), p);
+      if (at === undefined) skipRepeat(p);
+      gSheet.querySelector('.pv-lead .pv-frame').addEventListener('click', toSheetPhotos);
+      const big = gSheet.querySelector('.pv-big .pv-frame');
+      big.addEventListener('click', () => openViewer(big));
+      let bigX = 0, bigY = 0;
+      big.addEventListener('touchstart', e => { bigX = e.touches[0].clientX; bigY = e.touches[0].clientY; }, { passive:true });
+      big.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - bigX, dy = e.changedTouches[0].clientY - bigY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) showSheetPhoto(sheetIdx + (dx < 0 ? 1 : -1));
+      }, { passive:true });
+
+      /* Mouse: rest on a small photo to see it large, click it for full screen.
+         The short wait stops photos changing as the mouse passes over them.
+         Touch: tap a small photo to see it large, tap the large one for full screen. */
+      const hover = window.matchMedia('(hover: hover)').matches;
+      let wait = 0;
+      gSheet.querySelectorAll('.pv-thumbs .pv-frame').forEach((t, i) => {
+        if (hover) {
+          t.addEventListener('mouseenter', () => { clearTimeout(wait); wait = setTimeout(() => showSheetPhoto(i), 90); });
+          t.addEventListener('mouseleave', () => clearTimeout(wait));
+        }
+        t.addEventListener('focus', () => { if (t.matches(':focus-visible')) showSheetPhoto(i); });
+        t.addEventListener('click', () => { showSheetPhoto(i); if (hover) openViewer(t); });
+      });
+
+      /* Same tilt towards the mouse as the project pictures, gentler as this photo is bigger */
+      if (hover && !gCalm.matches) {
+        big.addEventListener('mousemove', e => {
+          const r = big.parentElement.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          big.style.transition = 'transform .1s ease';
+          big.style.transform  = `perspective(1400px) rotateY(${x*2.4}deg) rotateX(${-y*1.8}deg)`;
+        });
+        big.addEventListener('mouseleave', () => { big.style.transition = 'transform .55s var(--ease)'; big.style.transform = ''; });
+      }
+
+      /* Text and small photos rise in one after another when they scroll into view */
+      const split = gSheet.querySelector('.pv-split');
+      gSheet.querySelectorAll('.pv-thumbs .pv-frame').forEach((t, i) => t.style.setProperty('--d', 120 + Math.min(i, 14) * 40 + 'ms'));
+      if (at === undefined) {
+        const seen = new IntersectionObserver(es => {
+          if (es.some(e => e.isIntersecting)) { split.classList.add('vis'); seen.disconnect(); }
+        }, { root: gSheet, threshold: .08 });
+        seen.observe(split);
+      } else split.classList.add('vis');
+
+      gSheet.querySelectorAll('.pv-frame').forEach(f => {
+        f.addEventListener('mouseenter', f === big ? curView : curOn);
+        f.addEventListener('mouseleave', curOff);
+        const img = f.querySelector('img');
+        img.addEventListener('load', () => f.classList.toggle('tall', img.naturalHeight > img.naturalWidth));
+        /* A photo listed in project.json but missing from the folder is left out */
+        img.addEventListener('error', () => {
+          const src = img.getAttribute('src');
+          if (!p.gallery.some(g => g.src === src)) return;
+          p.gallery = gItems = p.gallery.filter(g => g.src !== src);
+          gThumbs.querySelectorAll('.g-thumb').forEach(t => { if (t.getAttribute('src') === src) t.remove(); });
+          gThumbs.querySelectorAll('.g-thumb').forEach((t, i) => { t.dataset.gi = i; });
+          drawSheet(p, sheetIdx);
+        });
+      });
+    }
+
+    /* The first photo is often a copy of the cover. If so, start on the second
+       one, so the opening photo is not followed by itself. */
+    async function skipRepeat(p) {
+      const lead = gSheet.querySelector('.pv-lead img');
+      try {
+        if (!lead.complete) await new Promise((ok, no) => { lead.onload = ok; setTimeout(no, 8000); });
+        const [a, b] = await Promise.all([lead.currentSrc, p.gallery[0].src].map(s => fetch(s, { cache:'force-cache' }).then(r => r.blob())));
+        if (a.size === b.size && sheetIdx === 0 && gItems === p.gallery && gSheet.contains(lead) && gSheet.scrollTop < 40) showSheetPhoto(1, true);
+      } catch (_) {}
+    }
+
+    async function showSheetPhoto(i, cut) {
+      if (i < 0 || i >= gItems.length) return;
+      sheetIdx = i;
+      gSheet.querySelectorAll('.pv-thumbs .pv-frame').forEach((t, k) => t.classList.toggle('on', k === i));
+      gSheet.querySelector('#pv-count').textContent = `${i + 1} / ${gItems.length}`;
+      const big = gSheet.querySelector('.pv-big .pv-frame');
+      if (+big.dataset.gi === i) return;
+      big.dataset.gi = i;
+      const img = new Image();
+      img.src = gItems[i].src;
+      try { await img.decode(); } catch (_) { return; }
+      if (+big.dataset.gi !== i) return;
+      if (cut) { img.classList.add('on'); big.replaceChildren(img); return; }
+      big.append(img);
+      img.getBoundingClientRect();
+      big.querySelectorAll('img').forEach(o => o.classList.toggle('on', o === img));
+      setTimeout(() => { if (img.classList.contains('on')) big.querySelectorAll('img:not(.on)').forEach(o => o.remove()); }, 500);
+    }
+
+    /* Full-screen viewer: the old photo fades out over the new one fading in.
+       The new photo is loaded first, so it never fades in half drawn. */
+    let fadeAsk = 0;
+    async function fadeViewer(i, swap) {
+      const ask = ++fadeAsk, next = new Image();
+      next.src = gItems[i].src;
+      try { await next.decode(); } catch (_) {}
+      if (ask !== fadeAsk || !gallery.classList.contains('open')) return;
+      const old = gMedia.querySelector('img');
+      let ghost = null;
+      if (old && !gCalm.matches) {
+        const r = old.getBoundingClientRect(), s = gMedia.parentElement.getBoundingClientRect();
+        gMedia.parentElement.querySelectorAll('.g-ghost').forEach(g => g.remove());
+        ghost = new Image();
+        ghost.className = 'g-ghost'; ghost.alt = ''; ghost.src = old.src;
+        ghost.style.cssText = `left:${r.left - s.left}px;top:${r.top - s.top}px;width:${r.width}px;height:${r.height}px`;
+        gMedia.parentElement.append(ghost);
+      }
+      swap();
+      if (!ghost) return;
+      gMedia.querySelector('img')?.animate([{ opacity:0 }, { opacity:1 }], { duration:380, easing:'ease-out' });
+      ghost.animate([{ opacity:1 }, { opacity:0 }], { duration:420, easing:'ease-in-out', fill:'forwards' }).onfinish = () => ghost.remove();
+      [i - 1, i + 1].forEach(k => { if (gItems[k]?.src) new Image().src = gItems[k].src; });
+    }
+    const sheetPhotosTop = () => gSheet.querySelector('.pv-split').offsetTop - gSheet.offsetTop;
+    function toSheetPhotos() {
+      gSheet.scrollTo({ top: sheetPhotosTop(), behavior: gCalm.matches ? 'instant' : 'smooth' });
+    }
+
+    function openSheet(p, from) {
+      endGrow();
+      sheetFrom = from;
+      sheetBusy = false;
+      drawSheet(p);
+      gallery.classList.add('sheet', 'has-sheet');
+      gClose.textContent = 'Close';
+      gallery.classList.add('open');
+      gSheet.scrollTop = 0;
+      gSheet.focus({ preventScroll:true });
+      history.pushState({ gallery:'project' }, '');
+    }
+    /* Going in and out of the viewer, the photo itself grows or shrinks from
+       one place to the other while everything around it cross-fades. */
+    const GROW = { duration:480, easing:'cubic-bezier(.45,0,.15,1)', fill:'both' };
+    let sheetScroll = 0, growEnd = null;
+    const viewerParts = () => ['g-thumbs', 'g-foot', 'g-prev', 'g-next'].map(id => document.getElementById(id));
+
+    /* Where the photo really is inside the viewer's larger box */
+    function viewerPhotoBox(img) {
+      const r = img.getBoundingClientRect();
+      const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+    }
+    function endGrow() { if (growEnd) growEnd(); }
+    function grow(src, from, to, hide, sheetFades) {
+      const px = r => ({ left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' });
+      const fly = new Image();
+      fly.src = src; fly.alt = ''; fly.className = 'g-fly';
+      Object.assign(fly.style, px(to));
+      gallery.append(fly);
+      gallery.classList.add('growing');
+      hide.style.visibility = 'hidden';
+      const run = [
+        fly.animate([px(from), px(to)], GROW),
+        gSheet.animate(sheetFades ? [{ opacity:1 }, { opacity:0 }] : [{ opacity:0 }, { opacity:1 }], { ...GROW, duration:360 }),
+        ...viewerParts().map(el => el.animate(sheetFades ? [{ opacity:0 }, {}] : [{}, { opacity:0 }], { ...GROW, duration:360 }))
+      ];
+      growEnd = () => {
+        growEnd = null;
+        hide.style.visibility = '';
+        gallery.classList.remove('growing');
+        run.forEach(a => a.cancel());
+        fly.remove();
+      };
+      const mine = growEnd;
+      const done = () => { if (growEnd === mine) mine(); };
+      run[0].onfinish = done;
+      setTimeout(done, GROW.duration + 250);   /* in case the browser skips the finish event */
+    }
+
+    function openViewer(frame) {
+      if (!gallery.classList.contains('sheet')) return;
+      endGrow();
+      const shown = frame.querySelector('img.on') || frame.querySelector('img');
+      const from = shown.getBoundingClientRect();
+      sheetScroll = gSheet.scrollTop;
+      gIdx = sheetIdx;
+      renderGalleryItem(gIdx, true);
+      gallery.classList.remove('sheet');
+      gClose.textContent = 'Back';
+      curOff();
+      history.pushState({ gallery:'photo' }, '');
+      const img = gMedia.querySelector('img');
+      if (gCalm.matches || !img) return;
+      /* The viewer's copy is the same file, so its size is known from the small one */
+      const size = { naturalWidth: shown.naturalWidth, naturalHeight: shown.naturalHeight, getBoundingClientRect: () => img.getBoundingClientRect() };
+      gallery.classList.add('growing');
+      grow(gItems[gIdx].src, from, viewerPhotoBox(size), img, true);
+    }
+    async function backToSheet() {
+      endGrow();
+      const old = gMedia.querySelector('img');
+      const from = old && old.naturalWidth ? viewerPhotoBox(old) : null;
+      fadeAsk++;
+      gMedia.parentElement.querySelectorAll('.g-ghost').forEach(g => g.remove());
+      setExpanded(false);
+      gallery.classList.add('sheet');
+      gClose.textContent = 'Close';
+      gSheet.scrollTop = sheetScroll;
+      gSheet.focus({ preventScroll:true });
+      curOff();
+      if (gCalm.matches || !from) { showSheetPhoto(gIdx); return; }
+      gallery.classList.add('growing');
+      gSheet.style.opacity = 0;
+      old.style.visibility = 'hidden';
+      const big = gSheet.querySelector('.pv-big .pv-frame');
+      big.style.transition = 'none';
+      big.style.transform = '';
+      /* Hold the photo where it is until the page behind has the same one ready */
+      const hold = new Image();
+      hold.src = gItems[gIdx].src; hold.alt = ''; hold.className = 'g-fly';
+      Object.assign(hold.style, { left:from.left + 'px', top:from.top + 'px', width:from.width + 'px', height:from.height + 'px' });
+      gallery.append(hold);
+      await showSheetPhoto(gIdx, true);
+      hold.remove();
+      gSheet.style.opacity = '';
+      old.style.visibility = '';
+      if (!gallery.classList.contains('open') || !gallery.classList.contains('sheet')) { gallery.classList.remove('growing'); return; }
+      const img = big.querySelector('img');
+      img.classList.add('on');
+      grow(gItems[gIdx].src, from, img.getBoundingClientRect(), img, false);
+      old.style.visibility = 'hidden';
+    }
+
+    /* One step back. Goes through the browser's history so the page and the
+       Back button never disagree. */
+    function galleryBack() {
+      if (!gallery.classList.contains('has-sheet')) { closeGallery(); return; }
+      if (sheetBusy) return;
+      sheetBusy = true;
+      history.back();
+    }
+    window.addEventListener('popstate', e => {
+      const open = gallery.classList.contains('open') && gallery.classList.contains('has-sheet');
+      if (open) {
+        e.stopImmediatePropagation();
+        sheetBusy = false;
+        if (!gallery.classList.contains('sheet')) { backToSheet(); return; }
+        closeGallery();
+        curOff();
+        if (sheetFrom) sheetFrom.focus({ preventScroll:true });
+      } else if (e.state && e.state.gallery) {
+        e.stopImmediatePropagation();   /* Forward button after closing a project: nothing to reopen */
+      }
+    });
+
+    /* Keys on the project page. In the viewer the site's own arrow keys take over. */
+    function sheetKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') galleryBack();
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        /* From the opening photo, the first press goes down to the photos */
+        if (gSheet.scrollTop < sheetPhotosTop() / 2) toSheetPhotos();
+        else showSheetPhoto(sheetIdx + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+      if (e.key === 'Enter' && document.activeElement === gSheet) {
+        if (gSheet.scrollTop < sheetPhotosTop() / 2) toSheetPhotos(); else openViewer(gSheet.querySelector('.pv-big .pv-frame'));
+      }
+    }
     function openGallery(e) {
       e.preventDefault();
       const el = e.currentTarget;
@@ -3569,6 +4068,9 @@
       gExpandBtn.textContent = 'Expand';
       gIdx = 0;
       renderGalleryItem(0, true);
+      gallery.classList.remove('sheet', 'has-sheet');
+      gClose.textContent = 'Close';
+      if (el.dataset.section === 'photography') openSheet(p, el);
       gallery.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
@@ -3707,7 +4209,7 @@
         if (active) active.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
         requestAnimationFrame(() => gMedia.classList.remove('fading'));
       };
-      if (skipFade) { swap(); } else { gMedia.classList.add('fading'); setTimeout(swap, 220); }
+      if (skipFade) { swap(); } else if (gallery.classList.contains('has-sheet')) { fadeViewer(i, swap); } else { gMedia.classList.add('fading'); setTimeout(swap, 220); }
     }
 
     gPrev.addEventListener('click', () => { if (gIdx>0) renderGalleryItem(--gIdx); });
@@ -3716,7 +4218,7 @@
     const gStage = document.getElementById('g-stage');
     gStage.addEventListener('click', e => {
       if (gallery.classList.contains('expanded')) return;
-      if (e.target===gStage||e.target===gMedia) closeGallery();
+      if (e.target===gStage||e.target===gMedia) galleryBack();
     });
     let touchX = 0;
     gStage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive:true});
@@ -3728,9 +4230,10 @@
     }, {passive:true});
     document.addEventListener('keydown', e => {
       if (!gallery.classList.contains('open')) return;
+      if (gallery.classList.contains('sheet')) { sheetKey(e); return; }
       if (e.key==='Escape') {
         if (gallery.classList.contains('expanded')) setExpanded(false);
-        else closeGallery();
+        else galleryBack();
       }
       if (e.key==='ArrowRight'&&gIdx<gItems.length-1) renderGalleryItem(++gIdx);
       if (e.key==='ArrowLeft'&&gIdx>0) renderGalleryItem(--gIdx);
@@ -3749,7 +4252,7 @@
         document.body.style.overflow = '';
       }
     }
-    gClose.addEventListener('click', closeGallery);
+    gClose.addEventListener('click', galleryBack);
     gallery.addEventListener('click', e => { if (e.target===gallery) closeGallery(); });
 
     /* ── LANDING ──
