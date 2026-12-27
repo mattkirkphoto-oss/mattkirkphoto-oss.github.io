@@ -1,10 +1,13 @@
 {
   "photography": [
     "images/photography/project-4/009.webp",
+    { "photo": "images/photography/project-1/005.webp", "position": "center top", "phonePosition": "25% center" },
+    { "photo": "images/photography/project-7/003.webp", "phonePosition": "90% center" },
+    { "photo": "images/photography/project-6/006.webp", "phonePosition": "44% center" },
     { "photo": "images/photography/project-4/000.webp", "position": "center 10%" },
-    { "photo": "images/photography/project-4/006.webp", "position": "center 10%" },
-    { "photo": "images/photography/project-4/008.webp", "position": "left 10%" },
-    { "photo": "images/photography/project-4/001.webp", "position": "center 10%" }
+    { "photo": "images/photography/project-3/000.webp", "phonePosition": "56% center" },
+    { "photo": "images/photography/project-8/002.webp", "phonePosition": "48% center" },
+    { "photo": "images/photography/project-4/003.webp", "position": "center 10%", "phonePosition": "38% center" }
   ],
   "film": [
     { "photo": "images/film/project-2/003.webp", "zoom": 1.06, "position": "68% center", "phonePosition": "74% center" },
