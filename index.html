@@ -1404,6 +1404,70 @@
       .about-body { font-size:13px; }
     }
 
+    /* ── LANDING — opening choice between the two sides of the work ──
+       Two centred titles, set like the section headings, over full-page
+       hero images toned like the main hero. The images belong to whichever
+       title the cursor is closest to. Sits over the main page, below the
+       loader. */
+    #landing {
+      position:fixed; inset:0; z-index:9600; overflow:hidden;
+      background:var(--bg); color:var(--text);
+      user-select:none; -webkit-user-select:none;
+      transition:opacity .4s var(--ease), visibility 0s linear .4s;
+      opacity:0; visibility:hidden; pointer-events:none;
+    }
+    #landing.open {
+      opacity:1; visibility:visible; pointer-events:auto;
+      transition:opacity .4s var(--ease);
+    }
+    .landing-name { position:absolute; top:env(safe-area-inset-top); left:0; right:-.28em; text-align:center; z-index:3; line-height:56px; pointer-events:none; }
+    .landing-stage { position:absolute; inset:0; overflow:hidden; isolation:isolate; opacity:.65; pointer-events:none; }
+    /* Photography always sits underneath and film fades over it, so changing
+       side can turn back halfway and never dips to black */
+    .landing-layer { position:absolute; inset:0; isolation:isolate; }
+    .landing-layer + .landing-layer { opacity:.001; transition:opacity 1s ease-in-out; }
+    .landing-stage.film .landing-layer + .landing-layer { opacity:1; }
+    @media (prefers-reduced-motion: reduce) { .landing-layer + .landing-layer { transition:none; } }
+    .landing-stage img {
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; opacity:0; will-change:opacity;
+    }
+    #landing .hero-overlay { z-index:1; pointer-events:none; }
+    .landing-titles {
+      position:absolute; inset:0; z-index:3;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      transition:opacity .25s ease;
+    }
+    .landing-titles.gone { opacity:0; }
+    .landing-title {
+      display:block; padding:.12em .6em; text-decoration:none; text-align:center; white-space:nowrap;
+      line-height:1.2; color:var(--mid); transition:color 1s cubic-bezier(.45,0,.2,1); -webkit-touch-callout:none;
+    }
+    /* Half the section headings' letter-spacing, the same as the name on phones */
+    .landing-titles .landing-title { letter-spacing:.14em; }
+    /* The part that moves; the link itself stays put. The negative margin
+       cancels the letter-spacing after the last letter, so it centres. */
+    .landing-title span {
+      display:inline-block; margin-right:-0.14em; scale:.84;
+      transition:scale 1s cubic-bezier(.45,0,.2,1), transform .6s ease-out;
+    }
+    .landing-title.on { color:var(--text); }
+    .landing-title.on span { scale:1; }
+    .landing-title br { display:none; }
+    /* Which project the picture is from */
+    .landing-cap {
+      position:absolute; left:22px; right:calc(22px - .28em); bottom:max(32px, env(safe-area-inset-bottom));
+      text-align:center; pointer-events:none;
+      font-size:10px; font-weight:400; letter-spacing:.28em; line-height:1.75;
+      text-transform:uppercase; color:var(--text); transition:opacity .4s ease;
+    }
+    .landing-cap.swap { opacity:0; }
+    @media (hover: hover) and (pointer: fine) { .landing-title { cursor:none; } }
+    @media (orientation:portrait) {
+      .landing-title br { display:inline; }
+      .landing-title { padding:.28em .6em; }   /* keeps the two-line title apart from the next */
+      .landing-stage img { object-position:var(--posm, center) !important; }
+    }
     /* Respect OS-level reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1424,6 +1488,37 @@
   <div id="loader">
     <span id="loader-name"><span id="loader-cur">|</span></span>
     <div id="loader-bar"></div>
+  </div>
+
+  <!-- ── LANDING ──────────────────────────────────────────
+       To choose the backgrounds, edit images/landing/landing.json (see the
+       README there). The ones listed here are only a fallback.
+       Phones use only the first three of each; --posm is their crop position. The scale() on some film
+       stills crops out the black bars baked into those files. -->
+  <div id="landing" role="dialog" aria-modal="true" aria-label="Choose a section">
+    <span class="nav-logo landing-name">Matt Kirkham</span>
+    <div class="landing-stage">
+      <div class="landing-layer">
+        <img alt="" data-src="images/photography/project-4/009.webp" data-cap="Varsity Fashion Editorial · 2026">
+        <img alt="" data-src="images/photography/project-4/000.webp" data-cap="Varsity Fashion Editorial · 2026">
+        <img alt="" data-src="images/photography/project-4/006.webp" data-cap="Varsity Fashion Editorial · 2026">
+        <img alt="" data-src="images/photography/project-4/008.webp" data-cap="Varsity Fashion Editorial · 2026" style="object-position:left center">
+        <img alt="" data-src="images/photography/project-4/001.webp" data-cap="Varsity Fashion Editorial · 2026">
+      </div>
+      <div class="landing-layer">
+        <img alt="" data-src="images/film/project-2/003.webp" data-cap="Shades of Red · 2026" style="--posm:74% center; object-position:68% center; transform:scale(1.06)">
+        <img alt="" data-src="images/film/project-3/004.webp" data-cap="Glasshouse · 2026" style="--posm:46% center; object-position:40% center; transform:scale(1.34)">
+        <img alt="" data-src="images/film/project-2/002.webp" data-cap="Shades of Red · 2026" style="--posm:42% center; transform:scale(1.06)">
+        <img alt="" data-src="images/film/project-1/cover.webp" data-cap="Gänger · 2026">
+        <img alt="" data-src="images/film/project-3/005.webp" data-cap="Glasshouse · 2026" style="transform:scale(1.34)">
+      </div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="landing-titles">
+      <a class="section-title landing-title" href="#photography" draggable="false"><span>Photography <br>&amp; Videography</span></a>
+      <a class="section-title landing-title" href="#film" draggable="false"><span>Filmmaking</span></a>
+      <p class="landing-cap" aria-hidden="true"></p>
+    </div>
   </div>
 
   <div id="cur"></div>
@@ -2503,7 +2598,7 @@
     }
 
     loadGrading();
-    init();
+    const siteReady = init();
 
     /* ── GRADING LIGHTBOX ── */
     const gradeLightbox      = document.getElementById('grade-lightbox');
@@ -3632,6 +3727,243 @@
     }
     gClose.addEventListener('click', closeGallery);
     gallery.addEventListener('click', e => { if (e.target===gallery) closeGallery(); });
+
+    /* ── LANDING ──
+       Shows when the page opens without a section in the address. Links
+       straight to a section (e.g. mattkirkham.com/#film) skip it, and the
+       browser's Back button returns to it.
+
+       The pictures belong to whichever title the mouse is closest to, and
+       change by themselves. Each side keeps its place, so going back to a
+       title shows the picture that was there before. Touch screens have no mouse, so there the two
+       sides take turns. */
+    const landing       = document.getElementById('landing');
+    const landingRest   = [...document.body.children].filter(el =>
+      el !== landing && !['SCRIPT', 'STYLE'].includes(el.tagName));
+    const landingSmall  = window.matchMedia('(max-width: 700px)').matches;
+    let   landingTouch  = window.matchMedia('(hover: none)').matches;
+    const landingCalm   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const landingStage  = landing.querySelector('.landing-stage');
+    const landingTitles = landing.querySelector('.landing-titles');
+    const LANDING_HOLD  = 2600;   /* ms from one picture to the next, fade included */
+    const LANDING_FADE  = 1000;
+    const LANDING_REST  = 2000;   /* least time a side's picture stays after switching to it */
+    const landingSides  = [...landing.querySelectorAll('.landing-title')].map((link, i) => ({
+      link,
+      text: link.firstElementChild,
+      layer: landingStage.children[i],
+      name: ['photography', 'film'][i],
+      imgs: [],
+      now:  -1, ask: 0, top: 0,
+      stack: []                   /* pictures showing on this side, lowest first */
+    }));
+    let landingSide = 0, landingSince = 0, landingTimer = 0, landingTurn = 0, landingNext = 0;
+    let landingChosen = false;
+
+    /* The project name at the bottom, which fades over along with the picture */
+    const landingCap = landing.querySelector('.landing-cap');
+    let landingCapText = '', landingCapTimer = 0;
+    function setLandingCaption() {
+      const side = landingSides[landingSide], img = side.imgs[side.now];
+      const text = img ? img.dataset.cap || '' : '';
+      if (text === landingCapText) return;
+      landingCapText = text;
+      landingCap.classList.add('swap');
+      clearTimeout(landingCapTimer);
+      landingCapTimer = setTimeout(() => {
+        landingCap.textContent = text;
+        landingCap.classList.remove('swap');
+      }, 400);
+    }
+
+    /* Backgrounds come from images/landing/landing.json, which lists photos by
+       their path on the site. The name shown at the bottom is read from the
+       project.json next to each photo. If the list is missing or has a typo in
+       it, the pictures written into the page are used instead. */
+    const landingList = fetch('images/landing/landing.json', { cache:'no-cache' })
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => { console.warn('landing.json could not be read, check it for a missing comma or quote'); return {}; });
+
+    const landingNames = {};
+    function landingName(src) {
+      const folder = src.slice(0, src.lastIndexOf('/') + 1);
+      return landingNames[folder] = landingNames[folder] || fetch(folder + 'project.json')
+        .then(r => r.ok ? r.json() : {})
+        .then(p => [p.title, p.year].filter(Boolean).join(' \u00b7 '))
+        .catch(() => '');
+    }
+
+    async function listLandingImages(side) {
+      const most = landingSmall ? 3 : 10;
+      const list = (await landingList)[side.name];
+      const rows = (Array.isArray(list) ? list : [])
+        .map(row => typeof row === 'string' ? { photo: row } : row)
+        .filter(row => row && row.photo).slice(0, most);
+      if (!rows.length) return [...side.layer.children].slice(0, most);
+      side.layer.replaceChildren(...await Promise.all(rows.map(async row => {
+        const img = new Image();
+        img.alt = '';
+        img.dataset.src = row.photo;
+        img.dataset.cap = row.title || await landingName(row.photo);
+        if (row.position)      img.style.objectPosition = row.position;
+        if (row.phonePosition) img.style.setProperty('--posm', row.phonePosition);
+        if (row.zoom)          img.style.transform = `scale(${row.zoom})`;
+        return img;
+      })));
+      return [...side.layer.children];
+    }
+    async function loadLandingSide(side) {
+      if (side.loading) return;
+      side.loading = true;
+      side.imgs = await listLandingImages(side);
+      for (const img of side.imgs) {
+        img.src = img.dataset.src;
+        try { await img.decode(); } catch (_) { continue; }
+        img.dataset.ready = '1';
+        if (side.now < 0) changeLandingImage(side);
+      }
+    }
+
+    /* The side's next picture that is loaded and not already on screen */
+    function nextLandingImage(side) {
+      for (let k = 1; k <= side.imgs.length; k++) {
+        const i = (side.now + k + side.imgs.length) % side.imgs.length;
+        if (side.imgs[i].dataset.ready && !side.stack.includes(side.imgs[i])) return i;
+      }
+      return -1;
+    }
+
+    /* The new picture fades in on top of the old one, which stays put until
+       it is fully covered. cut = no fade, for a side that is out of sight. */
+    async function changeLandingImage(side, cut) {
+      const i = nextLandingImage(side);
+      if (i < 0) return;
+      const img = side.imgs[i], ask = ++side.ask;
+      if (side === landingSides[landingSide]) landingSince = performance.now();
+      try { await img.decode(); } catch (_) { return; }
+      if (ask !== side.ask) return;   /* a newer change is already on its way */
+      side.now = i;
+      setLandingCaption();
+      side.stack.push(img);
+      img.style.zIndex = ++side.top;
+      const fade = img.animate([{ opacity:0 }, { opacity:1 }],
+        { duration: cut || landingCalm ? 1 : LANDING_FADE, easing:'ease-in-out', fill:'forwards' });
+      fade.onfinish = () => {
+        img.style.opacity = 1;
+        fade.cancel();
+        side.stack.splice(0, side.stack.indexOf(img)).forEach(old => {
+          old.getAnimations().forEach(a => a.cancel());
+          old.style.opacity = 0;
+        });
+        /* Get the next picture drawn ahead of time, unseen */
+        const n = side.imgs[nextLandingImage(side)];
+        if (n) { n.style.zIndex = 0; n.style.opacity = 0.001; }
+      };
+    }
+
+    /* 0 photography, 1 film */
+    function showLandingSide(i) {
+      if (i === landingSide || landingChosen) return;
+      landingSide = i;
+      landingStage.classList.toggle('film', i === 1);
+      setLandingCaption();
+      landingSides.forEach((s, k) => s.link.classList.toggle('on', k === i));
+      /* Leave the picture they came back to up for a moment before moving on */
+      landingSince = Math.max(landingSince, performance.now() - LANDING_HOLD + LANDING_REST);
+    }
+
+    function tickLanding() {
+      if (!loaderGone || landingChosen || landingCalm || document.hidden) return;
+      if (performance.now() - landingSince < LANDING_HOLD) return;
+      if (!landingTouch) { changeLandingImage(landingSides[landingSide]); return; }
+      const left = landingSides[landingSide];
+      showLandingSide(1 - landingSide);
+      landingSince = performance.now();
+      setTimeout(() => { if (left !== landingSides[landingSide]) changeLandingImage(left, true); }, LANDING_FADE + 200);
+    }
+
+    function showLanding() {
+      if (landing.classList.contains('open')) return;
+      if (gallery.classList.contains('open')) closeGallery();
+      if (filmDetail.classList.contains('open')) closeFilmDetail();
+      if (gradeLightbox.classList.contains('open')) closeGradeLightbox();
+      closeNav();
+      landingChosen = false;
+      landingNext = landingSide;
+      landingSince = performance.now();
+      landingTitles.classList.remove('gone');
+      landingSides.forEach((s, k) => { s.link.classList.toggle('on', k === landingSide); loadLandingSide(s); });
+      landing.classList.add('open');
+      landingRest.forEach(el => { el.inert = true; });
+      document.body.style.overflow = 'hidden';
+      clearInterval(landingTimer);
+      landingTimer = setInterval(tickLanding, 100);
+    }
+
+    function hideLanding() {
+      if (!landing.classList.contains('open')) return;
+      clearInterval(landingTimer);
+      clearTimeout(landingTurn);
+      landing.classList.remove('open');
+      landingRest.forEach(el => { el.inert = false; });
+      document.body.style.overflow = '';
+      curOff();
+    }
+
+    /* Pointing at a title picks it. Anywhere else the closest one is picked,
+       but only when it is clearly closer, so the middle never flickers. */
+    landing.addEventListener('pointermove', e => {
+      if (landingChosen || e.pointerType !== 'mouse') return;
+      landingTouch = false;   /* a touchscreen laptop being used with its mouse */
+      const boxes = landingSides.map(s => s.link.getBoundingClientRect());
+      const over  = boxes.findIndex(r => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+      const far   = boxes.map(r => Math.abs(e.clientY - (r.top + r.bottom) / 2));
+      const near  = over >= 0 ? over : far[landingSide] - far[1 - landingSide] > 50 ? 1 - landingSide : landingSide;
+      if (near !== landingNext) {
+        landingNext = near;
+        clearTimeout(landingTurn);
+        landingTurn = setTimeout(() => showLandingSide(near), 180);
+      }
+      if (landingCalm) return;
+      /* Same tilt towards the cursor as the project pictures further down */
+      const half = n => Math.min(0.5, Math.max(-0.5, n));
+      landingSides.forEach((s, i) => {
+        const r = boxes[i];
+        const x = half((e.clientX - r.left) / r.width - 0.5);
+        const y = half((e.clientY - r.top)  / r.height - 0.5);
+        s.text.style.transform = i === near ? `perspective(900px) rotateY(${x*4}deg) rotateX(${-y*3}deg)` : '';
+      });
+    });
+
+    landingSides.forEach((side, i) => {
+      side.link.addEventListener('mouseenter', curOn);
+      side.link.addEventListener('mouseleave', curOff);
+      side.link.addEventListener('focus', () => { if (side.link.matches(':focus-visible')) showLandingSide(i); });
+      side.link.addEventListener('click', async e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;  /* let new-tab clicks through */
+        e.preventDefault();
+        if (landingChosen) return;
+        clearTimeout(landingTurn);
+        showLandingSide(i);
+        landingChosen = true;
+        landingTitles.classList.add('gone');
+        const hash = side.link.getAttribute('href');
+        /* Also wait for the project grids, so the section is at its final position */
+        await Promise.all([
+          new Promise(r => setTimeout(r, landingCalm ? 0 : 400)),
+          Promise.race([siteReady, new Promise(r => setTimeout(r, 2500))])
+        ]);
+        if (!landing.classList.contains('open')) return;
+        history.pushState(null, '', hash);
+        hideLanding();
+        document.querySelector(hash).scrollIntoView({ behavior: 'instant' });
+      });
+    });
+
+    window.addEventListener('popstate', () => {
+      if (location.hash) hideLanding(); else showLanding();
+    });
+    if (!location.hash) showLanding();
 
   </script>
 </body>
