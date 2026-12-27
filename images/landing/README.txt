@@ -21,3 +21,4 @@ OPTIONAL EXTRAS, for framing a picture
     "position": "left center"         which part stays in view
     "phonePosition": "70% center"     the same, on phones
     "zoom": 1.06                      crops in slightly, e.g. to hide black bars
+    "phoneZoom": 1.2                  the same, on phones (uses "zoom" if left out)

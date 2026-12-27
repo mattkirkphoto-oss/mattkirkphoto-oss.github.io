@@ -1431,6 +1431,7 @@
     .landing-stage img {
       position:absolute; inset:0; width:100%; height:100%;
       object-fit:cover; opacity:0; will-change:opacity;
+      object-position:var(--pos, center); transform-origin:var(--pos, center); scale:var(--zoom, 1);
     }
     #landing .hero-overlay { z-index:1; pointer-events:none; }
     .landing-titles {
@@ -1466,7 +1467,7 @@
     @media (orientation:portrait) {
       .landing-title br { display:inline; }
       .landing-title { padding:.28em .6em; }   /* keeps the two-line title apart from the next */
-      .landing-stage img { object-position:var(--posm, center) !important; }
+      .landing-stage img { object-position:var(--posm, center) !important; transform-origin:var(--posm, center); scale:var(--zoomm, var(--zoom, 1)); }
     }
     /* Phones and tablets. Safari cuts fixed elements off above its floating
        toolbar, so here the landing is part of the page instead (the script keeps
@@ -4332,9 +4333,10 @@
         img.alt = '';
         img.dataset.src = row.photo;
         img.dataset.cap = row.title || await landingName(row.photo);
-        if (row.position)      img.style.objectPosition = row.position;
+        if (row.position)      img.style.setProperty('--pos', row.position);
         if (row.phonePosition) img.style.setProperty('--posm', row.phonePosition);
-        if (row.zoom)          img.style.transform = `scale(${row.zoom})`;
+        if (+row.zoom)         img.style.setProperty('--zoom', +row.zoom);
+        if (+row.phoneZoom)    img.style.setProperty('--zoomm', +row.phoneZoom);
         return img;
       })));
       return [...side.layer.children];
