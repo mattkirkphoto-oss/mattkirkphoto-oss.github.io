@@ -3,6 +3,14 @@
   "caption": "HIS' - Cambridge University Charity Fashion Show",
   "year": "2026",
   "category": "Fashion Editorial",
-  "description": "Promotional video for the Cambridge University Charity Fashion Show. Directed by Matt Kirkham & Meg Flood, Director of Photography & Edited by Matt Kirkham",
+  "description": "‘His’ was built to create a hypermasculine electro fantasy. Gritty, brutalist, with a strong beat. Stillness, then motion: the monumental masculine figure breaking out into motion. Shot at Churchill College, Cambridge.",
+  "shortTitle": "‘His’",
+  "thumbPosition": "51.9% 0%",
+  "credits": [
+    { "role": "Directed by", "name": "Meg Flood & Matt Kirkham" },
+    { "role": "Director of photography and editor", "name": "Matt Kirkham" },
+    { "role": "Production assistants", "name": "Hannah McDowell, Fianaid Neill" }
+  ],
+  "previewStart": 10.5,
   "gallery": [{ "vimeo": "1248319971" }]
 }

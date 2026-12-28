@@ -1,3 +1,11 @@
 {
-  "projects": ["project-1", "project-2", "project-3", "project-4"]
+  "set": {
+    "title": "Cambridge University Charity Fashion Show",
+    "heading": "Five walks. Five films.",
+    "statement": "We made five short films for the Cambridge University Charity Fashion Show, one for each themed walk, to go out on social media and be played at the show. With each one we wanted to quickly capture the mood and themes of its walk. It was important that we found a distinct look and approach for every film, within the scope of a limited budget and a small creative team.",
+    "total": 5,
+    "projects": ["project-1", "project-5"]
+  },
+  "heading": "Events",
+  "projects": ["project-1", "project-5", "project-2", "project-3"]
 }

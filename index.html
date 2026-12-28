@@ -29,7 +29,9 @@
   <meta name="twitter:card"       content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://player.vimeo.com">
+<link rel="preconnect" href="https://i.vimeocdn.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..600&display=swap" rel="stylesheet">
   <style>
 
     /* ── TOKENS ─────────────────────────────────────────── */
@@ -144,6 +146,8 @@
       pointer-events:none; user-select:none; position:absolute;
     }
     #cur-ring.view #cur-label { opacity:1; }
+    /* Black that comes up between two sections, see "From one section to the next" in the script */
+    #veil { position:fixed; inset:0; z-index:90; background:var(--bg); opacity:0; visibility:hidden; pointer-events:none; }
 
     #nav {
       position:fixed; top:0; left:0; right:0; z-index:100;
@@ -1473,6 +1477,8 @@
       text-transform:uppercase; color:var(--text); transition:opacity .4s ease;
     }
     .landing-cap.swap { opacity:0; }
+    /* Picking a title fades the picture to black, and the section comes up out of it */
+    #landing.leaving .landing-stage, #landing.leaving .landing-name, #landing.leaving .landing-cap { opacity:0; transition:opacity .38s ease; }
     @media (hover: hover) and (pointer: fine) { .landing-title { cursor:none; } }
     @media (orientation:portrait) {
       .landing-title br { display:inline; }
@@ -1702,11 +1708,136 @@
     .pv-thumbs .pv-frame.on::after { border-color:var(--edge-on); }
     .pv-thumbs .pv-frame:focus-visible { outline:var(--line) solid var(--edge-on); outline-offset:3px; }
     @media (prefers-reduced-motion: reduce) { .pv-in, .pv-lead .pv-frame img, .pv-lead .pv-title, .pv-lead-row { animation:none; } .ph-hero img, .pv-set { transition:none; } }
+    /* ── VIDEOGRAPHY: the set of films, and the page each video opens ──
+       Every line and outline uses the shared settings at the top (--line, --rule, --edge). */
+    #videography.has-set, #film { scroll-margin-top:56px; }
+    #videography.has-set > .section-inner { padding-top:76px; }
+    #videography:not(.has-set) #v-set { display:none; }
+    #v-stage { position:relative; height:calc(100vh - 56px); height:calc(100svh - 56px); min-height:460px; overflow:hidden; background:var(--bg2); }
+    .v-pic { position:absolute; inset:0; overflow:hidden; opacity:0; transition:opacity 1.1s ease, transform .45s var(--ease); container-type:size;
+      transform:perspective(var(--deep, 1400px)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--lift, 1)); }
+    .v-pic.on { opacity:1; }
+    .v-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .v-pic iframe { position:absolute; border:0; pointer-events:none; opacity:0; transition:opacity .9s ease;
+      width:max(100cqw, 100cqh * var(--ar)); height:max(100cqh, 100cqw / var(--ar));
+      left:var(--fx, 50%); top:var(--fy, 50%); transform:translate(calc(var(--fx, 50%) * -1), calc(var(--fy, 50%) * -1)) scale(var(--fz, 1)); }
+    .v-pic iframe.play { opacity:1; }
+    .project-thumb .v-pic { z-index:3; transform:none; transition-duration:.7s; pointer-events:none; }
+    /* Upright screens use the phone framing, where one is set */
+    @media (orientation:portrait) {
+      #videography img[style*="--posm"], #vp-frame img[style*="--posm"] { object-position:var(--posm) !important; transform-origin:var(--posm) !important; scale:var(--zoomm) !important; }
+      .v-pic.framed iframe { left:var(--fxm); top:var(--fym); transform:translate(calc(var(--fxm) * -1), calc(var(--fym) * -1)) scale(var(--fzm)); }
+    }
+    #v-stage::after, #vp-frame::after { content:''; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(rgba(10,10,10,.6), transparent 26%, transparent 40%, rgba(10,10,10,.5) 66%, rgba(10,10,10,.93)); }
+    #vp-frame::after { background:linear-gradient(transparent 55%, rgba(10,10,10,.8)); transition:opacity .4s ease; }
+    #v-open { position:absolute; inset:0; z-index:1; width:100%; background:none; border:0; cursor:none; }
+    #v-open:focus-visible { outline-offset:-5px; }
+    .v-top { position:absolute; z-index:2; left:44px; right:44px; top:36px; display:flex; justify-content:space-between; align-items:baseline; gap:20px; pointer-events:none; }
+    .v-low { position:absolute; z-index:2; left:44px; right:44px; bottom:22px; pointer-events:none; }
+    .v-now { display:grid; grid-template-columns:1fr minmax(0,46ch); gap:12px 40px; align-items:end; padding-bottom:26px; transition:opacity .35s ease; }
+    .v-now.off, #vp-words.off { opacity:0; }
+    .v-big { font-size:clamp(30px,5vw,68px); font-weight:200; letter-spacing:.28em; line-height:1.1; text-transform:uppercase; }
+    .v-say { font-size:14px; font-weight:200; letter-spacing:.01em; line-height:1.9; }
+    .v-now .v-say { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; line-clamp:4; overflow:hidden; line-height:1.7; }
+    .v-btn { background:none; border:0; cursor:none; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.28em; text-transform:uppercase; color:var(--text); opacity:.75; white-space:nowrap; height:44px; transition:opacity .3s ease; }
+    .v-btn:hover { opacity:1; }
+    .v-now .v-btn { display:block; margin-top:4px; pointer-events:auto; }
+    .v-names { display:grid; grid-template-columns:repeat(var(--n,5),1fr); gap:20px; }
+    .v-names button { position:relative; padding:13px 0 8px; background:none; border:0; border-top:var(--line) solid var(--rule); font-family:var(--f); color:var(--text); text-align:left; opacity:.75; cursor:none; pointer-events:auto; transition:opacity .4s ease; }
+    .v-names button:hover, .v-names button.on { opacity:1; }
+    .v-names button:disabled { opacity:.5; pointer-events:none; }
+    .v-num { font-size:10px; font-weight:200; letter-spacing:.12em; opacity:.7; margin-right:10px; }
+    .v-names .p-title { font-size:10px; }
+    .v-names i { position:absolute; left:0; top:calc(var(--line) * -1); width:100%; height:var(--line); background:var(--text); transform:scaleX(0); transform-origin:left; }
+    /* The line fills up to the moment the next film comes on. With only one film
+       out it follows that film instead. */
+    .v-names .on i { transform:scaleX(var(--p, 1)); transition:transform .3s linear; }
+    .v-names.run .on i { animation:v-fill var(--len, 10s) linear both; }
+    @keyframes v-fill { from { transform:scaleX(0); } to { transform:none; } }
+    .v-about { max-width:1440px; margin:0 auto; padding:64px 44px 0; display:grid; grid-template-columns:5fr 7fr; gap:20px 40px; align-items:start; }
+    .v-about .section-title { font-size:clamp(18px,2.2vw,30px); line-height:1.3; }
+    /* Pointing at the heading makes its lines bolder one after the other */
+    .v-about .section-title { justify-self:start; }
+    .v-about .section-title span { display:block; width:max-content; max-width:100%; transition:font-weight .5s var(--ease) calc(var(--i) * .28s); }
+    /* The first line leads, the second sits a touch lighter and smaller */
+    .v-about .section-title span { font-weight:300; }
+    .v-about .section-title span + span { font-weight:200; font-size:.86em; }
+    @media (hover:hover) { .v-about .section-title:hover span, .v-about .section-title:hover span + span { font-weight:600; } }
+    .v-about .fd-label, #vp-words .fd-label { margin-bottom:20px; }
+    .v-about .v-say, #vp-words .v-say { max-width:640px; }
+
+    #video-page { position:fixed; inset:0; z-index:500; background:var(--bg); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .4s ease, visibility 0s linear .4s; }
+    #video-page.open { opacity:1; visibility:visible; pointer-events:all; transition:opacity .4s ease; }
+    #vp-scroll { height:100%; overflow-y:auto; --fh:calc(100vh - 132px); }
+    #vp-scroll:focus { outline:none; }
+    #video-page.playing #vp-scroll { --fh:calc(100vh - 52px); }
+    @supports (height:1svh) { #vp-scroll { --fh:calc(100svh - 132px); } #video-page.playing #vp-scroll { --fh:calc(100svh - 52px); } }
+    .vp-head { position:sticky; top:0; z-index:3; height:52px; padding:0 44px; display:flex; justify-content:space-between; align-items:center; gap:20px; background:var(--bg); border-bottom:var(--line) solid var(--rule); }
+    .vp-head div { display:flex; gap:28px; }
+    @media (max-width:600px) { #vp-set { display:none; } .vp-head div { margin-left:auto; } }   /* no room beside the buttons */
+    #vp-mute { display:none; } #video-page.sound #vp-mute { display:block; }
+    .vp-hero { position:relative; }
+    #vp-frame { position:relative; height:var(--fh); min-height:300px; overflow:hidden; transition:height .5s var(--ease); }
+    #vp-frame .v-pic { transition-duration:.6s, .45s; }
+    #video-page.playing #vp-frame .v-pic img { object-fit:contain; object-position:center !important; scale:1 !important; }
+    #video-page.playing #vp-frame .v-pic iframe { width:min(100cqw, 100cqh * var(--ar)); height:min(100cqh, 100cqw / var(--ar)); left:50%; top:50%; transform:translate(-50%,-50%); }
+    .v-edge { position:absolute; inset:0; margin:auto; z-index:2; width:min(100cqw, 100cqh * var(--ar)); aspect-ratio:var(--ar); border:var(--line) solid var(--edge); opacity:0; pointer-events:none; transition:opacity .4s ease; }
+    #video-page.playing .v-edge { opacity:1; }
+    #vp-frame .g-sound-prompt { bottom:auto; top:18px; }
+    #video-page.playing #vp-frame::after, #video-page.playing .vp-bar { opacity:0; }
+    #vp-hit { position:absolute; inset:0; z-index:1; width:100%; background:none; border:0; cursor:none; }
+    #vp-hit:focus-visible { outline-offset:-5px; }
+    /* A click sends a ring out from the mouse, and a paused video goes darker */
+    #vp-hit i { position:absolute; width:150px; height:150px; margin:-75px 0 0 -75px; border:1px solid var(--text); border-radius:50%; opacity:0; pointer-events:none; }
+    #vp-frame .v-pic img, #vp-frame .v-pic iframe { filter:brightness(1); }
+    #vp-frame .v-pic img { transition:filter .4s ease; } #vp-frame .v-pic iframe { transition:opacity .9s ease, filter .4s ease; }
+    #video-page.paused #vp-frame .v-pic img, #video-page.paused #vp-frame .v-pic iframe { filter:brightness(.5); }
+    .vp-bar { position:absolute; z-index:2; left:44px; right:44px; bottom:26px; pointer-events:none; transition:opacity .4s ease; }
+    #vp-title { font-size:clamp(18px,2.2vw,30px); line-height:1.3; margin-top:6px; }
+    .vp-strip { display:flex; align-items:center; gap:20px; height:80px; padding:0 44px; border-top:var(--line) solid var(--rule); border-bottom:var(--line) solid var(--rule); }
+    #vp-thumbs { display:flex; gap:8px; flex:none; }
+    .vp-thumb { position:relative; flex:none; width:78px; aspect-ratio:3/2; padding:0; border:0; background:var(--bg2); overflow:hidden; display:grid; place-items:center; color:var(--text); opacity:.5; transition:opacity .3s ease, transform .45s var(--ease); }
+    button.vp-thumb { cursor:none; transform:perspective(260px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--lift, 1)); }
+    .vp-thumb .v-pic { transform:none; }
+    .vp-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .vp-thumb .v-num { margin:0; }
+    .vp-thumb::after { content:''; position:absolute; inset:0; border:var(--line) solid var(--edge); pointer-events:none; transition:border-color .3s ease; }
+    button.vp-thumb:hover { opacity:.85; } button.vp-thumb:hover::after { border-color:var(--edge-hover); }
+    .vp-thumb.on, button.vp-thumb.on:hover { opacity:1; } .vp-thumb.on::after, button.vp-thumb.on:hover::after { border-color:var(--edge-on); }
+    #vp-words { padding:56px 44px 0; transition:opacity .35s ease; }
+    #vp-words .fd-label { display:block; }
+    /* Who did what: one small quiet line under the words */
+    .vp-by { display:flex; flex-wrap:wrap; gap:8px 32px; margin:28px 0 0; font-size:12px; font-weight:200; letter-spacing:.02em; line-height:1.6; color:var(--mid); }
+    .vp-by:first-child { margin-top:0; }
+    .vp-nav { position:relative; display:flex; justify-content:space-between; gap:24px; margin-top:72px; padding:32px 44px 64px; }
+    .vp-nav::before { content:''; position:absolute; top:0; left:44px; right:44px; border-top:var(--line) solid var(--rule); }
+    .vp-nav.alone { height:64px; margin:0; padding:0; } .vp-nav.alone::before, .vp-nav.alone * { display:none; }
+    .vp-nav .fd-nav-btn { cursor:none; }
+    .vp-nav .fd-nav-btn.off { visibility:hidden; }
+    #vp-next { text-align:right; align-items:flex-end; margin-left:auto; }
+    #vp-prev:hover { transform:translateX(-4px); } #vp-next:hover { transform:translateX(4px); }
+    @media (max-width:900px) {
+      #videography.has-set > .section-inner { padding-top:56px; }
+      #back-top.held { opacity:0; visibility:hidden; pointer-events:none; }   /* it would cover the last number */
+      .v-top { display:block; left:22px; right:22px; top:26px; } .v-top .section-idx { display:block; margin-top:8px; line-height:2.1; }
+      .v-low { left:22px; right:22px; bottom:20px; }
+      .v-now { grid-template-columns:1fr; padding-bottom:18px; } .v-big { font-size:34px; letter-spacing:.18em; } .v-now .v-say { font-size:13px; -webkit-line-clamp:5; line-clamp:5; }
+      .v-names { gap:6px; } .v-names button { padding:10px 0; min-height:38px; } .v-names .p-title { display:none; } .v-num { font-size:12px; }
+      .v-about { grid-template-columns:1fr; } .v-about { padding:44px 22px 0; }
+      #vp-scroll, #video-page.playing #vp-scroll { --fh:66vh; }
+      .vp-head, .vp-strip { padding:0 22px; } .vp-strip { height:64px; gap:12px; } .vp-bar { left:22px; right:22px; bottom:20px; }
+      #vp-thumbs { gap:5px; } .vp-thumb { width:38px; }
+      #vp-words { padding:36px 22px 0; } .vp-by { flex-direction:column; gap:4px; margin-top:22px; }
+      .vp-nav { margin-top:44px; padding:32px 22px 44px; } .vp-nav::before { left:22px; right:22px; }
+    }
+    @media (hover:none), (pointer:coarse) { .v-names button, .v-btn, button.vp-thumb, #v-open, #vp-hit, .vp-nav .fd-nav-btn { cursor:pointer; } }
 </style>
 </head>
 <body>
 
   <div id="grain" aria-hidden="true"></div>
+  <div id="veil" aria-hidden="true"></div>
 
   <div id="loader">
     <span id="loader-name"><span id="loader-cur">|</span></span>
@@ -1798,6 +1929,15 @@
   </section>
 
   <section id="videography" class="work-section">
+    <!-- The set of films. What goes in it comes from images/videography/videography.json (see the README there) -->
+    <div id="v-set">
+      <div id="v-stage">
+        <button type="button" id="v-open" aria-label="Open this film"></button>
+        <div class="v-top"><h2 class="section-title">Videography</h2><span class="section-idx" id="v-set-title"></span></div>
+        <div class="v-low"><div class="v-now" id="v-now"></div><div class="v-names" id="v-names"></div></div>
+      </div>
+      <div class="v-about" id="v-about"></div>
+    </div>
     <div class="section-inner">
       <div class="section-header fi" id="hdr-videography">
         <h2 class="section-title">Videography</h2>
@@ -1944,6 +2084,16 @@
     </div>
   </footer>
 
+  <!-- ── VIDEO PAGE ── one video, edge to edge, with the words and credits under it -->
+  <div id="video-page" role="dialog" aria-modal="true" aria-labelledby="vp-title">
+    <div id="vp-scroll" tabindex="-1">
+      <div class="vp-head"><span class="section-idx" id="vp-set"></span><div><button type="button" class="v-btn" id="vp-pause">Pause</button><button type="button" class="v-btn" id="vp-mute">Mute</button><button type="button" class="v-btn" id="vp-close">Close</button></div></div>
+      <div class="vp-hero"><div id="vp-frame"></div><div class="vp-bar"><p class="section-idx" id="vp-which"></p><h2 class="section-title" id="vp-title"></h2></div></div>
+      <div class="vp-strip"><div id="vp-thumbs"></div></div>
+      <div id="vp-words" aria-live="polite"></div>
+      <div class="vp-nav"><button type="button" class="fd-nav-btn" id="vp-prev"><span class="fd-nav-btn-label">Previous</span><span class="fd-nav-btn-title"></span></button><button type="button" class="fd-nav-btn" id="vp-next"><span class="fd-nav-btn-label">Next</span><span class="fd-nav-btn-title"></span></button></div>
+    </div>
+  </div>
   <div id="gallery" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="g-title">
     <div id="g-head">
       <span id="g-title"></span>
@@ -2005,10 +2155,9 @@
       ],
 
       videography: [
-        'images/videography/project-1/',
+        'images/videography/project-1/', 'images/videography/project-5/',
         'images/videography/project-2/',
         'images/videography/project-3/',
-        'images/videography/project-4/',
       ],
 
       film: [
@@ -2151,6 +2300,7 @@
           folder,
           cover:         folder + (meta.cover || 'cover.webp'),
           title:         meta.title       || '',
+          shortTitle:    meta.shortTitle  || meta.title || '',   /* used inside a set of films */
           titleMark:     meta.titleMark ? folder + meta.titleMark : '',
           /* Optional separate composition for the centred hero context.
              A mark cropped tight and left-anchored for the section-page
@@ -2177,6 +2327,11 @@
           previewScale:  meta.previewScale || 1,
           thumbPosition: meta.thumbPosition || 'center center',
           thumbZoom:     Math.min(3, Math.max(1, +meta.thumbZoom || 1)),
+          /* Videos only: the framing on phones, and the part that plays as a preview (in seconds) */
+          phonePosition: meta.thumbPhonePosition || '',
+          phoneZoom:     Math.min(3, Math.max(1, +meta.thumbPhoneZoom || +meta.thumbZoom || 1)),
+          previewStart:  Math.max(0, +meta.previewStart || 0),
+          previewLength: Math.min(30, Math.max(3, +meta.previewLength || 10)),
           gallery,
           /* Film-only extended fields — all optional, ignored elsewhere */
           logline:       meta.logline      || '',
@@ -2195,17 +2350,25 @@
 
     /* The order of the projects comes from images/videography/videography.json and
        images/film/film.json. If one is missing or has a typo, PROJECTS_DEF is used. */
+    let videoSet = null, videoHeading = 'Videography';
     async function readOrder(section) {
       try {
         const r = await fetch(`images/${section}/${section}.json`, { cache:'no-cache' });
-        const names = r.ok ? (await r.json()).projects : null;
-        if (Array.isArray(names) && names.length) return [...new Set(names)].map(n => `images/${section}/${n}/`);
+        const file  = r.ok ? await r.json() : {};
+        const names = Array.isArray(file.projects) ? file.projects : [];
+        if (section === 'videography') {
+          videoSet = file.set && Array.isArray(file.set.projects) && file.set.projects.length ? file.set : null;
+          videoHeading = file.heading || 'Videography';
+          if (videoSet) names.unshift(...videoSet.projects);
+        }
+        if (names.length) return [...new Set(names)].map(n => `images/${section}/${n}/`);
       } catch (_) { console.warn(section + '.json could not be read, check it for a missing comma or quote'); }
       return PROJECTS_DEF[section];
     }
 
     /* How a cover is framed: thumbPosition and thumbZoom in the project.json */
-    const coverStyle = p => `object-position:${p.thumbPosition}` + (p.thumbZoom > 1 ? `;transform-origin:${p.thumbPosition};scale:${p.thumbZoom}` : '');
+    const coverStyle = p => `object-position:${p.thumbPosition}` + (p.thumbZoom > 1 ? `;transform-origin:${p.thumbPosition};scale:${p.thumbZoom}` : '')
+      + (p.phonePosition || p.phoneZoom !== p.thumbZoom ? `;--posm:${p.phonePosition || p.thumbPosition};--zoomm:${p.phoneZoom}` : '');
 
     async function init() {
       await Promise.all(['photography', 'videography', 'film'].map(async section => {
@@ -2290,7 +2453,7 @@
 
     function curOn()   { if (hasPointer) { ring.classList.add('on');   ring.classList.remove('view'); } }
     function curOff()  { if (hasPointer) ring.classList.remove('on', 'view'); }
-    function curView() { if (hasPointer) { ring.classList.add('view'); ring.classList.remove('on'); } }
+    function curView(word) { if (hasPointer) { document.getElementById('cur-label').textContent = typeof word === 'string' ? word : 'View'; ring.classList.add('view'); ring.classList.remove('on'); } }
 
     if (hasPointer) {
       let mx = 0, my = 0, rx = 0, ry = 0;
@@ -2436,8 +2599,10 @@
       const grid     = document.getElementById('grid-' + section);
       if (!grid) return;
       const projects = resolvedProjects[section] || [];
+      if (section === 'videography') renderVideoSet();
       if (!projects.length) return;
       const cards = projects.map((p, i) => {
+        if (section === 'videography' && inVideoSet(p)) return '';   /* shown in the set above instead */
         const hasVideo = p.gallery && p.gallery.some(g => g.vimeo);
         return `<div class="project fi${i%2===1?' d1':''}" data-section="${section}" data-idx="${i}" role="button" tabindex="0" aria-label="Open ${p.title}">
           <div class="project-thumb">
@@ -2518,138 +2683,17 @@
             thumb.style.transform  = '';
           });
 
-          /* Video hover preview — created on mouseenter, destroyed on mouseleave.
-             No preloading: DOM stays clean during scroll so there are no compositing
-             layers from iframes to cause jank. */
-          const vimeoItem = (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID');
-          if (vimeoItem) {
-            let previewFrame = null;
-            let hoverTimer   = null;
-            let destroyTimer = null;
-            let msgListener  = null;   /* postMessage handler — cleared on destroy */
-            const previewScale = p.previewScale || 1;
-            const projectImg   = el.querySelector('.project-img');
-
-            function fadeVideoIn() {
-              if (!previewFrame) return;
-              previewFrame.style.transition = 'none';
-              previewFrame.style.opacity    = '0';
-              requestAnimationFrame(() => requestAnimationFrame(() => {
-                if (!previewFrame) return;
-                previewFrame.style.transition = 'opacity 0.9s ease';
-                previewFrame.style.opacity    = '1';
-              }));
-              if (projectImg) {
-                projectImg.style.transition = '';
-                projectImg.style.opacity    = '';
-              }
-            }
-
-            function fadeVideoOut() {
-              if (!previewFrame) return;
-              previewFrame.style.transition = 'opacity 0.7s ease';
-              previewFrame.style.opacity    = '0';
-              if (projectImg) {
-                projectImg.style.transition = '';
-                projectImg.style.opacity    = '';
-              }
-            }
-
-            function buildFrame() {
-              if (previewFrame) return;
-              const cW = thumb.offsetWidth;
-              const cH = thumb.offsetHeight;
-              const videoRatio = 16 / 9;
-              const containerRatio = cW / cH;
-              let fW, fH;
-              if (containerRatio > videoRatio) {
-                fW = cW + 2; fH = Math.ceil(cW / videoRatio) + 2;
-              } else {
-                fH = cH + 2; fW = Math.ceil(cH * videoRatio) + 2;
-              }
-              previewFrame = document.createElement('iframe');
-              previewFrame.className = 'preview-frame';
-              /* Start fully transparent — we control opacity manually */
-              previewFrame.style.opacity    = '0';
-              previewFrame.style.transition = 'none';
-              previewFrame.src = `https://player.vimeo.com/video/${vimeoItem.vimeo}?background=1&autoplay=1&loop=1&muted=1`;
-              previewFrame.allow = 'autoplay';
-              previewFrame.tabIndex = -1;
-              previewFrame.style.width  = (fW * previewScale) + 'px';
-              previewFrame.style.height = (fH * previewScale) + 'px';
-              thumb.appendChild(previewFrame);
-
-              /* Listen for Vimeo timeupdate — fires once video is actually playing.
-                 Use window message events since postMessage crosses iframe boundary.
-                 Stash the handler in msgListener so destroyFrame can detach it if
-                 the user hovers off before the video starts. */
-              msgListener = e => {
-                try {
-                  const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-                  if (data.player_origin && data.event === 'ready') {
-                    /* Player ready — send play command and wait for timeupdate */
-                    previewFrame.contentWindow?.postMessage(JSON.stringify({ method: 'play' }), '*');
-                  }
-                  if (data.event === 'timeupdate' || data.method === 'timeupdate') {
-                    window.removeEventListener('message', msgListener);
-                    msgListener = null;
-                    isPlaying = true;
-                    if (el.matches(':hover') || previewFrame?.matches(':hover')) fadeVideoIn();
-                  }
-                } catch (_) {}
-              };
-              window.addEventListener('message', msgListener);
-
-              /* Fallback — fade in after delay if postMessage never fires */
-              const fallbackMs = section === 'videography' ? 800 : 1200;
-              hoverTimer = setTimeout(() => {
-                if (msgListener) { window.removeEventListener('message', msgListener); msgListener = null; }
-                isPlaying = true;
-                if (el.matches(':hover')) fadeVideoIn();
-              }, fallbackMs);
-            }
-
-            function destroyFrame() {
-              if (msgListener) { window.removeEventListener('message', msgListener); msgListener = null; }
-              if (hoverTimer)  { clearTimeout(hoverTimer); hoverTimer = null; }
-              if (!previewFrame) return;
-              previewFrame.remove();
-              previewFrame = null;
-              /* Ensure cover is fully restored */
-              if (projectImg) {
-                projectImg.style.transition = '';
-                projectImg.style.opacity    = '';
-              }
-            }
-
-            let isPlaying = false; /* true once timeupdate fires — video is live */
-
-            el.addEventListener('mouseenter', () => {
-              clearTimeout(destroyTimer);
-              buildFrame();
-              /* If already playing (preloaded), fade in immediately */
-              if (isPlaying) fadeVideoIn();
-            });
-            el.addEventListener('mouseleave', () => {
-              clearTimeout(hoverTimer);
-              fadeVideoOut();
-              /* Destroy after fade completes */
-              destroyTimer = setTimeout(destroyFrame, 750);
-              isPlaying = false;
-            });
-
-            /* For videography, preload when card enters viewport so video is
-               already playing by the time the user hovers */
-            if (section === 'videography') {
-              const preloadIO = new IntersectionObserver(entries => {
-                if (!entries[0].isIntersecting) return;
-                buildFrame();
-                preloadIO.unobserve(el);
-              }, { threshold: 0.15 });
-              preloadIO.observe(el);
-            }
+          /* Video hover preview: loaded and waiting on its first picture shortly before
+             the card scrolls into view, so it moves the moment the mouse arrives. */
+          const vimeoItem = vimeoOf(p);
+          if (vimeoItem && !vCalm.matches) {
+            const box = videoPic(p, true);
+            let rest = 0;
+            thumb.append(box);
+            el.addEventListener('mouseenter', () => { clearTimeout(rest); box.classList.add('on'); startVideo(box); });
+            el.addEventListener('mouseleave', () => { box.classList.remove('on'); rest = setTimeout(() => stopVideo(box), 750); });
+            whenNear(el, () => { if (!box.classList.contains('on')) startVideo(box, { hold:true }); });
           }
-
           /* ── PHOTO GALLERY CYCLING ──────────────────────────────────────────
              On hover, wait 800ms then cross-fade through gallery images every 2s.
              Skips index 0 (first gallery entry, usually a duplicate of the cover).
@@ -2791,7 +2835,7 @@
         /* Film gallery opens via pointer-capture endDrag — no separate click needed.
            All other sections use standard click. */
         if (section !== 'film') {
-          el.addEventListener('click', openGallery);
+          el.addEventListener('click', section === 'videography' ? openVideoCard : openGallery);
         }
         el.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); openGallery.call(el,e); } });
       });
@@ -2869,6 +2913,388 @@
       });
     }
 
+    /* ── VIDEOGRAPHY: THE SET AND THE VIDEO PAGE ──
+       images/videography/videography.json says which films belong to the set, its
+       heading, its statement and how many there will be in the end. Places that are
+       not filled yet say "Soon". Everything about one film is in its project.json. */
+    const videoPage = document.getElementById('video-page');
+    const vEl = id => document.getElementById(id);
+    const vCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const inVideoSet = p => !!videoSet && videoSet.projects.includes(p.folder.split('/').slice(-2)[0]);
+    const vimeoOf = p => (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID')?.vimeo;
+    const vInfo = {};   /* shape and still of each film, asked from Vimeo once */
+    function videoInfo(p) {
+      const id = vimeoOf(p);
+      if (!id) return Promise.resolve({ ar:16 / 9 });
+      return vInfo[id] ||= fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${id}&width=1920`)
+        .then(r => r.json()).then(d => ({ ar:d.width && d.height ? d.width / d.height : 16 / 9, still:d.thumbnail_url || '' }))
+        .catch(() => ({ ar:16 / 9 }));
+    }
+    function hoverRing(el, view) {
+      el.addEventListener('mouseenter', view ? curView : curOn);
+      el.addEventListener('mouseleave', curOff);
+    }
+    /* The same tilt towards the mouse as the project cards */
+    function tiltCard(area, deg, lift) {
+      if (!hasPointer || vCalm.matches) return;
+      area.addEventListener('mousemove', e => {
+        const r = area.getBoundingClientRect(), d = deg();
+        area.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * d + 'deg');
+        area.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * d * -.75 + 'deg');
+        area.style.setProperty('--lift', lift());
+      });
+      area.addEventListener('mouseleave', () => ['--ry', '--rx', '--lift'].forEach(n => area.style.removeProperty(n)));
+    }
+    /* Pointing at a small picture sets it in motion, like the project cards */
+    function moveOnHover(el, p) {
+      if (!hasPointer || vCalm.matches || !vimeoOf(p)) return;
+      let box = null, wait = 0;
+      el.addEventListener('mouseenter', () => {
+        if (el.classList.contains('on')) return;
+        wait = setTimeout(() => { box = videoPic(p); box.classList.add('on'); el.append(box); startVideo(box); }, 150);
+      });
+      el.addEventListener('mouseleave', () => {
+        clearTimeout(wait);
+        const old = box; box = null;
+        if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 1100); }
+      });
+    }
+    /* The cover from the project folder, or the still from Vimeo if there is none */
+    function videoStill(p) {
+      const img = document.createElement('img');
+      img.alt = ''; img.decoding = 'async'; img.style.cssText = coverStyle(p);
+      img.addEventListener('error', () => videoInfo(p).then(i => { if (i.still) img.src = i.still; }), { once:true });
+      img.src = p.cover;
+      return img;
+    }
+    function videoPic(p, bare) {
+      const box = document.createElement('div');
+      box.className = 'v-pic'; box.film = p;
+      const word = { left:'0%', top:'0%', center:'50%', right:'100%', bottom:'100%' };
+      const frame = (pos, zoom, m) => {
+        const [x, y] = pos.split(/\s+/).map(v => word[v] || v);
+        box.style.setProperty('--fx' + m, x); box.style.setProperty('--fy' + m, y || '50%');
+        box.style.setProperty('--fz' + m, zoom * p.previewScale);
+      };
+      frame(p.thumbPosition, p.thumbZoom, '');
+      frame(p.phonePosition || p.thumbPosition, p.phoneZoom, 'm');
+      box.classList.add('framed');
+      box.style.setProperty('--ar', 16 / 9);
+      videoInfo(p).then(i => box.style.setProperty('--ar', i.ar));
+      if (!bare) box.append(videoStill(p));
+      return box;
+    }
+    /* Silent moving picture over the still. It only fades in once it is really playing.
+       It plays the preview part of the film (previewStart and previewLength in its
+       project.json), or all of it with { whole:true }. With { hold:true } it loads and
+       waits on its first picture, ready to go the moment it is needed. */
+    function startVideo(box, { ready, whole, hold } = {}) {
+      const p = box.film, id = vimeoOf(p);
+      if (!id) return;
+      const from = whole ? 0 : p.previewStart, to = whole ? Infinity : from + p.previewLength;
+      box.hold = !!hold; clearTimeout(box.rewind);
+      if (box.player) {
+        if (hold) return;
+        if (!whole && Math.abs(box.at - from) > .8) box.player.setCurrentTime(from).catch(() => {});
+        box.player.play().catch(() => {});
+        return;
+      }
+      if (box.querySelector('iframe')) return;
+      const frame = document.createElement('iframe');
+      frame.src = `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1${from ? `#t=${from}s` : ''}`;
+      frame.allow = 'autoplay; fullscreen'; frame.tabIndex = -1; frame.title = p.shortTitle;
+      box.append(frame);
+      loadVimeoAPI().then(() => {
+        if (!frame.isConnected || !window.Vimeo) return;
+        const player = new Vimeo.Player(frame);
+        let jumps = 0, jumpAt = 0;
+        const back = () => { if (performance.now() - jumpAt < 700) return; jumpAt = performance.now(); jumps++; player.setCurrentTime(from).catch(() => {}); };
+        box.at = 0;
+        player.on('timeupdate', t => {
+          if (!(t.seconds > 0)) return;
+          box.at = t.seconds;
+          const early = t.seconds < from - .5;
+          if (!frame.classList.contains('play')) {
+            if (early && jumps < 4) { back(); return; }
+            frame.classList.add('play');
+            if (box.hold) { player.pause().catch(() => {}); player.setCurrentTime(from).catch(() => {}); return; }
+            if (box.moving) box.moving();
+          }
+          if (box.hold) return;
+          if (early || t.seconds >= to + (box.extra || 0)) back();
+          if (box.tick) box.tick(Math.max(0, Math.min(1, (t.seconds - from) / (to - from))));
+        });
+        player.ready().then(() => { if (!frame.isConnected) return; box.player = player; if (ready) ready(player); }).catch(() => {});
+      });
+      if (whole) box.whole = true;
+    }
+    /* Stops it, then quietly winds the preview back so it starts from the right place next time */
+    function stopVideo(box) {
+      if (!box) return;
+      box.hold = true;
+      if (!box.player) return;
+      box.player.pause().catch(() => {});
+      clearTimeout(box.rewind);
+      if (!box.whole) box.rewind = setTimeout(() => { if (box.hold && box.player) box.player.setCurrentTime(box.film.previewStart).then(() => { box.at = box.film.previewStart; }).catch(() => {}); }, 1300);
+    }
+    function dropVideo(box) { const f = box.querySelector('iframe'); if (f) f.remove(); box.player = null; }
+    /* Runs once, a screen before the element is reached, so videos are loaded in time.
+       People saving data are left alone. */
+    function whenNear(el, run) {
+      if (navigator.connection && navigator.connection.saveData) return;
+      const near = new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) { near.disconnect(); run(); } }, { rootMargin:'100% 0px' });
+      near.observe(el);
+    }
+    function swapWords(el, html, now) {
+      clearTimeout(el.swapTimer);
+      if (now) { el.innerHTML = html; el.classList.remove('off'); return; }
+      el.classList.add('off');
+      el.swapTimer = setTimeout(() => { el.innerHTML = html; el.classList.remove('off'); }, 350);
+    }
+
+    /* The set */
+    let vFilms = [], vNow = -1, vTimer = 0, vSeen = false;
+    const vStage = vEl('v-stage');
+    const vBoxes = () => [...vStage.querySelectorAll('.v-pic')];
+    const vTotal = () => Math.max(vFilms.length, +(videoSet && videoSet.total) || 0);
+    function renderVideoSet() {
+      clearTimeout(vTimer);
+      vBoxes().forEach(b => b.remove());
+      const all = resolvedProjects.videography || [];
+      vFilms = videoSet ? all.filter(inVideoSet) : [];
+      const section = vEl('videography');
+      section.classList.toggle('has-set', !!vFilms.length);
+      document.querySelector('#hdr-videography .section-title').textContent = vFilms.length ? videoHeading : 'Videography';
+      vNow = -1;
+      if (!vFilms.length) return;
+      vEl('v-set-title').textContent = videoSet.title || '';
+      vStage.prepend(...vFilms.map(p => videoPic(p)));
+      if (!vCalm.matches) vEl('v-names').style.setProperty('--p', 0);
+      const names = vEl('v-names'), total = vTotal();
+      names.style.setProperty('--n', total);
+      names.innerHTML = Array.from({ length:total }, (_, i) => {
+        const p = vFilms[i];
+        return `<button type="button"${p ? '' : ' disabled'} aria-label="Film ${i + 1} of ${total}, ${p ? p.shortTitle : 'coming soon'}"><i></i><span class="v-num">${i + 1}</span><span class="p-title">${p ? p.shortTitle : 'Soon'}</span></button>`;
+      }).join('');
+      [...names.children].forEach((b, i) => {
+        if (b.disabled) return;
+        hoverRing(b);
+        b.addEventListener('click', () => { if (vNow === i) openVideoPage(vFilms, i, videoSet.title); else showSetFilm(i); });
+      });
+      const heading = (videoSet.heading || '').replace(/\. /g, '.\n').split('\n').map((line, i) => `<span style="--i:${i}">${line}</span>`).join(' ');
+      vEl('v-about').innerHTML = videoSet.statement ? `<h3 class="section-title">${heading}</h3><div><p class="fd-label">Director\u2019s statement</p><p class="v-say">${videoSet.statement}</p></div>` : '';
+      showSetFilm(0);
+    }
+    function showSetFilm(i) {
+      if (i !== vNow) {
+        const first = vNow < 0, p = vFilms[i], boxes = vBoxes();
+        stopVideo(boxes[vNow]);
+        if (!vCalm.matches) vEl('v-names').style.setProperty('--p', 0);
+        vNow = i;
+        boxes.forEach((b, k) => b.classList.toggle('on', k === i));
+        [...vEl('v-names').children].forEach((b, k) => b.classList.toggle('on', k === i));
+        swapWords(vEl('v-now'), `<div><p class="section-idx">Film ${i + 1} of ${vTotal()}</p><p class="v-big">${p.shortTitle}</p></div><div>${p.text ? `<p class="v-say">${p.text}</p>` : ''}<button type="button" class="v-btn">&#9654;&ensp;${p.text ? 'Watch and read more' : 'Watch the film'}</button></div>`, first);
+      }
+      runSet();
+    }
+    /* Plays, and moves on by itself, only while it is on screen. Each film shows its preview
+       once. Its line starts when its picture moves, and the next film loads meanwhile. */
+    function runSet() {
+      clearTimeout(vTimer);
+      const boxes = vBoxes(), n = boxes.length, box = boxes[vNow], names = vEl('v-names');
+      const on = vSeen && !videoPage.classList.contains('open') && !document.hidden && !vCalm.matches;
+      names.classList.remove('run');
+      if (!box) return;
+      if (!on) { stopVideo(box); return; }
+      const turns = n > 1, next = (vNow + 1) % n, len = box.film.previewLength;
+      if (turns) names.style.setProperty('--p', 0);
+      box.extra = turns ? 2 : 0;
+      box.tick = turns ? null : p => names.style.setProperty('--p', p);
+      box.moving = null;
+      startVideo(box);
+      if (!turns) return;
+      const go = () => {
+        clearTimeout(vTimer); box.moving = null;
+        if (box !== vBoxes()[vNow]) return;
+        names.style.setProperty('--len', len + 's');
+        names.classList.remove('run'); void names.offsetWidth;   /* the line always starts again with the clock */
+        names.classList.add('run');
+        vTimer = setTimeout(() => showSetFilm(next), len * 1000);
+        startVideo(boxes[next], { hold:true });
+        if (n > 3) boxes.forEach((b, k) => { if (k !== vNow && k !== next && !b.classList.contains('on')) setTimeout(() => { if (!b.classList.contains('on') && b !== vBoxes()[(vNow + 1) % n]) dropVideo(b); }, 1500); });
+      };
+      if (box.querySelector('iframe.play')) go(); else { box.moving = go; vTimer = setTimeout(go, 3000); }
+    }
+    if (!vCalm.matches) whenNear(vStage, () => { const box = vBoxes()[vNow]; if (box && !vSeen) startVideo(box, { hold:true }); });
+    new IntersectionObserver(e => { vSeen = e[e.length - 1].isIntersecting; backTop.classList.toggle('held', vSeen); runSet(); }, { threshold:.25 }).observe(vStage);
+    document.addEventListener('visibilitychange', runSet);
+    vEl('v-open').addEventListener('click', () => openVideoPage(vFilms, vNow, videoSet.title));
+    vEl('v-now').addEventListener('click', e => { if (e.target.closest('button')) openVideoPage(vFilms, vNow, videoSet.title); });
+    tiltCard(vStage, () => 2.4, () => 1.04);
+    hoverRing(vEl('v-now')); vEl('v-open').addEventListener('mouseenter', curView);
+    let vX = 0, vY = 0;
+    vStage.addEventListener('touchstart', e => { vX = e.touches[0].clientX; vY = e.touches[0].clientY; }, { passive:true });
+    vStage.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - vX, dy = e.changedTouches[0].clientY - vY, n = vFilms.length;
+      if (n > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showSetFilm((vNow + (dx < 0 ? 1 : n - 1)) % n);
+    }, { passive:true });
+
+    /* The page of one video */
+    let vpList = [], vpAt = 0, vpSet = false, vpQuiet = false;
+    let vpPaused = false;
+    let vpWhole = false;   /* showing the whole frame rather than edge to edge */
+    const vpFrame = vEl('vp-frame'), vpScroll = vEl('vp-scroll');
+    const vpBox = () => vpFrame.querySelector('.v-pic.on');
+    tiltCard(vpFrame, () => vpWhole ? 4 : 2.4, () => vpWhole ? 1 : 1.04);
+    function openVideoCard(e) {
+      e.preventDefault();
+      const list = resolvedProjects.videography.filter(p => !inVideoSet(p));
+      openVideoPage(list, list.indexOf(resolvedProjects.videography[+e.currentTarget.dataset.idx]), videoSet ? videoHeading : 'Videography');
+    }
+    function openVideoPage(list, i, name) {
+      if (!list[i]) return;
+      vpList = list; vpSet = inVideoSet(list[i]);
+      vEl('vp-set').textContent = name || '';
+      vpFrame.innerHTML = '<button type="button" id="vp-hit" aria-label="Pause"></button><button type="button" class="g-sound-prompt">Tap for sound</button>';
+      vpFrame.querySelector('.g-sound-prompt').addEventListener('click', () => { const pl = vpBox().player; if (pl) { vpQuiet = false; vpSound(pl, true); } });
+      vpFrame.prepend(...list.map(p => { const b = videoPic(p), edge = document.createElement('span'); edge.className = 'v-edge'; b.append(edge); return b; }));
+      vEl('vp-hit').addEventListener('click', e => { clickRing(e); if (vpWhole) pausePlay(); else wholeFrame(); });
+      vEl('vp-hit').addEventListener('mouseenter', hitCursor);
+      vEl('vp-hit').addEventListener('mouseleave', curOff);
+      const thumbs = vEl('vp-thumbs'), total = vpSet ? vTotal() : list.length;
+      thumbs.replaceChildren(...Array.from({ length:total }, (_, k) => {
+        const p = list[k], t = document.createElement(p ? 'button' : 'span');
+        t.className = 'vp-thumb';
+        if (p) { t.type = 'button'; t.setAttribute('aria-label', p.shortTitle); t.append(videoStill(p)); t.addEventListener('click', () => showVideo(k)); hoverRing(t); moveOnHover(t, p); tiltCard(t, () => 16, () => 1.06); }
+        else { t.setAttribute('role', 'img'); t.setAttribute('aria-label', `Film ${k + 1}, coming soon`); t.innerHTML = `<span class="v-num">${k + 1}</span>`; }
+        return t;
+      }));
+      thumbs.style.display = total > 1 ? '' : 'none';
+      videoPage.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      showVideo(i, true);
+      openLayer('video', vpScroll);
+      runSet();
+    }
+    function showVideo(i, first) {
+      const p = vpList[i];
+      if (!p) return;
+      edgeToEdge();
+      stopVideo(vpBox());
+      vpAt = i;
+      [...vpFrame.querySelectorAll('.v-pic')].forEach((b, k) => b.classList.toggle('on', k === i));
+      [...vEl('vp-thumbs').children].forEach((t, k) => t.classList.toggle('on', k === i));
+      vpScroll.scrollTo({ top:0, behavior:first || vCalm.matches ? 'instant' : 'smooth' });
+      setPaused(vCalm.matches);
+      if (!vCalm.matches) startFilm(vpBox());
+      vEl('vp-title').textContent = vpSet ? p.shortTitle : p.title;
+      vEl('vp-which').textContent = vpSet ? `Film ${i + 1} of ${vTotal()}` : [p.year, p.category].filter(Boolean).join(' \u00b7 ');
+      document.querySelector('.vp-nav').classList.toggle('alone', vpList.length < 2);
+      const word = vpSet ? 'film' : 'video';
+      vEl('vp-pause').style.display = vimeoOf(p) ? '' : 'none';
+      swapWords(vEl('vp-words'), `${p.text ? `<p class="fd-label">About this ${word}</p><p class="v-say">${p.text}</p>` : ''}${p.credits.length ? `<p class="vp-by">${p.credits.map(c => `<span>${[c.role, c.name].filter(Boolean).join(': ')}</span>`).join('')}</p>` : ''}`, first);
+      [['vp-prev', i - 1], ['vp-next', i + 1]].forEach(([id, k]) => {
+        const b = vEl(id), q = vpList[k];
+        b.classList.toggle('off', !q);
+        b.lastElementChild.textContent = q ? (vpSet ? q.shortTitle : q.title) : '';
+        b.onclick = q ? () => showVideo(k) : null;
+      });
+    }
+    /* A film starts by itself, from the beginning and with sound. Phones may refuse the
+       sound: then "Tap for sound" shows. */
+    function vpSound(player, on) {
+      const set = on ? player.setVolume(1).then(() => player.setMuted(false)) : player.setMuted(true);
+      return set.catch(() => {}).then(() => player.getMuted()).then(m => {
+        if (!vpBox() || player !== vpBox().player) return;
+        videoPage.classList.add('sound');
+        vEl('vp-mute').textContent = m ? 'Unmute' : 'Mute';
+        vpFrame.querySelector('.g-sound-prompt').classList.toggle('show', m && !vpQuiet);
+      }).catch(() => {});
+    }
+    function startFilm(box) {
+      videoPage.classList.remove('sound');
+      vpFrame.querySelector('.g-sound-prompt').classList.remove('show');
+      const again = box.player;
+      const begin = player => {
+        if (box !== vpBox()) { player.pause().catch(() => {}); return; }
+        vpSound(player, !vpQuiet);
+      };
+      startVideo(box, { whole:true, ready:player => {
+        /* Vimeo mutes again when playing starts, so the sound is also turned on at the first play */
+        player.on('play', function started() { player.off('play', started); begin(player); });
+        begin(player);
+      } });
+      if (again) again.setCurrentTime(0).catch(() => {}).then(() => begin(again));
+    }
+    /* A click opens the video to its full frame; there, a click pauses it and starts it
+       again. The space bar and the button at the top pause it at any time. */
+    const hitCursor = () => vpWhole ? curOn() : curView();
+    function hitChanged() {
+      const hit = vEl('vp-hit');
+      if (!hit) return;
+      setPaused(vpPaused);
+      if (hit.matches(':hover')) hitCursor();
+    }
+    function setPaused(on) {
+      vpPaused = on;
+      videoPage.classList.toggle('paused', on);
+      const hit = vEl('vp-hit');
+      if (!hit) return;
+      hit.setAttribute('aria-label', !vpWhole ? 'Show the full frame' : on ? 'Play' : 'Pause');
+      vEl('vp-pause').textContent = on ? 'Play' : 'Pause';
+    }
+    function clickRing(e) {
+      if (vCalm.matches) return;
+      const hit = vEl('vp-hit'), r = hit.getBoundingClientRect(), dot = document.createElement('i'), mouse = e.detail > 0;
+      dot.style.left = (mouse ? e.clientX - r.left : r.width / 2) + 'px'; dot.style.top = (mouse ? e.clientY - r.top : r.height / 2) + 'px';
+      hit.append(dot);
+      dot.animate([{ transform:'scale(.12)', opacity:.9 }, { transform:'scale(1)', opacity:0 }], { duration:650, easing:'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => dot.remove();
+    }
+    function pausePlay() {
+      const box = vpBox();
+      if (!box || !vimeoOf(box.film)) return;
+      if (!box.querySelector('iframe')) { setPaused(false); startFilm(box); return; }
+      if (!box.player) return;
+      setPaused(!vpPaused);
+      if (vpPaused) box.player.pause().catch(() => {}); else box.player.play().catch(() => {});
+    }
+    function wholeFrame() {
+      const box = vpBox();
+      if (!box || !vimeoOf(box.film) || vpWhole) return;
+      vpWhole = true;
+      videoPage.classList.add('playing');
+      vEl('vp-close').textContent = 'Back';
+      vpScroll.scrollTo({ top:0, behavior:vCalm.matches ? 'instant' : 'smooth' });
+      if (vpPaused) pausePlay();
+      hitChanged();
+    }
+    function edgeToEdge() {
+      vpWhole = false;
+      videoPage.classList.remove('playing');
+      vEl('vp-close').textContent = 'Close';
+      hitChanged();
+    }
+    const videoBack = () => vpWhole ? edgeToEdge() : layerBack();
+    function closeVideoPage() {
+      edgeToEdge();
+      videoPage.classList.remove('sound');
+      videoPage.classList.remove('open');
+      curOff();
+      document.body.style.overflow = '';
+      vpFrame.innerHTML = '';
+      syncLayers();
+      runSet();
+    }
+    vEl('vp-close').addEventListener('click', videoBack);
+    vEl('vp-pause').addEventListener('click', pausePlay);
+    vEl('vp-mute').addEventListener('click', () => { const pl = vpBox()?.player; if (pl) pl.getMuted().then(m => { vpQuiet = !m; return vpSound(pl, m); }).catch(() => {}); });
+    document.addEventListener('keydown', e => {
+      if (!videoPage.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') videoBack();
+      if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); pausePlay(); }
+      if (e.key === 'ArrowRight') showVideo(vpAt + 1);
+      if (e.key === 'ArrowLeft')  showVideo(vpAt - 1);
+    });
     loadGrading();
     const siteReady = init();
 
@@ -2882,6 +3308,7 @@
     const layerList = () => [
       [gradeLightbox, closeGradeLightbox],
       [gallery, closeGallery],
+      [videoPage, closeVideoPage],
       [filmDetail, closeFilmDetail]
     ].filter(([el]) => el.classList.contains('open'));
     /* Everything behind the top screen is out of reach of the keyboard */
@@ -3891,14 +4318,53 @@
        of the wheel, trackpad, finger or keys glides it to the reel or to the photo.
        FLICK_MS is how long the whole glide takes. */
     const FLICK_MS = 750;
-    let glide = 0, glideTo = 0, glideEnd = 0, wheelAt = 0, wheelSize = 0, wheelBelow = false, lastY = 0, headed = 1, finger = null;
-    const flickOn = () => photoSection.classList.contains('over') && document.body.style.overflow !== 'hidden' && !document.getElementById('landing').classList.contains('open');
-    function flickTo(to) {
-      if (glide && glideTo === to) return;
+    let glide = 0, glideTo = 0, glideEnd = 0, glideDark = false, glideShort = false, wheelAt = 0, wheelSize = 0, wheelHeld = false, aim = 0, aimAt = 0, coast = 0, lastY = 0, headed = 1, finger = null;
+    const flickOn = () => document.body.style.overflow !== 'hidden' && !document.getElementById('landing').classList.contains('open');
+
+    /* From one section to the next: photography, videography and film are parted by the
+       same fade to black as the reel and the first photo. The page never rests between
+       a (the end of one section) and b (the start of the next). */
+    const veil = document.getElementById('veil');
+    const parted = ['videography', 'film'].map(id => document.getElementById(id));
+    let joins = () => {
+      const list = photoSection.classList.contains('over') ? [{ a:0, b:photoTop() }] : [];
+      parted.forEach(el => { const a = el.offsetTop - window.innerHeight; if (a > 0) list.push({ a, b:el.offsetTop - 56, dark:true }); });
+      return list;
+    };
+    function paintVeil() {
+      const y = window.scrollY, j = joins().find(j => j.dark && y > j.a && y < j.b), p = j ? (y - j.a) / (j.b - j.a) : 0;
+      const o = p < .42 ? p / .42 : p < .55 ? 1 : (1 - p) / .45;
+      veil.style.opacity = o; veil.style.visibility = o > 0 ? 'visible' : 'hidden';
+    }
+    window.addEventListener('scroll', paintVeil, { passive:true });
+    window.addEventListener('resize', paintVeil);
+
+    /* The page changes while everything is black, so nothing slides past. The fades run
+       on their own, away from the page, so loading pictures cannot make them stutter. */
+    async function goDark(to) {
+      glide = -1; glideTo = to; glideDark = true;
+      const calm = gCalm.matches, from = +getComputedStyle(veil).opacity;
+      const fade = (a, b, ms) => { const f = veil.animate([{ opacity:a, visibility:'visible' }, { opacity:b, visibility:'visible' }], { duration:calm ? 1 : ms, easing:'ease-in-out', fill:'forwards' }); return f; };
+      const pause = ms => new Promise(r => setTimeout(r, ms));
+      const frame = () => Promise.race([new Promise(requestAnimationFrame), pause(60)]);   /* never waits on a page that is not being drawn */
+      const out = fade(from, 1, 300);
+      await Promise.race([out.finished, pause(400)]);
+      window.scrollTo({ top:to, behavior:'instant' });
+      /* what is left of the push is used up here, still in the dark */
+      for (const t0 = performance.now(); performance.now() - t0 < (calm ? 0 : 90);) { await frame(); if (Math.abs(window.scrollY - to) > 1) window.scrollTo({ top:to, behavior:'instant' }); }
+      await frame();
+      const back = fade(1, 0, 420); out.cancel();
+      await Promise.race([back.finished, pause(520)]);
+      paintVeil(); back.cancel();
+      glide = 0; glideDark = false; glideEnd = performance.now();
+    }
+    function flickTo(to, dark, short) {
+      if (glide && (glideDark || glideTo === to)) return;
       cancelAnimationFrame(glide);
+      if (dark) { goDark(to); return; }
       const from = window.scrollY, dist = to - from, t0 = performance.now();
       const ms = gCalm.matches ? 1 : Math.max(260, FLICK_MS * Math.sqrt(Math.min(1, Math.abs(dist) / photoTop())));
-      glideTo = to;
+      glideTo = to; glideShort = !!short;
       const step = now => {
         const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = t < .4 ? t * t / .4 : 1 - (1 - t) * (1 - t) / .6;
         window.scrollTo({ top: t < 1 ? from + dist * e : to, behavior: 'instant' });
@@ -3906,56 +4372,85 @@
       };
       glide = requestAnimationFrame(step);
     }
-    /* where a push in this direction should end up, or null to leave the page to scroll as normal */
+    /* Where a push in this direction ends up: across a join, or stopping at the near
+       side of one that is still ahead. Null leaves the page to scroll as normal. */
     function flickGoal(dir) {
-      const y = window.scrollY, end = photoTop();
-      if (dir > 0) return y < end - 2 ? end : null;
-      return y > 0 && y <= end + 2 ? 0 : null;
+      const y = window.scrollY, list = joins();
+      if (dir > 0) {
+        const j = list.find(j => y < j.b - 2);
+        return j ? (y >= j.a - 2 ? { to:j.b, dark:j.dark } : { to:j.a, stop:true, dark:j.dark, on:j.b }) : null;
+      }
+      const j = list.reverse().find(j => y > j.a + 2);
+      return j ? (y <= j.b + 2 ? { to:j.a, dark:j.dark } : { to:j.b, stop:true }) : null;
     }
     window.addEventListener('wheel', e => {
       if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !flickOn()) return;
       const now = performance.now(), dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1);
       const fresh = now - wheelAt > 160, fading = size <= wheelSize && size < 60;
       wheelAt = now; wheelSize = size;
-      if (fresh) wheelBelow = window.scrollY > photoTop() + 2;
-      if (glide) { e.preventDefault(); if (dir !== Math.sign(glideTo - window.scrollY) && !fading) flickTo(dir > 0 ? photoTop() : 0); return; }
+      if (glide) {
+        e.preventDefault();
+        if (!glideDark && !glideShort && dir !== Math.sign(glideTo - window.scrollY) && !fading) flickTo(dir > 0 ? photoTop() : 0);
+        return;
+      }
+      const g = flickGoal(dir);
+      if (fresh) wheelHeld = !!(g && g.stop);
       /* the tail of a trackpad flick shouldn't carry the page on past the photo */
       if (!fresh && fading && now - glideEnd < 900) { e.preventDefault(); return; }
-      /* coming up from the galleries stops at the photo first; the next flick goes on to the reel */
-      if (dir < 0 && wheelBelow) { if (window.scrollY - size <= photoTop()) { e.preventDefault(); if (Math.abs(window.scrollY - photoTop()) > 1) flickTo(photoTop()); } return; }
-      const to = flickGoal(dir);
-      if (to !== null) { e.preventDefault(); flickTo(to); }
-    }, { passive:false });
-    window.addEventListener('touchstart', e => { finger = e.touches.length === 1 && !e.target.closest('#navLinks') ? { x:e.touches[0].clientX, y:e.touches[0].clientY, took:!!glide } : null; }, { passive:true });
+      if (!g) return;
+      if (g.stop) {
+        /* aim is where the browser's own smooth scrolling is heading, which the page may not have reached yet */
+        aim = (now - aimAt < 220 ? aim : window.scrollY) + dir * size; aimAt = now;
+        if (dir > 0 ? aim < g.to : aim > g.to) return;
+        /* down goes straight on into the next section; up stops at the top of this one first */
+        if (dir > 0) { if (g.to - window.scrollY <= 160) { e.preventDefault(); flickTo(g.on, true); } return; }
+        e.preventDefault(); wheelHeld = true; flickTo(g.to, false, true); return;
+      }
+      e.preventDefault();
+      if (wheelHeld && (fading || now - glideEnd < 600)) return;
+      flickTo(g.to, g.dark);
+    }, { passive:false });    window.addEventListener('touchstart', e => { finger = e.touches.length === 1 && !e.target.closest('#navLinks') ? { x:e.touches[0].clientX, y:e.touches[0].clientY, took:!!glide } : null; }, { passive:true });
     window.addEventListener('touchmove', e => {
       if (!finger || e.touches.length > 1 || !e.cancelable || !flickOn()) return;
       if (finger.took) { e.preventDefault(); return; }
       if (finger.free) return;
       const dx = e.touches[0].clientX - finger.x, dy = finger.y - e.touches[0].clientY;
       if (!dx && !dy) return;
-      const to = Math.abs(dx) > Math.abs(dy) ? null : flickGoal(Math.sign(dy));
-      if (to === null) { finger.free = true; return; }
-      e.preventDefault(); finger.took = true; flickTo(to);
+      const g = Math.abs(dx) > Math.abs(dy) ? null : flickGoal(Math.sign(dy));
+      if (!g || g.stop) { finger.free = true; return; }
+      e.preventDefault(); finger.took = true; flickTo(g.to, g.dark);
     }, { passive:false });
-    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { finger = null; }, { passive:true }));
+    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { if (finger && finger.free) coast = performance.now(); finger = null; }, { passive:true }));
     window.addEventListener('keydown', e => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !flickOn() || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
       if (e.key === ' ' && e.target.closest?.('button, a, [role="button"]')) return;
-      const dir = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1, ' ':e.shiftKey ? -1 : 1 }[e.key], to = dir ? flickGoal(dir) : null;
-      if (to !== null) { e.preventDefault(); flickTo(to); }
+      const dir = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1, ' ':e.shiftKey ? -1 : 1 }[e.key], g = dir ? flickGoal(dir) : null;
+      if (g && !g.stop) { e.preventDefault(); flickTo(g.to, g.dark); }
     });
     /* anything else that leaves the page part way (the scroll bar, a long swipe up) settles the way it was going */
     const settle = () => {
-      const y = window.scrollY, end = photoTop();
-      if (glide || finger || !flickOn() || y <= 2 || y >= end - 2) return;
-      flickTo(headed > 0 ? (y > end * .1 ? end : 0) : (y < end * .9 ? 0 : end));
+      const y = window.scrollY;
+      if (glide || finger || !flickOn()) return;
+      const j = joins().find(j => y > j.a + 2 && y < j.b - 2);
+      if (!j) return;
+      const far = (y - j.a) / (j.b - j.a), to = headed > 0 ? (far > .1 ? j.b : j.a) : (far < .9 ? j.a : j.b);
+      flickTo(to, j.dark && (to === j.b) === (headed > 0));
     };
     let settling = 0;
     window.addEventListener('scroll', () => {
       const y = window.scrollY; if (y !== lastY) headed = Math.sign(y - lastY); lastY = y;
+      /* a push that carries the page over the edge goes at once, instead of drifting there and settling later */
+      const now = performance.now(), wheel = headed > 0 && now - wheelAt < 400, swipe = !finger && now - coast < 2500;
+      if ((wheel || swipe) && !glide && flickOn()) {
+        const j = joins().find(j => j.dark && y > j.a + 2 && y < j.b - 2);
+        if (j) { coast = 0; flickTo(headed > 0 ? j.b : j.a, true); }
+      }
       if (!('onscrollend' in window)) { clearTimeout(settling); settling = setTimeout(settle, 160); }
     }, { passive:true });
     if ('onscrollend' in window) window.addEventListener('scrollend', settle);
+    window.addEventListener('click', () => { coast = 0; }, true);
+    /* the first pictures of each section are ready before the page gets to it */
+    siteReady.then(() => parted.forEach(el => whenNear(el, () => drawn([...el.querySelectorAll('img[src]')].filter(i => i.getAttribute('src')).slice(0, 2)))));
     const photoFolder = p => p.folder.split('/').slice(-2)[0];
 
     /* The project's own cover, unless the group picks another photo for its hero */
@@ -4730,6 +5225,7 @@
       landingChosen = false;
       landingNext = landingSide;
       landingSince = performance.now();
+      landing.classList.remove('leaving');
       landingTitles.classList.remove('gone', 'picked');
       landingSides.forEach((s, k) => { s.link.classList.toggle('on', k === landingSide); loadLandingSide(s); });
       landing.classList.add('open');
@@ -4778,6 +5274,20 @@
       });
     });
 
+    /* Loads the pictures at the top of a section and gets them ready to draw */
+    const drawn = imgs => Promise.all(imgs.map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); }));
+    const onScreen = el => [...el.querySelectorAll('img[src]')].filter(img => {
+      const r = img.getBoundingClientRect();
+      return img.getAttribute('src') && r.width && r.bottom > 0 && r.top < window.innerHeight;
+    });
+    /* While the landing page is up, both sections it leads to get their first pictures */
+    async function loadBehind() {
+      await siteReady;
+      const first = landingSides.map(s => s.imgs[0]).filter(Boolean);
+      await Promise.all(first.map(img => img.decode().catch(() => {})));
+      for (const s of landingSides) await drawn([...document.querySelector(s.link.getAttribute('href')).querySelectorAll('img[src]')].filter(i => i.getAttribute('src')).slice(0, 2));
+    }
+
     landingSides.forEach((side, i) => {
       side.link.addEventListener('mouseenter', curOn);
       side.link.addEventListener('mouseleave', curOff);
@@ -4791,16 +5301,25 @@
         landingChosen = true;
         /* On touch screens the tapped title lights up for a moment first */
         landingTitles.classList.add(landingInPage.matches ? 'picked' : 'gone');
-        const hash = side.link.getAttribute('href');
+        const hash = side.link.getAttribute('href'), section = document.querySelector(hash);
+        const wait = ms => new Promise(r => setTimeout(r, landingCalm ? 0 : ms));
+        if (landingInPage.matches) await wait(260);
+        landing.classList.add('leaving');
         /* Also wait for the project grids, so the section is at its final position */
         await Promise.all([
-          new Promise(r => setTimeout(r, landingCalm ? 0 : landingInPage.matches ? 500 : 400)),
+          wait(400),
           Promise.race([siteReady, new Promise(r => setTimeout(r, 2500))])
         ]);
         if (!landing.classList.contains('open')) return;
+        /* The page moves while everything is black, and shows once its pictures are ready */
+        section.scrollIntoView({ behavior: 'instant' });
+        placeLanding();
+        landingTitles.classList.add('gone');
+        await Promise.race([drawn(onScreen(section)), wait(1500)]);
+        if (!landing.classList.contains('open')) return;
         history.pushState(null, '', hash);
         hideLanding();
-        document.querySelector(hash).scrollIntoView({ behavior: 'instant' });
+        section.scrollIntoView({ behavior: 'instant' });
         placeLanding();
       });
     });
@@ -4808,7 +5327,13 @@
     window.addEventListener('popstate', () => {
       if (location.hash) hideLanding(); else showLanding();
     });
-    if (!location.hash) showLanding();
+    if (!location.hash) { showLanding(); loadBehind(); }
+    else {
+      /* A link straight to a section: go there again once the projects above it have loaded */
+      let moved = false;
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => window.addEventListener(n, () => { moved = true; }, { once:true, passive:true }));
+      siteReady.then(() => { if (!moved && /^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ behavior:'instant' }); });
+    }
 
   </script>
 </body>

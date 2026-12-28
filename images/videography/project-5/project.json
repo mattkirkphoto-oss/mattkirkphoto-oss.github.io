@@ -1,0 +1,18 @@
+{
+  "title": "'HERS' - Cambridge University Charity Fashion Show",
+  "caption": "'HERS' - Cambridge University Charity Fashion Show",
+  "year": "2026",
+  "category": "Fashion Editorial",
+  "description": "‘Hers’ was built as the mirror image of ‘His’: a hyperfeminine fantasy. Joyful, confident, unapologetic. Stillness, then motion: femininity in all its forms, breaking out of the mould. Shot at the Museum of Classical Archaeology, Cambridge.",
+  "shortTitle": "‘Hers’",
+  "thumbPosition": "50% 32%",
+  "previewStart": 0,
+  "previewLength": 10,
+  "credits": [
+    { "role": "Directed by", "name": "Meg Flood & Matt Kirkham" },
+    { "role": "Director of photography and titles", "name": "Matt Kirkham" },
+    { "role": "Edited by", "name": "Meg Flood" },
+    { "role": "Production assistants", "name": "Honey Bullion, Harrison Kirk" }
+  ],
+  "gallery": [{ "vimeo": "1258222567" }]
+}
