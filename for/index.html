@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Private gallery · Matt Kirkham</title>
-<!-- The page clients open. Each delivery is one file in this folder, made with the Delivery Maker:
-     mattkirkham.com/for/#radiance-k7mq reads radiance-k7mq.json. The title, the end date and (if chosen) the
-     cover can be read by anyone; the message, the OneDrive link and the photos are locked with the password. -->
+<!-- The page clients open. Each delivery is one file in this folder, made with the Delivery Maker. Only its end date can be
+     read. The title and cover open with the end of the link; the rest needs the link and the password together. -->
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..600&display=swap" rel="stylesheet">
@@ -95,30 +94,31 @@ footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bott
 <div id="view" role="dialog" aria-modal="true" aria-label="Photo"><div class="vb"><span class="at"></span><button class="btn" data-close>Close</button></div><div id="frame"><button class="side" data-go="-1" aria-label="Previous photo"></button><button class="side r" data-go="1" aria-label="Next photo"></button></div><div class="vb"><button class="btn" data-go="-1">Previous</button><button class="btn" data-go="1">Next</button></div></div>
 <script>
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], B = document.body, grid = $('#grid'), view = $('#view'), frame = $('#frame'), cover = $('#cover img');
-let PH = [], at = 0, from = null, head = null, urls = [];
+let PH = [], at = 0, from = null, whole = null, file = '', secret = '', urls = [];
 const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
-const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const bytes = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
 const day = t => { const [y, m, d] = String(t || '').split('-').map(Number); return y && m && d ? new Date(y, m - 1, d) : null; };
 
 /* What shows before the password */
 function door(h) {
-  const d = day(h.until); $('#title').textContent = $('#bar b').textContent = h.title || '';
+  B.classList.remove('off'); const d = day(h.until); $('#title').textContent = $('#bar b').textContent = h.title || '';
   all('.until').forEach(e => { e.textContent = d ? 'Available until ' + d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : ''; });
   const n = d && Math.round((d - new Date().setHours(0, 0, 0, 0)) / 864e5); all('.left').forEach(e => { e.textContent = !d || n < 0 ? '' : n === 0 ? 'Last day' : n === 1 ? '1 day left' : n + ' days left'; });
+  if (!('cover' in h)) return;   /* only the words changed */
   if (h.cover) { cover.src = url(h.cover); cover.hidden = false; } else { cover.hidden = true; cover.removeAttribute('src'); }
-  B.classList.remove('off');
 }
 /* What the password opens */
 function fill(d) {
   $('#message').textContent = d.message || '';
   all('.get').forEach(a => { const ok = /^https:\/\//i.test(d.link || ''); a.hidden = !ok; if (ok) a.href = d.link; else a.removeAttribute('href'); });
+  if (!d.photos) return;
   PH = d.photos.map(p => ({ f:url(p.blob), r:p.w / p.h }));
   if (cover.hidden && PH.length) { cover.src = PH[Math.min(d.cover || 0, PH.length - 1)].f; cover.hidden = false; }
   const n = PH.length;
   $('.n').textContent = n + (n === 1 ? ' preview photo' : ' preview photos');
   $('#more').hidden = !n; $('#more').textContent = 'The full set is in OneDrive.';
   $('[data-down]').hidden = !n;
-  grid.replaceChildren(...PH.map((p, i) => { const e = document.createElement('div'); e.className = 'ph'; e.style.setProperty('--r', p.r); e.innerHTML = `<button data-i="${i}" aria-label="Photo ${i + 1}"><img src="${p.f}" alt="" decoding="async"></button>`; tilt(e); return e; }));
+  grid.replaceChildren(...PH.map((p, i) => { const e = document.createElement('div'); e.className = 'ph'; e.style.setProperty('--r', p.r); e.innerHTML = `<button data-i="${i}" aria-label="Photo ${i + 1}"><img src="${p.f}" alt="" loading="lazy" decoding="async"></button>`; tilt(e); return e; }));
 }
 /* Rows of equal height that fill the width, whatever shape each photo is */
 function rows() {
@@ -138,8 +138,8 @@ async function peek(h, secret) {
   const b = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes(h.door.iv) }, key, bytes(h.door.data)), { d, from } = unpack(b);
   return { title:d.title, cover:d.type ? new Blob([new Uint8Array(b, from)], { type:d.type }) : null };
 }
-async function unlock(h, word) {
-  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(word.trim().normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+async function unlock(h, word, secret) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(word.trim().normalize('NFKC') + (h.v > 2 ? '\n' + secret : '')), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:bytes(h.salt), iterations:h.rounds }, raw, { name:'AES-GCM', length:256 }, false, ['decrypt']);
   const b = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes(h.iv) }, key, bytes(h.data)), { d, from } = unpack(b);
   let o = from; d.photos = d.photos.map(p => { const q = { ...p, blob:new Blob([new Uint8Array(b, o, p.size)], { type:p.type }) }; o += p.size; return q; });
@@ -148,36 +148,68 @@ async function unlock(h, word) {
 const say = t => { $('#wrong').textContent = t; };
 $('form').onsubmit = async e => { e.preventDefault(); const go = $('form button'), pw = $('#pw');
   if (window.PREVIEW) { open(true); return; }
-  if (!head || go.disabled || !pw.value.trim()) return;
+  if (!whole || go.disabled || !pw.value.trim()) return;
   go.disabled = true; go.textContent = 'Opening'; say('');
-  try { fill(await unlock(head, pw.value)); pw.blur(); open(true); }
-  catch (x) { say("That password isn't right. It's in the message I sent you."); pw.select(); }
+  const slow = setTimeout(() => say('Your photos are still loading. This opens as soon as they are ready.'), 2500); let h;
+  try { h = await whole; } catch (x) { whole = get(); whole.catch(() => {}); }
+  clearTimeout(slow);
+  if (!h) say("The photos didn't finish loading. Check your connection and press Open again.");
+  else try {
+    /* as typed, then without the slips that copying from a message can add */
+    const word = pw.value.trim(), tidy = word.replace(/^password\s*:?\s*/i, '').replace(/[\u2010-\u2015\u2212]/g, '-'); let d = null;
+    for (const w of new Set([word, tidy, tidy.toLowerCase()])) { try { d = await unlock(h, w, secret); break; } catch (x) { if (x.name !== 'OperationError') throw x; } }
+    if (d) { fill(d); say(''); pw.blur(); open(true); } else { say("That password isn't right. It's in the message I sent you."); pw.select(); }
+  } catch (x) { say("This browser couldn't open the photos. Try another one, or a computer."); }
   go.disabled = false; go.textContent = 'Open'; };
-function closed(title, text) { $('#title').textContent = title; $('.swap').innerHTML = `<div><p class="say">${text}</p><div class="row"><a class="btn main" href="/#contact">Get in touch</a></div></div>`; }
+function closed(title, text, again) { B.classList.remove('off'); $('#title').textContent = title; $('.swap').innerHTML = `<div><p class="say">${text}</p><div class="row">${again ? '<button class="btn main" onclick="location.reload()">Try again</button>' : ''}<a class="btn${again ? '' : ' main'}" href="/#contact">Get in touch</a></div></div>`; }
+/* Reads the delivery. The title and cover are at the front of the file, so `early` can show them while the photos are still coming */
+async function get(early) {
+  const r = await fetch(file, { cache:'no-cache' }); if (!r.ok) throw { status:r.status };
+  if (!r.body) { const h = await r.json(); await early?.(h); return h; }
+  const from = r.body.getReader(), read = new TextDecoder(), parts = []; let front = '';
+  for (;;) {
+    const { done, value } = await from.read(); if (done) break; const t = read.decode(value, { stream:true }); parts.push(t);
+    if (early) { front += t; const n = front.indexOf(',"rounds"'); if (n > 0) { const h = JSON.parse(front.slice(0, n) + '}'); front = ''; const f = early; early = null; f(h); } }
+  }
+  return JSON.parse(parts.join(''));
+}
 async function start() {
   if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { location.replace('https:' + location.href.slice(5)); return; }
-  const link = /(?:^#|-)([a-z0-9]{8})([a-z0-9]{20})$/.exec(location.hash); let h, seen;
+  const link = /^#(?:.*-)?([a-z0-9]{8})([a-z0-9]{20})(?:[^a-z0-9].*)?$/.exec(location.hash); let shown = false;
   if (!link) { closed('Not found', "This link is missing its ending. Try copying the whole of it from the message I sent you."); return; }
-  try { const r = await fetch(link[1] + '.json', { cache:'no-cache' }); if (r.status === 404) { closed('Not found', "This gallery isn't here. The link may be mistyped, or the gallery may have been taken down."); return; } h = await r.json(); }
-  catch (e) { closed('One moment', "The gallery couldn't load. Check your connection and try again."); return; }
-  try { seen = await peek(h, link[2]); } catch (e) { closed('Not found', "This link isn't quite right. Try copying the whole of it from the message I sent you."); return; }
-  const d = day(h.until); if (d && Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()) { closed(seen.title || 'Closed', "This gallery has closed. If you still need the files, get in touch and I'll sort it out."); return; }
-  head = h; door({ until:h.until, ...seen }); if (matchMedia('(hover:hover)').matches) $('#pw').focus({ preventScroll:true });
+  file = link[1] + '.json'; secret = link[2];
+  whole = get(async h => { shown = true;
+    let seen; try { seen = await peek(h, secret); } catch (e) { whole = null; closed('Not found', "This link isn't quite right. Try copying the whole of it from the message I sent you."); return; }
+    const d = day(h.until); if (d && Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()) { whole = null; closed(seen.title || 'Closed', "This gallery has closed. If you still need the files, get in touch and I'll sort it out."); return; }
+    door({ until:h.until, ...seen }); if (matchMedia('(hover:hover)').matches) $('#pw').focus({ preventScroll:true });
+  });
+  try { await whole; } catch (e) {
+    if (shown) return;   /* the password screen is up, and pressing Open tries again */
+    if (e.status === 404) closed('Not found', "This gallery isn't here. The link may be mistyped, or the gallery may have been taken down.");
+    else closed('One moment', "The gallery couldn't load. Check your connection and try again.", true);
+  }
 }
 if (window.PREVIEW) addEventListener('message', e => { if (e.source !== parent || !e.data) return; const m = e.data;
-  if (m.d) { const y = scrollY; urls.splice(0).forEach(u => URL.revokeObjectURL(u)); cover.hidden = true; door(m.h); fill(m.d); rows(); scrollTo({ top:y, behavior:'instant' }); }
+  if (m.d) { const y = scrollY; if (m.d.photos) { urls.splice(0).forEach(u => URL.revokeObjectURL(u)); cover.hidden = true; } door(m.h); fill(m.d); rows(); scrollTo({ top:y, behavior:'instant' }); }
   if ('open' in m) open(m.open); });
-else { addEventListener('hashchange', () => location.reload()); start(); }
+if (window.PREVIEW) {   /* inside the maker: its links stay put, and photos dropped here are handed over */
+  document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.matches('.get')) e.preventDefault(); });
+  addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) parent.postMessage({ files:[...e.dataTransfer.files] }, '*'); });
+}
+if (!window.PREVIEW) { addEventListener('hashchange', () => location.reload()); start(); }
 
 function show(i) {
-  at = (i + PH.length) % PH.length; const img = new Image(); img.src = PH[at].f; img.alt = `Photo ${at + 1}`;
+  at = (i + PH.length) % PH.length; const mine = at, img = new Image(); img.src = PH[at].f; img.alt = `Photo ${at + 1}`;
   $('.at').textContent = `${at + 1} / ${PH.length}`; const old = [...frame.querySelectorAll('img')]; frame.prepend(img);
-  img.decode().catch(() => {}).then(() => { img.classList.add('on'); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 420); }); });
+  img.decode().catch(() => {}).then(() => { if (mine !== at) return; img.classList.add('on'); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 420); }); });
 }
-function shut() { view.classList.remove('open'); B.classList.remove('viewing'); from?.focus({ preventScroll:true }); }
+/* Back closes the photo first, then leaves the page */
+function hide() { if (!view.classList.contains('open')) return; view.classList.remove('open'); B.classList.remove('viewing'); from?.focus({ preventScroll:true }); }
+function shut() { if (!view.classList.contains('open')) return; hide(); if (!window.PREVIEW && history.state?.photo) history.back(); }
+addEventListener('popstate', hide);
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s); let b;
-  if (b = q('[data-i]')) { from = b; frame.querySelectorAll('img').forEach(x => x.remove()); show(+b.dataset.i); view.classList.add('open'); B.classList.add('viewing'); $('[data-close]').focus({ preventScroll:true }); }
+  if (b = q('[data-i]')) { from = b; frame.querySelectorAll('img').forEach(x => x.remove()); show(+b.dataset.i); view.classList.add('open'); B.classList.add('viewing'); if (!window.PREVIEW) history.pushState({ photo:1 }, ''); $('[data-close]').focus({ preventScroll:true }); }
   else if (q('[data-down]')) $('#bar').scrollIntoView();
   else if (b = q('[data-go]')) show(at + +b.dataset.go);
   else if (q('[data-close]')) shut();
@@ -185,12 +217,12 @@ document.addEventListener('click', e => {
 addEventListener('keydown', e => { if (!view.classList.contains('open')) return;
   if (e.key === 'Escape') shut(); if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1);
   if (e.key === 'Tab') { const f = [...view.querySelectorAll('.btn')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
-let sx = 0, sy = 0; frame.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
-frame.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) { e.preventDefault(); show(at + (x < 0 ? 1 : -1)); } });
+let sx = 0, sy = 0, pinch = false; frame.addEventListener('touchstart', e => { pinch = e.touches.length > 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+frame.addEventListener('touchend', e => { if (pinch || e.touches.length || (window.visualViewport?.scale || 1) > 1.05) return; const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) { e.preventDefault(); show(at + (x < 0 ? 1 : -1)); } });
 function tilt(c) {
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 3 + 'deg'); c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 2.25 + 'deg'); c.style.setProperty('--lift', 1.01); };
   c.onpointerleave = () => ['--ry', '--rx', '--lift'].forEach(p => c.style.removeProperty(p));
 }
-addEventListener('resize', rows);
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth <= 900 && innerWidth === wide) return; wide = innerWidth; rows(); });   /* a phone's own bars sliding away is not a new size */
 </script></body></html>
