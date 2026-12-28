@@ -4712,6 +4712,25 @@
       curOff();
     }
 
+    /* A click near the titles counts as a click on one, so nobody has to hit the letters.
+       With a mouse it is the title that is lit up, with a finger the closest one. */
+    function landingNear(e) {
+      const reachX = Math.max(90, innerWidth * .12), reachY = Math.max(90, innerHeight * .16);
+      const gaps = landingSides.map(s => {
+        const r = s.link.getBoundingClientRect();
+        const x = Math.max(r.left - e.clientX, 0, e.clientX - r.right), y = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+        return x <= reachX && y <= reachY ? y : Infinity;
+      });
+      if (Math.min(...gaps) === Infinity) return -1;
+      return landingTouch ? (gaps[1] < gaps[0] ? 1 : 0) : landingNext;
+    }
+    landing.addEventListener('click', e => {
+      if (landingChosen || e.target.closest('a')) return;
+      const i = landingNear(e);
+      if (i >= 0) landingSides[i].link.click();
+    });
+    landing.addEventListener('mouseleave', curOff);
+
     /* Pointing at a title picks it. Anywhere else the closest one is picked,
        but only when it is clearly closer, so the middle never flickers. */
     landing.addEventListener('pointermove', e => {
@@ -4726,6 +4745,7 @@
         clearTimeout(landingTurn);
         landingTurn = setTimeout(() => showLandingSide(near), 180);
       }
+      landingNear(e) >= 0 ? curOn() : curOff();
       if (landingCalm) return;
       /* Same tilt towards the cursor as the project pictures further down */
       const half = n => Math.min(0.5, Math.max(-0.5, n));
@@ -4752,8 +4772,6 @@
     }
 
     landingSides.forEach((side, i) => {
-      side.link.addEventListener('mouseenter', curOn);
-      side.link.addEventListener('mouseleave', curOff);
       side.link.addEventListener('focus', () => { if (side.link.matches(':focus-visible')) showLandingSide(i); });
       side.link.addEventListener('click', async e => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;  /* let new-tab clicks through */
