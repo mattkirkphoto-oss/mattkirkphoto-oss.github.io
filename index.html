@@ -48,6 +48,7 @@
       --edge-hover: rgba(242,237,229,0.28);  /* ...under the mouse... */
       --edge-on: rgba(242,237,229,0.55);     /* ...and on the chosen small photo */
       --f:    'Manrope', sans-serif;
+      --melt:1.3s cubic-bezier(.45,0,.35,1);   /* a cover picture fading into its video */
       --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
 
@@ -146,21 +147,16 @@
       pointer-events:none; user-select:none; position:absolute;
     }
     #cur-ring.view #cur-label { opacity:1; }
-    /* Black that comes up between two sections, see "From one section to the next" in the script */
-    /* At the end of a section: what comes next, with a line that fills as you keep scrolling */
-    #next-cue { position:fixed; z-index:40; left:50%; bottom:20px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:12px; padding:8px 18px 0; border:0; background:none; color:var(--text); font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.32em; text-indent:.32em; text-transform:uppercase; white-space:nowrap; cursor:none; opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s .35s; }
-    #next-cue.on { opacity:.85; visibility:visible; transition:opacity .35s ease; }
+    /* At the end of a section: the name of the next one, small and faint, gone as soon as you scroll on */
+    #next-cue { position:fixed; z-index:40; left:50%; bottom:14px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:10px 16px; border:0; background:none; color:var(--text); font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.24em; text-transform:uppercase; white-space:nowrap; cursor:none; opacity:0; visibility:hidden; transition:opacity .5s ease, visibility 0s .5s; }
+    #next-cue.on { opacity:.5; visibility:visible; transition:opacity .5s ease; }
     #next-cue.on:hover { opacity:1; }
-    #next-cue i { position:relative; display:block; width:9px; height:38px; }
-    #next-cue i::before, #next-cue i::after { content:''; position:absolute; left:4px; top:0; height:100%; border-left:var(--line) solid var(--edge-hover); }
-    #next-cue i::after { border-color:var(--text); transform:scaleY(var(--fill, 0)); transform-origin:top; transition:transform .3s var(--ease); }
-    #next-cue b { position:absolute; left:1px; bottom:1px; width:7px; height:7px; border:solid var(--text); border-width:0 var(--line) var(--line) 0; transform:rotate(45deg); }
+    #next-cue i { width:5px; height:5px; border:solid currentColor; border-width:0 var(--line) var(--line) 0; transform:translateY(-2px) rotate(45deg); }
     @media (max-width:900px) { #photography.over > .section-inner:last-child, #photography.over .ph-group:last-child { padding-bottom:60px; } }
     /* The end of one section and the start of the next, going dark and coming up as you scroll between them */
-    .shade { position:absolute; z-index:30; left:0; right:0; height:100vh; background:var(--bg); opacity:0; pointer-events:none; will-change:opacity; }
+    .shade { position:absolute; z-index:30; left:0; right:0; height:100vh; height:calc(100lvh + env(safe-area-inset-bottom)); background:var(--bg); opacity:0; pointer-events:none; will-change:opacity; }   /* part of the page, so it also covers what shows behind a phone's toolbar */
     .shade.low { bottom:0; } .shade.high { top:-2px; }   /* over the line between them too */
     #videography, #film { position:relative; }
-    #veil { position:fixed; inset:0; z-index:90; background:var(--bg); opacity:0; visibility:hidden; pointer-events:none; }
 
     #nav {
       position:fixed; top:0; left:0; right:0; z-index:100;
@@ -968,7 +964,7 @@
     }
 
     #gallery {
-      position:fixed; inset:0; z-index:500; background:rgba(8,8,8,.98);
+      position:fixed; inset:0; z-index:500; background:rgba(10,10,10,.98);
       display:flex; flex-direction:column; opacity:0; pointer-events:none; visibility:hidden; transition:opacity .4s ease, visibility 0s linear .4s;
     }
     #gallery.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity .4s ease; }
@@ -986,6 +982,12 @@
       color:var(--text); opacity:.82; transition:opacity .25s; padding:8px 0 8px 28px;
     }
     #g-close:hover { opacity:1; }
+    #g-tools { display:flex; align-items:center; flex:none; }
+    #g-details { display:none; align-items:center; gap:10px; background:none; border:0; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.24em; text-transform:uppercase; color:var(--text); opacity:.82; transition:opacity .25s; padding:8px 0; }
+    #g-details:hover { opacity:1; }
+    #g-details::after { content:''; width:5px; height:5px; border:solid currentColor; border-width:0 var(--line) var(--line) 0; transform:translateY(-2px) rotate(45deg); transition:transform .3s var(--ease); }
+    #g-details[aria-expanded="true"]::after { transform:translateY(1px) rotate(225deg); }
+    .films #g-details.has { display:flex; }
     #g-desc {
       flex-shrink:0; padding:14px 44px; border-bottom:var(--line) solid var(--rule);
       font-size:9px; font-weight:200; letter-spacing:0.1em; color:var(--mid); line-height:1.8;
@@ -1051,10 +1053,10 @@
       top:50%; left:50%;
       transform:translate(-50%,-50%);
       border:0; pointer-events:none;
-      opacity:0; transition:opacity 0.35s ease;
+      opacity:0; transition:opacity .5s ease;
       z-index:3;
     }
-    .preview-frame.loaded { opacity:1; }
+    .preview-frame.loaded { opacity:1; transition:opacity var(--melt); }
     .g-arrow {
       position:absolute; top:50%; transform:translateY(-50%);
       background:none; border:none; cursor:pointer; font-family:var(--f);
@@ -1088,9 +1090,24 @@
     #g-mute-btn:hover  { opacity:1; }
     #g-pause-btn { background:none; border:none; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; display:none; min-width:52px; text-align:right; }
     #g-pause-btn:hover { opacity:1; }
-    /* Videos: the words and credits side by side at the top, then the film in its own shape */
-    .films #g-desc.show { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px 64px; padding:18px 44px; font-size:12px; font-weight:300; letter-spacing:.02em; line-height:1.7; color:var(--text); }
-    #gallery.films { background:#080808; } .films:not(.expanded) #g-media { padding-top:20px; padding-bottom:20px; }
+    /* Videos: the film in its own shape. The words and credits are behind "Details", side by side */
+    .films #g-desc { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px 64px; padding:0 44px; border-bottom-color:transparent; visibility:hidden; font-size:12px; font-weight:300; letter-spacing:.02em; line-height:1.7; color:var(--text); transition:max-height .45s var(--ease), padding .45s var(--ease), opacity .3s ease, border-color .3s, visibility 0s .45s; }
+    .films #g-desc.show { max-height:var(--dh, 500px); padding:18px 44px; border-bottom-color:var(--rule); visibility:visible; transition:max-height .45s var(--ease), padding .45s var(--ease), opacity .4s .1s ease, border-color .3s; -webkit-mask-image:none; mask-image:none; }
+    /* While a film plays and the mouse is still, the bar underneath steps back */
+    .films #g-thumbs, .films #g-foot { transition:opacity .9s ease, max-height .35s ease, padding .3s ease, border-color .3s ease; }
+    .films.quiet:not(.expanded) #g-thumbs, .films.quiet:not(.expanded) #g-foot, .films.quiet .g-arrow { opacity:.14; }
+    .films .g-arrow { transition:opacity .9s ease; }
+    .films:not(.quiet) #g-thumbs, .films:not(.quiet) #g-foot, .films:not(.quiet) .g-arrow { transition-duration:.25s; }
+    /* One film and one line underneath: what is next, and the controls */
+    .films #g-thumbs, .films .g-arrow, .films #g-meta, .films #g-caption, .films #g-count { display:none; }
+    .films #g-head, .films #g-foot { border-color:transparent; }
+    #g-next-film { display:none; align-items:center; gap:12px; padding:12px 0; border:0; background:none; color:var(--text); font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.22em; text-transform:uppercase; cursor:none; opacity:.68; transition:opacity .25s; }
+    .films #g-next-film.on { display:flex; } #g-next-film:hover { opacity:1; }
+    #g-next-film small { font-size:inherit; color:var(--mid); }
+    #g-next-film::after { content:""; width:5px; height:5px; border:solid currentColor; border-width:var(--line) var(--line) 0 0; transform:rotate(45deg); transition:transform .3s var(--ease); }
+    #g-next-film:hover::after { transform:translateX(4px) rotate(45deg); }
+    @media (hover:none) { #g-next-film { cursor:pointer; } }
+    .films:not(.expanded) #g-media { padding-top:20px; padding-bottom:20px; }
     .films #g-desc p { max-width:78ch; opacity:.85; }
     .films #g-desc ul { list-style:none; margin:0; padding:0; font-size:11px; opacity:.75; } .films #g-desc li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
     .films #g-desc li span { color:var(--mid); }
@@ -1100,16 +1117,8 @@
     .films .g-thumb-video::after { content:''; position:absolute; inset:0; border:var(--line) solid var(--edge); transition:border-color .25s; } .films .g-thumb-video.active::after { border-color:var(--edge-on); }   /* over the picture, also when it is zoomed */
     .films .g-thumb-video { position:relative; overflow:hidden; outline:0; } .g-thumb-video img { width:100%; height:100%; object-fit:cover; }
     .g-video-wrap img, .g-video-wrap iframe { filter:brightness(1); } #gallery.paused .g-video-wrap img, #gallery.paused .g-video-wrap iframe { filter:brightness(.4); }
-    .set #g-thumbs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:20px; padding-top:14px; padding-bottom:14px; max-height:140px; }
-    .g-film { display:flex; align-items:center; gap:16px; min-width:0; padding:0; border:0; background:none; color:var(--text); text-align:left; cursor:none; }
-    .g-film .g-thumb-video, .g-soon { flex:none; width:auto; height:clamp(56px,10vh,96px); aspect-ratio:3/2; }
-    .g-soon { outline:var(--line) solid var(--edge); outline-offset:-1px; background:var(--bg2); opacity:.6; }
-    .g-film-name { display:flex; align-items:baseline; min-width:0; opacity:.6; transition:opacity .25s; } .g-film:has(.active) .g-film-name, .g-film:enabled:hover .g-film-name { opacity:1; }
-    .g-film:enabled:hover .g-thumb-video:not(.active) { opacity:.82; } .g-film:disabled .g-film-name { opacity:.4; }
-    .g-film:focus-visible { outline:var(--line) solid var(--edge-on); outline-offset:4px; }
-    @media (hover:none) { .g-film { cursor:pointer; } }
-    @media (max-width:900px) { .set #g-thumbs { gap:8px; padding-top:12px; padding-bottom:12px; } .g-film { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; } .g-film .g-thumb-video, .g-soon { width:100%; height:auto; } .g-film .p-title { font-size:8px; letter-spacing:.1em; } .g-film .v-num { margin-right:5px; } }
-    @media (max-width:900px) { .films #g-desc.show { display:block; padding:12px 16px; font-size:12px; } .films #g-desc ul { margin-top:12px; } }
+
+    @media (max-width:900px) { .films #g-desc { display:block; padding:0 16px; } .films #g-desc.show { max-height:min(var(--dh, 500px), 55svh); overflow-y:auto; padding:14px 16px; } .films #g-desc ul { margin-top:14px; } #g-details { gap:8px; } }
     #g-expand-btn { background:none; border:none; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; }
     #g-expand-btn:hover { opacity:1; }
     #g-count { font-size:9px; font-weight:200; letter-spacing:0.14em; color:var(--mid); }
@@ -1167,51 +1176,6 @@
     .about-r { padding-top:4px; }
     .about-body { font-size:15px; font-weight:200; line-height:1.92; color:rgba(242,237,229,0.95); }
     .about-body p + p { margin-top:20px; }
-
-    /* Skills toggle */
-    #skills-toggle {
-      margin-top:32px; padding-top:20px;
-      border-top:var(--line) solid var(--rule);
-    }
-    #skills-btn {
-      background:none; border:none; cursor:pointer;
-      font-family:var(--f); font-size:9px; font-weight:300;
-      letter-spacing:0.28em; text-transform:uppercase;
-      color:var(--mid); transition:color .25s; padding:0;
-      display:flex; align-items:center; gap:10px;
-    }
-    #skills-btn:hover { color:var(--text); }
-    #skills-btn::after {
-      content:'↓'; font-size:10px; display:inline-block;
-      transition:transform .3s var(--ease);
-    }
-    #skills-btn.open::after { transform:rotate(180deg); }
-    #skills-panel {
-      display:grid; grid-template-columns:1fr 1fr;
-      gap:8px 48px;
-      max-height:0; overflow:hidden;
-      transition:max-height .4s var(--ease), opacity .3s ease, margin-top .3s ease;
-      opacity:0; margin-top:0;
-    }
-    #skills-panel.open {
-      max-height:300px; opacity:1; margin-top:20px;
-    }
-    .skills-group ul {
-      list-style:none; padding:0; margin:0;
-      display:flex; flex-direction:column; gap:7px;
-    }
-    .skills-label {
-      display:block; font-size:8px; font-weight:400;
-      letter-spacing:0.32em; text-transform:uppercase;
-      color:var(--mid); margin-bottom:10px;
-    }
-    .skills-group ul li {
-      font-size:9px; font-weight:200; letter-spacing:0.12em;
-      color:rgba(242,237,229,0.72); line-height:1.5;
-    }
-    @media (max-width:600px) {
-      #skills-panel { grid-template-columns:1fr; gap:20px; }
-    }
 
     #contact { border-top:var(--line) solid var(--rule); }
     .contact-wrap { max-width:1440px; margin:0 auto; padding:88px 44px 72px; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:end; }
@@ -1466,7 +1430,7 @@
     .pv-lead { position:relative; height:calc(100vh - 52px); height:calc(100svh - 52px); }
     .pv-lead .pv-frame, .pv-lead img { height:100%; object-fit:cover; }
     @media (min-aspect-ratio:1/1) { .pv-lead .pv-frame.tall img { object-fit:contain; } }
-    .pv-lead::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, #080808 4px, rgba(8,8,8,.9) 7%, rgba(8,8,8,.62) 20%, rgba(8,8,8,.2) 42%, transparent 60%); pointer-events:none; }
+    .pv-lead::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, var(--bg) 4px, rgba(10,10,10,.9) 7%, rgba(10,10,10,.62) 20%, rgba(10,10,10,.2) 42%, transparent 60%); pointer-events:none; }
     .pv-lead-text { position:absolute; z-index:1; left:44px; right:44px; bottom:40px; pointer-events:none; }
     .pv-lead-text .pv-meta { display:block; margin-top:12px; color:var(--text); opacity:.8; }
 
@@ -1519,14 +1483,14 @@
       .pv-lead { height:78svh; }
       .pv-lead-text { left:20px; right:20px; bottom:26px; }
       .pv-split { display:flex; flex-direction:column; gap:22px; height:auto; padding:0 0 40px; }
-      .pv-big { position:sticky; top:0; z-index:1; width:100%; aspect-ratio:3/2; background:#080808; }
+      .pv-big { position:sticky; top:0; z-index:1; width:100%; aspect-ratio:3/2; background:var(--bg); }
       .pv-set { justify-content:center; gap:8px; }
       .pv-set.pair img { max-width:calc(50% - 4px); }
       .pv-side { overflow:visible; padding:0 20px; }
       .pv-split { height:auto; padding-top:0; }
 
     }
-    #gallery.has-sheet { background:#080808; }
+    #gallery.has-sheet { background:var(--bg); }
 
     /* Stop the photos 2px short of the edge, under the solid end of the fade, so no sliver shows */
     .ph-hero { background:var(--bg); }
@@ -1625,7 +1589,7 @@
       transform:perspective(var(--deep, 1400px)) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--lift, 1)); }
     .v-pic.on { opacity:1; }
     .v-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    .v-pic iframe { position:absolute; border:0; pointer-events:none; opacity:0; transition:opacity .9s ease;
+    .v-pic iframe { position:absolute; border:0; pointer-events:none; opacity:0; transition:opacity var(--melt);
       width:max(100cqw, 100cqh * var(--ar)); height:max(100cqh, 100cqw / var(--ar));
       left:var(--fx, 50%); top:var(--fy, 50%); transform:translate(calc(var(--fx, 50%) * -1), calc(var(--fy, 50%) * -1)) scale(var(--fz, 1)); }
     .v-pic iframe.play { opacity:1; }
@@ -1692,8 +1656,7 @@
 <body>
 
   <div id="grain" aria-hidden="true"></div>
-  <div id="veil" aria-hidden="true"></div>
-  <button type="button" id="next-cue" tabindex="-1"><span></span><i><b></b></i></button>
+  <button type="button" id="next-cue" tabindex="-1"><span></span><i></i></button>
 
   <div id="loader">
     <span id="loader-name"><span id="loader-cur">|</span></span>
@@ -1864,35 +1827,9 @@
       </div>
       <div class="about-r fi d1">
         <div class="about-body">
-          <p>Matt Kirkham is a Cambridge-based photographer, videographer, and filmmaker, available for commercial and creative work.</p>
-          <p>Taking projects from pre-production through to final grade, his aim is always the same: to understand what a project needs to say, and build the visual language to say it. His work spans theatre and events photography, portraiture, brand and commercial video, and narrative short film.</p>
-          <p>A BFI Film Academy alumnus, he is a committee member of Silver Street Productions, a production company at Queens' College, Cambridge. Based in Cambridge and available for commissions across the UK. Get in touch to discuss your project.</p>
-        </div>
-
-        <div id="skills-toggle">
-          <button id="skills-btn" aria-expanded="false" aria-controls="skills-panel">Skills &amp; Tools</button>
-          <div id="skills-panel">
-            <div class="skills-group">
-              <span class="skills-label">Skills</span>
-              <ul>
-                <li>Camera operation</li>
-                <li>Colour grading</li>
-                <li>Art department</li>
-                <li>Sound recording</li>
-                <li>Director of Photography</li>
-              </ul>
-            </div>
-            <div class="skills-group">
-              <span class="skills-label">Software</span>
-              <ul>
-                <li>DaVinci Resolve Studio</li>
-                <li>Premiere Pro</li>
-                <li>Photoshop</li>
-                <li>Lightroom</li>
-                <li>Blender</li>
-              </ul>
-            </div>
-          </div>
+          <p>Matt Kirkham is a professional photographer and videographer, and a director and director of photography in film, based in Cambridge.</p>
+          <p>His photography and video work spans theatre, events, portraiture and commercial projects. In film, he directs and shoots narrative shorts. Taking projects from pre-production through to final grade, his aim is always the same: to understand what a project needs to say, and build the visual language to say it.</p>
+          <p>A BFI Film Academy alumnus, he is a committee member of Silver Street Productions, a production company at Queens' College, Cambridge. Available for commissions across the UK. Get in touch to discuss your project.</p>
         </div>
       </div>
     </div>
@@ -1915,7 +1852,7 @@
     <div id="g-head">
       <span id="g-title"></span>
       <span id="g-meta"></span>
-      <button id="g-close" type="button">Close</button>
+      <div id="g-tools"><button id="g-details" type="button" aria-expanded="false" aria-controls="g-desc">Details</button><button id="g-close" type="button">Close</button></div>
     </div>
     <div id="g-sheet" tabindex="-1"></div>
     <div id="g-desc"></div>
@@ -1928,6 +1865,7 @@
     </div>
     <div id="g-thumbs"></div>
     <div id="g-foot">
+      <button id="g-next-film" type="button"><small>Next</small><span></span></button>
       <span id="g-caption"></span>
       <div id="g-foot-right">
         <button id="g-pause-btn" type="button">Pause</button>
@@ -2421,15 +2359,6 @@
       if (navOverlay && !navOverlay.contains(e.target) && e.target !== toggle) closeNav();
     });
 
-    /* ── SKILLS TOGGLE ── */
-    const skillsBtn   = document.getElementById('skills-btn');
-    const skillsPanel = document.getElementById('skills-panel');
-    skillsBtn.addEventListener('click', () => {
-      const open = skillsPanel.classList.toggle('open');
-      skillsBtn.classList.toggle('open', open);
-      skillsBtn.setAttribute('aria-expanded', open);
-    });
-
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
     }, { threshold: .06 });
@@ -2911,6 +2840,7 @@
       if (!gItems.length) return;
       gallery.classList.remove('sheet', 'has-sheet');
       gallery.classList.add('films');
+      gDesc.classList.remove('show', 'mob-expanded');
       setExpanded(false);
       gClose.textContent = 'Close';
       fillThumbs();
@@ -2920,15 +2850,32 @@
       openLayer('gallery', gallery);
       runSet();
     }
+    const gDetails = document.getElementById('g-details');
+    function showDetails(on) {
+      gDesc.style.setProperty('--dh', gDesc.scrollHeight + 40 + 'px');
+      gDesc.classList.toggle('show', on);
+      gDetails.setAttribute('aria-expanded', on);
+    }
+    gDetails.addEventListener('click', () => showDetails(!gDesc.classList.contains('show')));
+    /* Moving, tapping or using the keys brings the bar back; it stays while it is in use */
+    let quietIn = 0;
+    function wakeBar() {
+      clearTimeout(quietIn);
+      gallery.classList.remove('quiet');
+      if (!gallery.classList.contains('films') || !gallery.classList.contains('open')) return;
+      quietIn = setTimeout(() => {
+        const inUse = gThumbs.matches(':hover') || document.getElementById('g-foot').matches(':hover') || gallery.querySelector('#g-thumbs :focus-visible, #g-foot :focus-visible');
+        if (gallery.classList.contains('films') && !gallery.classList.contains('paused') && !(hasPointer && inUse)) gallery.classList.add('quiet');
+      }, 2600);
+    }
     function filmWords(p) {
-      gTitle.textContent = p.title;
-      gMeta.textContent = [p.year, p.category].filter(Boolean).join(' \u00b7 ');
-      gDesc.innerHTML = (p.text ? `<p>${p.text}</p>` : '') + (p.credits.length ? `<ul>${p.credits.map(c => `<li><span>${c.role || ''}</span>${c.name || ''}</li>`).join('')}</ul>` : '');
-      gDesc.classList.toggle('show', !!gDesc.innerHTML);
-      gDesc.classList.remove('mob-expanded');
-      gDescMore.textContent = 'Read more';
-      gDescMore.classList.toggle('show', !!gDesc.innerHTML);
-      return inVideoSet(p) ? `Film ${vFilms.indexOf(p) + 1} of ${vTotal()}` : '';
+      const set = inVideoSet(p), row = (a, b) => b ? `<li><span>${a || ''}</span>${b}</li>` : '';
+      gTitle.textContent = set ? p.shortTitle : p.title;
+      gMeta.textContent = (set ? [videoSet.title, p.year] : [p.category, p.year]).filter(Boolean).join(' \u00b7 ');
+      gDesc.innerHTML = `<div>${p.text ? `<p>${p.text}</p>` : ''}</div><ul>${p.credits.map(c => row(c.role, c.name)).join('')}${row('Made for', set && videoSet.title)}${row('Type', p.category)}${row('Year', p.year)}</ul>`;
+      gDescMore.classList.remove('show');
+      gDetails.classList.add('has');
+      showDetails(gDesc.classList.contains('show'));   /* stays open or closed from film to film */
     }
     { const s = document.getElementById('fd-scroll'); s.addEventListener('scroll', () => s.parentElement.classList.toggle('past', s.scrollTop > s.clientHeight * .5), { passive:true }); }
     const siteReady = init();
@@ -3060,7 +3007,6 @@
           let previewFrame  = null;
           let destroyTimer  = null;
           let msgListener   = null;   /* postMessage handler — cleared on destroy */
-          let failsafeTimer = null;   /* 1.2s fade-in fallback — cleared on destroy */
           const previewScale = p.previewScale || 1;
 
           function buildFrame() {
@@ -3081,28 +3027,25 @@
             previewFrame.style.width  = (fW * previewScale) + 'px';
             previewFrame.style.height = (fH * previewScale) + 'px';
             media.appendChild(previewFrame);
-            /* Fade in as soon as Vimeo signals timeupdate, otherwise fall
-               back to a 1.2s timer. Both handles are stashed so destroyFrame
-               can cancel them and avoid leaking listeners across hovers. */
+            /* The picture fades into the video once it is really moving. If it
+               never plays the picture just stays. destroyFrame clears the
+               listener so none are left over between hovers. */
             msgListener = function(e) {
               try {
+                if (!previewFrame || e.source !== previewFrame.contentWindow) return;
                 const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-                if (d.event === 'timeupdate' || d.method === 'timeupdate') {
-                  if (previewFrame) previewFrame.classList.add('loaded');
+                if (d.event === 'ready') previewFrame.contentWindow.postMessage(JSON.stringify({ method:'addEventListener', value:'timeupdate' }), '*');
+                if (d.event === 'timeupdate' && d.data && d.data.seconds > .2) {
+                  previewFrame.classList.add('loaded');
                   window.removeEventListener('message', msgListener);
                   msgListener = null;
                 }
               } catch(_) {}
             };
             window.addEventListener('message', msgListener);
-            failsafeTimer = setTimeout(() => {
-              if (previewFrame) previewFrame.classList.add('loaded');
-              failsafeTimer = null;
-            }, 1200);
           }
           function destroyFrame() {
             if (msgListener)   { window.removeEventListener('message', msgListener); msgListener = null; }
-            if (failsafeTimer) { clearTimeout(failsafeTimer); failsafeTimer = null; }
             if (!previewFrame) return;
             previewFrame.remove();
             previewFrame = null;
@@ -3270,6 +3213,7 @@
     const gPauseBtn = document.getElementById('g-pause-btn');
     function showPaused(on) {
       gallery.classList.toggle('paused', on);
+      if (on) wakeBar();
       gPauseBtn.textContent = on ? 'Play' : 'Pause';
       if (!currentPlayer) gPauseBtn.style.display = 'none';
     }
@@ -3727,8 +3671,8 @@
            when initialised, but every other event (play, timeupdate) needs
            an explicit `addEventListener` subscription — and subscriptions
            sent BEFORE `ready` fires are silently dropped. So: listen first,
-           subscribe on ready, activate on play. If the video never plays
-           (autoplay blocked, network drops), no `play` event fires and the
+           subscribe on ready, activate once its clock is moving. If the video never plays
+           (autoplay blocked, network drops), no `timeupdate` fires and the
            cover just stays — better than fading to a black hole. */
         heroVimeoListener = function(e) {
           if (!/^https?:\/\/player\.vimeo\.com/.test(e.origin)) return;
@@ -3736,12 +3680,9 @@
             const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
             if (d.event === 'ready') {
               iframe.contentWindow.postMessage(
-                JSON.stringify({ method: 'addEventListener', value: 'play' }), '*'
-              );
-              iframe.contentWindow.postMessage(
                 JSON.stringify({ method: 'addEventListener', value: 'timeupdate' }), '*'
               );
-            } else if (d.event === 'play' || d.event === 'timeupdate') {
+            } else if (d.event === 'timeupdate' && d.data && d.data.seconds > .2) {
               activateVideo();
               window.removeEventListener('message', heroVimeoListener);
               heroVimeoListener = null;
@@ -3929,28 +3870,28 @@
        of the wheel, trackpad, finger or keys glides it to the reel or to the photo.
        FLICK_MS is how long the whole glide takes. */
     const FLICK_MS = 750;
-    /* Between photography, videography and film the page scrolls as normal. The section
-       that is leaving darkens, the one arriving lightens, and a scroll that ends near the
-       top of a section is drawn gently onto it. The next scroll always takes over.
-       How near, in screens: PULL on the way there, PAST after running over it.
-       TURN is how hard to push back to turn a jump (a click on the label) round. */
-    const PULL = .5, PAST = .22, DIM = .82, TURN = 80;
+    /* Photography, videography and film work the same way. Inside a section the page scrolls
+       as normal. At its end or its top, one flick glides to the next: the section that is
+       leaving goes dark and the other lights up. A scroll that was already moving only
+       crosses over if it gets far enough, otherwise the page is drawn back.
+       How near, in screens: PULL on the way there, PAST after running over it. */
+    const PULL = .5, PAST = .22;
     const cue = document.getElementById('next-cue');
     function paintCue() {
-      const y = window.scrollY, j = !trip && flickOn() && joins().find(j => j.dark && y >= j.a - 3 && y <= j.b);
+      const y = window.scrollY, j = flickOn() && joins().find(j => j.dark && y >= j.a - 3 && y <= j.b);
       const p = j ? Math.max(0, (y - j.a) / (j.b - j.a)) : 1;
-      cue.classList.toggle('on', p < .4);
+      cue.classList.toggle('on', p < .12);
       if (!j) return;
-      cue.firstElementChild.textContent = j.next + ' below';
-      cue.style.setProperty('--fill', Math.min(1, p / .4));
-      cue.onclick = () => flickTo(j.b, true);
+      cue.firstElementChild.textContent = j.next;
+      cue.setAttribute('aria-label', 'Go to ' + j.next);
+      cue.onclick = () => flickTo(j.b);
     }
+    let byTouch = false;   /* whether the last scroll was a finger */
     let push = 0, pushDir = 0;   /* how hard the current scroll is, added up */
-    let glide = 0, glideTo = 0, glideEnd = 0, glideDark = false, pulling = false, wheelAt = 0, wheelSize = 0, wheelHeld = false, startY = 0, movedAt = 0, aim = 0, aimAt = 0, lastY = 0, headed = 1, finger = null;
+    let glide = 0, glideTo = 0, glideEnd = 0, pulling = false, wheelAt = 0, wheelSize = 0, wheelHeld = false, wheelIn = false, startY = 0, movedAt = 0, aim = 0, aimAt = 0, lastY = 0, headed = 1, finger = null;
     const flickOn = () => document.body.style.overflow !== 'hidden' && !document.getElementById('landing').classList.contains('open');
 
     /* a is where the next section starts to show, b is where it fills the screen */
-    const veil = document.getElementById('veil');
     const parted = ['videography', 'film'].map(id => document.getElementById(id));
     let joins = () => {
       const list = photoSection.classList.contains('over') ? [{ a:0, b:photoTop() }] : [];
@@ -3964,8 +3905,8 @@
       const y = window.scrollY, list = joins();
       parted.forEach((el, i) => {
         const j = list.find(j => j.dark && j.el === el), p = j ? Math.max(0, Math.min(1, (y - j.a) / (j.b - j.a))) : -1;
-        shades[i][0].style.opacity = p < 0 ? 0 : p * DIM;
-        shades[i][1].style.opacity = p < 0 ? 0 : (1 - p) * DIM;
+        shades[i][0].style.opacity = p < 0 ? 0 : Math.min(1, p * 1.9);
+        shades[i][1].style.opacity = p < 0 ? 0 : 1 - Math.max(0, Math.min(1, (p - .38) / .58));
       });
       paintCue();
     }
@@ -3973,46 +3914,9 @@
     window.addEventListener('resize', paintVeil);
     new ResizeObserver(paintVeil).observe(document.body);
 
-    /* The page changes while everything is black, so nothing slides past. The fades run
-       on their own, away from the page, so loading pictures cannot make them stutter.
-       Pushing the other way during the fade turns it round instead of being ignored. */
-    let trip = null;
-    async function goDark(to) {
-      const run = trip = { from:window.scrollY, to, goal:to, dir:Math.sign(to - window.scrollY) || 1, out:true };
-      cancelAnimationFrame(glide); glide = -1; glideTo = to; glideDark = true; pulling = false;
-      const calm = gCalm.matches, from = +getComputedStyle(veil).opacity;
-      const fade = (a, b, ms) => veil.animate([{ opacity:a, visibility:'visible' }, { opacity:b, visibility:'visible' }], { duration:calm ? 1 : ms, easing:'ease-in-out', fill:'forwards' });
-      const pause = ms => new Promise(r => setTimeout(r, ms));
-      const frame = () => Promise.race([new Promise(requestAnimationFrame), pause(60)]);   /* never waits on a page that is not being drawn */
-      const old = veil.getAnimations(), outMs = Math.max(120, 300 * (1 - from));
-      const out = fade(from, 1, outMs); old.forEach(a => a.cancel());
-      await Promise.race([out.finished.catch(() => {}), pause(outMs + 100)]);
-      run.out = false;
-      const goal = run.goal, put = () => { if (Math.abs(window.scrollY - goal) > 1) window.scrollTo({ top:goal, behavior:'instant' }); };
-      put(); await frame();
-      /* The pictures there are loaded before it fades up, for up to a second. What is
-         left of the push is used up here too, still in the dark. */
-      const seen = [...document.querySelectorAll('section img[src]')].filter(img => { const r = img.getBoundingClientRect(); return img.getAttribute('src') && r.width && r.bottom > 0 && r.top < window.innerHeight; });
-      let ready = false; Promise.race([drawn(seen), pause(1000)]).then(() => { ready = true; });
-      for (const t0 = performance.now(); !ready || performance.now() - t0 < (calm ? 0 : 90);) { put(); await frame(); }
-      put();
-      const back = fade(1, 0, 420); out.cancel();
-      await Promise.race([back.finished.catch(() => {}), pause(520)]);
-      if (trip !== run) return;   /* turned round on the way up */
-      paintVeil(); veil.getAnimations().forEach(a => a.cancel());
-      trip = null; glide = 0; glideDark = false; glideEnd = performance.now(); push = 0; wheelHeld = true;
-      paintCue();
-    }
-    function turnBack(dir) {
-      if (!trip) return;
-      if (trip.out) { trip.goal = dir === trip.dir ? trip.to : trip.from; return; }
-      const now = trip.goal, other = now === trip.to ? trip.from : trip.to;
-      if (Math.sign(other - now) === dir) goDark(other);
-    }
-    function flickTo(to, dark, pull) {
-      if (glide && (glideDark || glideTo === to)) return;
+    function flickTo(to, pull) {
+      if (glide && glideTo === to) return;
       cancelAnimationFrame(glide);
-      if (dark) { goDark(to); return; }
       const from = window.scrollY, dist = to - from, t0 = performance.now();
       const ms = gCalm.matches ? 1 : Math.max(260, FLICK_MS * Math.sqrt(Math.min(1, Math.abs(dist) / photoTop())));
       glideTo = to; pulling = !!pull;
@@ -4023,9 +3927,11 @@
       };
       glide = requestAnimationFrame(step);
     }
-    /* The reel and the first photo, in this direction. stop: the page scrolls as normal but not past "to" */
+    /* Where a flick in this direction goes. join: between two sections. stop: near the first photo, where the page scrolls as normal but not past "to" */
     function flickGoal(dir) {
-      const y = window.scrollY, j = joins().find(j => !j.dark);
+      const y = window.scrollY, list = joins(), j = list.find(j => !j.dark);
+      const d = list.find(j => j.dark && (dir > 0 ? y >= j.a - 2 && y < j.b - 2 : y > j.a + 2 && y <= j.b + 2));
+      if (d) return { to:dir > 0 ? d.b : d.a, join:true };
       if (!j) return null;
       if (dir > 0) return y >= j.b - 2 ? null : y >= j.a - 2 ? { to:j.b } : { to:j.a, stop:true };
       return y <= j.a + 2 ? null : y <= j.b + 2 ? { to:j.a } : { to:j.b, stop:true };
@@ -4039,32 +3945,33 @@
         const off = (y - j.b) * headed;   /* less than 0: not there yet, more: run over it */
         return off < -1 ? off > -(headed > 0 ? PULL : PAST) * tall : off > 1 && off < PAST * tall && (startY - j.b) * headed < -3;
       });
-      if (j) flickTo(j.b, false, true);
+      if (j) flickTo(j.b, true);
     }
     function letGo() { cancelAnimationFrame(glide); glide = 0; pulling = false; startY = window.scrollY; }   /* the visitor takes over */
     window.addEventListener('wheel', e => {
+      byTouch = false;
       if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !flickOn()) return;
       const now = performance.now(), dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1), was = wheelSize;
       const fresh = now - wheelAt > 160, fading = !fresh && (size < was || (size === was && size < 60));
       push = fresh || dir !== pushDir ? size : push + size; pushDir = dir;
       wheelAt = now; wheelSize = size;
       if (glide) {
-        if (glideDark) { e.preventDefault(); if (push >= TURN) turnBack(dir); return; }
         if (pulling) {
           if (fresh || !fading && (size > was * 1.3 + 4 || dir !== Math.sign(glideTo - window.scrollY))) letGo();
           else { if (e.cancelable) e.preventDefault(); return; }   /* the last of a trackpad flick */
         } else {
           e.preventDefault(); push = 0;
-          if (dir !== Math.sign(glideTo - window.scrollY) && !fading) flickTo(dir > 0 ? photoTop() : 0);
+          const back = dir !== Math.sign(glideTo - window.scrollY) && !fading && flickGoal(dir);
+          if (back && !back.stop) flickTo(back.to);
           return;
         }
       }
       const g = flickGoal(dir);
-      if (fresh) wheelHeld = !!(g && g.stop);
+      if (fresh) { wheelHeld = !!(g && g.stop); wheelIn = !!(g && g.join); }
       /* the tail of a trackpad flick shouldn't carry the page on past the photo */
       if (!fresh && fading && now - glideEnd < 900) { e.preventDefault(); return; }
       if (!fresh && fading && size <= 6) drawIn();   /* a trackpad flick that is running out */
-      if (!g) return;
+      if (!g || g.join && !wheelIn) return;   /* a scroll that came from reading the section carries on as normal */
       if (g.stop) {
         /* aim is where the browser's own smooth scrolling is heading, which the page may not have reached yet */
         aim = (now - aimAt < 220 ? aim : window.scrollY) + dir * size; aimAt = now;
@@ -4076,6 +3983,7 @@
       if (push >= 24) flickTo(g.to);   /* a brush of the trackpad is not enough */
     }, { passive:false });
     window.addEventListener('touchstart', e => {
+      byTouch = true;
       if (pulling && glide) letGo();
       finger = e.touches.length === 1 && !e.target.closest('#navLinks') ? { x:e.touches[0].clientX, y:e.touches[0].clientY, took:!!glide } : null;
     }, { passive:true });
@@ -4090,7 +3998,7 @@
       if (!g || g.stop) { finger.free = true; return; }
       e.preventDefault(); finger.took = true; flickTo(g.to);
     }, { passive:false });
-    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { finger = null; }, { passive:true }));
+    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { finger = null; soon(); }, { passive:true }));
     window.addEventListener('keydown', e => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !flickOn() || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
       if (e.key === ' ' && e.target.closest?.('button, a, [role="button"]')) return;
@@ -4108,17 +4016,25 @@
     const settle = () => {
       if (glide || finger || !flickOn()) return;
       const y = window.scrollY, j = joins().find(j => !j.dark && y > j.a + 2 && y < j.b - 2);
-      if (!j) { drawIn(); return; }
+      if (!j) {
+        /* nor between two sections: on to the next one, or back to the end of this one */
+        const m = joins().find(j => j.dark && y > j.a + 2 && y < j.b - 2);
+        if (!m) { drawIn(); return; }
+        const p = (y - m.a) / (m.b - m.a);
+        flickTo(headed > 0 ? (p > 1 - PULL ? m.b : m.a) : (p < PULL ? m.a : m.b), true);
+        return;
+      }
       const far = (y - j.a) / (j.b - j.a);
       flickTo(headed > 0 ? (far > .1 ? j.b : j.a) : (far < .9 ? j.a : j.b));
     };
     let settling = 0;
+    const soon = () => { clearTimeout(settling); settling = setTimeout(settle, 160); };   /* also after a finger that stopped before it lifted */
     window.addEventListener('scroll', () => {
       const y = window.scrollY, now = performance.now();
       if (!glide && now - movedAt > 160) startY = lastY;   /* where this scroll set off */
       if (y !== lastY) headed = Math.sign(y - lastY);
       lastY = y; movedAt = now;
-      if (!('onscrollend' in window)) { clearTimeout(settling); settling = setTimeout(settle, 160); }
+      if (byTouch || !('onscrollend' in window)) soon();
     }, { passive:true });
     if ('onscrollend' in window) window.addEventListener('scrollend', settle);
     /* the first pictures of each section are ready before the page gets to it */
@@ -4489,33 +4405,15 @@
       }
     }
     function fillThumbs() {
+      if (gallery.classList.contains('films')) { gThumbs.innerHTML = ''; return; }   /* films have the Next link instead */
       gThumbs.innerHTML = gItems.map((item, i) => item.src
         ? `<img class="g-thumb" src="${item.src}" alt="" data-gi="${i}">`
-        : `<div class="g-thumb-video" data-gi="${i}">${item.film ? '' : '&#9654;'}</div>`).join('');
+        : `<div class="g-thumb-video" data-gi="${i}">&#9654;</div>`).join('');
       [...gThumbs.children].forEach((el, i) => {
-        if (gItems[i].film && !gItems[i].src) { el.append(videoStill(gItems[i].film)); el.title = gItems[i].film.shortTitle; }
         el.addEventListener('click', () => { if (i !== gIdx) { gIdx = i; renderGalleryItem(i); } });
         el.addEventListener('mouseenter', curOn);
         el.addEventListener('mouseleave', curOff);
       });
-      /* A set shows all its films in a row, numbered, with a place for the ones still to come */
-      const row = gItems.length > 0 && gItems.every(g => g.film && inVideoSet(g.film));
-      gallery.classList.toggle('set', row);
-      if (!row) return;
-      const boxes = [...gThumbs.children];
-      gThumbs.innerHTML = '';
-      for (let i = 0; i < Math.max(vTotal(), boxes.length); i++) {
-        const b = document.createElement('button'), box = boxes[i];
-        b.type = 'button'; b.className = 'g-film'; b.disabled = !box;
-        b.append(box || Object.assign(document.createElement('div'), { className:'g-soon' }));
-        b.insertAdjacentHTML('beforeend', `<span class="g-film-name"><span class="v-num">${i + 1}</span><span class="p-title">${box ? gItems[i].film.shortTitle : 'Soon'}</span></span>`);
-        if (box) {
-          b.addEventListener('click', e => { if (!box.contains(e.target)) box.click(); });
-          b.addEventListener('mouseenter', curOn);
-          b.addEventListener('mouseleave', curOff);
-        }
-        gThumbs.append(b);
-      }
     }
     function openGallery(e) {
       e.preventDefault();
@@ -4542,7 +4440,7 @@
       gExpandBtn.textContent = 'Expand';
       gIdx = 0;
       renderGalleryItem(0, true);
-      gallery.classList.remove('sheet', 'has-sheet', 'films', 'set');
+      gallery.classList.remove('sheet', 'has-sheet', 'films');
       gClose.textContent = 'Close';
       gallery.classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -4573,7 +4471,12 @@
         currentPlayer = null;
         gMuteBtn.style.display = 'none';
         showPaused(false);
-        const which = item.film ? filmWords(item.film) : '';
+        if (item.film) {
+          filmWords(item.film); wakeBar();
+          const next = gItems[(i + 1) % gItems.length];   /* round to the first again after the last */
+          gNextFilm.classList.toggle('on', gItems.length > 1);
+          gNextFilm.lastElementChild.textContent = next.film.shortTitle;
+        }
         if (item.vimeo && item.vimeo !== 'YOUR_VIMEO_ID') {
           const wrap = document.createElement('div');
           wrap.className = 'g-video-wrap';
@@ -4589,7 +4492,7 @@
           iframe.src = 'https://player.vimeo.com/video/' + item.vimeo + '?background=1&autoplay=1&loop=1';
           iframe.allow = 'autoplay; fullscreen; picture-in-picture';
           iframe.allowFullscreen = true;
-          iframe.style.cssText = 'opacity:0;transition:opacity 0.5s ease;';
+          iframe.style.cssText = 'opacity:0;transition:opacity var(--melt);';
 
           /* Subtle loading indicator — disappears when video is ready */
           const loader = document.createElement('div');
@@ -4612,11 +4515,12 @@
                 setSound(player, true);
               });
               gMuteBtn.style.display = 'inline';
+              Promise.all([player.getVideoWidth(), player.getVideoHeight()]).then(([w, h]) => { if (w && h) wrap.style.setProperty('--ar', w / h); }).catch(() => {});   /* always the film's real shape */
               gPauseBtn.style.display = 'inline';
               /* Its picture stays until the video is really moving, then fades into it */
               let shown = false;
               const show = () => { if (shown) return; shown = true; iframe.style.opacity = '1'; setTimeout(() => loader.remove(), 550); };
-              player.on('timeupdate', d => { if (d.seconds > 0) show(); });
+              player.on('timeupdate', d => { if (d.seconds > .2) show(); });   /* not on the very first tick, when nothing is drawn yet */
               setTimeout(show, 5000);
             }).catch(() => { iframe.style.opacity = '1'; setTimeout(() => loader.remove(), 550); });
           });
@@ -4687,8 +4591,8 @@
           note.textContent = 'Add your Vimeo ID to preview video here.';
           gMedia.appendChild(note);
         }
-        gCaption.textContent = item.caption || which;
-        gCount.textContent   = which ? '' : (i+1) + ' / ' + gItems.length;
+        gCaption.textContent = item.film ? '' : item.caption || '';
+        gCount.textContent   = item.film && inVideoSet(item.film) ? '' : (i+1) + ' / ' + gItems.length;
         gPrev.classList.toggle('off', i===0);
         gNext.classList.toggle('off', i===gItems.length-1);
         gThumbs.querySelectorAll('.g-thumb,.g-thumb-video').forEach((el,idx) => el.classList.toggle('active', idx===i));
@@ -4699,8 +4603,17 @@
       if (skipFade) { swap(); } else if (gallery.classList.contains('has-sheet')) { fadeViewer(i, swap); } else { gMedia.classList.add('fading'); setTimeout(swap, 220); }
     }
 
-    gPrev.addEventListener('click', () => { if (gIdx>0) renderGalleryItem(--gIdx); });
-    gNext.addEventListener('click', () => { if (gIdx<gItems.length-1) renderGalleryItem(++gIdx); });
+    /* One along, or one back. Films go round in a loop */
+    function stepItem(d) {
+      const n = gItems.length, loop = gallery.classList.contains('films') && n > 1, to = loop ? (gIdx + d + n) % n : gIdx + d;
+      if (to >= 0 && to < n) renderGalleryItem(gIdx = to);
+    }
+    const gNextFilm = document.getElementById('g-next-film');
+    gNextFilm.addEventListener('click', () => stepItem(1));
+    gNextFilm.addEventListener('mouseenter', curOn);
+    gNextFilm.addEventListener('mouseleave', curOff);
+    gPrev.addEventListener('click', () => stepItem(-1));
+    gNext.addEventListener('click', () => stepItem(1));
     gExpandBtn.addEventListener('click', () => setExpanded(!gallery.classList.contains('expanded')));
     const gStage = document.getElementById('g-stage');
     gStage.addEventListener('click', e => {
@@ -4712,8 +4625,7 @@
     gStage.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - touchX;
       if (Math.abs(dx)<40) return;
-      if (dx<0 && gIdx<gItems.length-1) renderGalleryItem(++gIdx);
-      if (dx>0 && gIdx>0) renderGalleryItem(--gIdx);
+      stepItem(dx < 0 ? 1 : -1);
     }, {passive:true});
     document.addEventListener('keydown', e => {
       if (!gallery.classList.contains('open')) return;
@@ -4723,8 +4635,8 @@
         else galleryBack();
       }
       if (e.key===' ' && currentPlayer && !e.target.closest?.('button')) { e.preventDefault(); pausePlay(); }
-      if (e.key==='ArrowRight'&&gIdx<gItems.length-1) renderGalleryItem(++gIdx);
-      if (e.key==='ArrowLeft'&&gIdx>0) renderGalleryItem(--gIdx);
+      if (e.key==='ArrowRight') stepItem(1);
+      if (e.key==='ArrowLeft') stepItem(-1);
     });
     function closeGallery() {
       gallery.classList.remove('open','expanded');
@@ -4744,6 +4656,7 @@
       runSet();
     }
     gClose.addEventListener('click', galleryBack);
+    ['mousemove', 'touchstart', 'click', 'keydown', 'focusin'].forEach(n => gallery.addEventListener(n, wakeBar, { passive:true }));
     gallery.addEventListener('click', e => { if (e.target===gallery) galleryBack(); });
 
     /* ── LANDING ──
