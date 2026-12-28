@@ -919,7 +919,7 @@
     .fd-still img.loaded { opacity:0.88; }
     .fd-still:hover img { opacity:1; transform:scale(1.035); }
     .fd-still-video::after {
-      content:'▶  Play'; position:absolute; top:14px; left:14px;
+      content:'▶\FE0E\00A0\00A0Play'; position:absolute; top:14px; left:14px;
       font-size:9px; font-weight:300; letter-spacing:0.22em;
       color:var(--text); opacity:0.85; z-index:2;
     }
@@ -2374,7 +2374,7 @@
           <div class="project-thumb">
             <img${section === 'videography' && vimeoOf(p) ? '' : ` src="${p.cover}"`} alt="${esc(altText(p))}" class="project-img" loading="lazy" decoding="async" style="${coverStyle(p)}">
             <img src="" alt="" class="project-img-next" aria-hidden="true">
-            ${hasVideo?'<span class="play-label">&#9654;&ensp;Watch</span>':''}
+            ${hasVideo?'<span class="play-label">&#9654;&#xFE0E;&ensp;Watch</span>':''}
           </div>
           <div class="project-info">
             <div class="info-l"><span class="p-title">${esc(p.title)}</span><span class="p-caption">${esc(p.caption)}</span></div>
@@ -2430,6 +2430,7 @@
           const photos = (p.gallery || []).filter(g => g.src).map(g => g.src);
           if (!isMobile && !vimeoItem && photos.length > 1) cycleOnHover(el, el.querySelector('.project-img'), el.querySelector('.project-img-next'), photos, { grow:1.032, rest:'.93', position:p.thumbPosition });
         }
+        else if (film && vimeoOf(p)) playAtRest(el, thumb, p);
         const open = film ? openVideoCard : openGallery;
         el.addEventListener('click', open);
         el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(e); });
@@ -2607,6 +2608,31 @@
       if (!box.whole) box.rewind = setTimeout(() => { if (box.hold && box.player) box.player.setCurrentTime(box.film.previewStart).then(() => { box.at = box.film.previewStart; }).catch(() => {}); }, 1300);
     }
     function dropVideo(box) { const f = box.querySelector('iframe'); if (f) f.remove(); box.player = null; }
+    /* Phones and tablets have no mouse to hover with: stop on a video for a moment and its preview
+       plays by itself, one at a time. It fades back to the still when you scroll on or open it. */
+    const restCards = []; let restOn = null, restTimer = 0;
+    const restSeen = r => { const a = r.thumb.getBoundingClientRect(); return { part:(Math.min(a.bottom, innerHeight) - Math.max(a.top, 0)) / (a.height || 1), off:Math.abs((a.top + a.bottom) / 2 - innerHeight / 2) }; };
+    function restEnd() {
+      const r = restOn; if (!r) return;
+      restOn = null; r.box.classList.remove('on'); setTimeout(() => { if (restOn !== r) stopVideo(r.box); }, 750);
+    }
+    function restPick() {
+      const best = document.hidden ? null : restCards.filter(r => r.thumb.isConnected).map(r => ({ r, ...restSeen(r) })).filter(x => x.part > .7).sort((a, b) => a.off - b.off)[0]?.r || null;
+      if (best === restOn) return;
+      restEnd();
+      if (best) { restOn = best; best.box.classList.add('on'); startVideo(best.box); }
+    }
+    const restSoon = () => { clearTimeout(restTimer); restTimer = setTimeout(restPick, 500); };
+    function playAtRest(el, thumb, p) {
+      if (vCalm.matches || (navigator.connection && navigator.connection.saveData)) return;
+      if (!restCards.length) {
+        window.addEventListener('scroll', () => { if (restOn && restSeen(restOn).part < .4) restEnd(); restSoon(); }, { passive:true });
+        document.addEventListener('visibilitychange', () => document.hidden ? restEnd() : restSoon());
+      }
+      const box = videoPic(p); thumb.append(box); restCards.push({ thumb, box });
+      el.addEventListener('click', () => { clearTimeout(restTimer); restEnd(); });
+      restSoon();
+    }
     /* Runs once, two and a half screens before the element is reached, so videos are loaded in time.
        People saving data are left alone. */
     function whenNear(el, run) {
@@ -2665,7 +2691,7 @@
         vNow = i;
         boxes.forEach((b, k) => b.classList.toggle('on', k === i));
         [...vEl('v-names').children].forEach((b, k) => b.classList.toggle('on', k === i));
-        swapWords(vEl('v-now'), `<div><p class="section-idx">Film ${i + 1} of ${vTotal()}</p><p class="v-big">${esc(p.shortTitle)}</p></div><div>${p.text ? `<p class="v-say">${esc(p.text)}</p>` : ''}<button type="button" class="v-btn">&#9654;&ensp;Watch the film</button></div>`, first);
+        swapWords(vEl('v-now'), `<div><p class="section-idx">Film ${i + 1} of ${vTotal()}</p><p class="v-big">${esc(p.shortTitle)}</p></div><div>${p.text ? `<p class="v-say">${esc(p.text)}</p>` : ''}<button type="button" class="v-btn">&#9654;&#xFE0E;&ensp;Watch the film</button></div>`, first);
       }
       runSet();
     }
@@ -2870,7 +2896,7 @@
           <div class="film-entry-media">
             <img class="film-entry-img" src="${p.cover}" alt="${p.title}" loading="lazy" decoding="async" style="${coverStyle(p)}">
             <img class="film-entry-img-next" src="" alt="" aria-hidden="true" decoding="async">
-            ${hasVid ? '<span class="film-entry-play">&#9654;&ensp;Play</span>' : ''}
+            ${hasVid ? '<span class="film-entry-play">&#9654;&#xFE0E;&ensp;Play</span>' : ''}
           </div>
           <div class="film-entry-body">
             <span class="film-entry-idx">Film ${ord}</span>
@@ -4243,7 +4269,7 @@
       if (gallery.classList.contains('films')) { gThumbs.innerHTML = ''; return; }   /* films have the Next link instead */
       gThumbs.innerHTML = gItems.map((item, i) => item.src
         ? `<img class="g-thumb" src="${item.src}" alt="" data-gi="${i}">`
-        : `<div class="g-thumb-video" data-gi="${i}">&#9654;</div>`).join('');
+        : `<div class="g-thumb-video" data-gi="${i}">&#9654;&#xFE0E;</div>`).join('');
       [...gThumbs.children].forEach((el, i) => {
         el.addEventListener('click', () => { if (i !== gIdx) { gIdx = i; renderGalleryItem(i); } });
         el.addEventListener('mouseenter', curOn);
