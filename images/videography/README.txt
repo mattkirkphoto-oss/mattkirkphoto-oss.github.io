@@ -26,6 +26,7 @@ IN EACH FILM'S project.json
 "description"   the words about the film
 "credits"       [ { "role": "Edited by", "name": "Matt Kirkham" } ]
 "gallery"       [ { "vimeo": "1248319971" } ]
+"shape"         the shape of the finished film, "3:2" or "16:9", so it is never cropped
 "cover"         your own picture. Without one, the picture from Vimeo is used.
 "coverTime"     only a note of which second of the film that picture was taken from
 "thumbPosition" which part stays in view, for example "50% 32%"

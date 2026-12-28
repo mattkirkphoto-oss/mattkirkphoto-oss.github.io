@@ -17,5 +17,6 @@
   "thumbZoom": 1.12,
   "cover": "cover.webp",
   "coverTime": 4.24,
+  "shape": "3:2",
   "gallery": [{ "vimeo": "1248319971" }]
 }

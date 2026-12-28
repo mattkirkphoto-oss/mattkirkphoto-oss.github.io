@@ -964,7 +964,7 @@
     }
 
     #gallery {
-      position:fixed; inset:0; z-index:500; background:rgba(10,10,10,.98);
+      position:fixed; inset:0; z-index:500; background:var(--bg);
       display:flex; flex-direction:column; opacity:0; pointer-events:none; visibility:hidden; transition:opacity .4s ease, visibility 0s linear .4s;
     }
     #gallery.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity .4s ease; }
@@ -1100,7 +1100,6 @@
     .films:not(.quiet) #g-thumbs, .films:not(.quiet) #g-foot, .films:not(.quiet) .g-arrow { transition-duration:.25s; }
     /* One film and one line underneath: what is next, and the controls */
     .films #g-thumbs, .films .g-arrow, .films #g-meta, .films #g-caption, .films #g-count { display:none; }
-    .films #g-head, .films #g-foot { border-color:transparent; }
     #g-next-film { display:none; align-items:center; gap:12px; padding:12px 0; border:0; background:none; color:var(--text); font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.22em; text-transform:uppercase; cursor:none; opacity:.68; transition:opacity .25s; }
     .films #g-next-film.on { display:flex; } #g-next-film:hover { opacity:1; }
     #g-next-film small { font-size:inherit; color:var(--mid); }
@@ -1174,8 +1173,9 @@
     .about-tag { font-size:9px; font-weight:300; letter-spacing:0.35em; text-transform:uppercase; color:var(--mid); margin-bottom:22px; display:block; }
     .about-name { font-size:clamp(28px,3vw,42px); font-weight:200; letter-spacing:0.22em; text-transform:uppercase; line-height:1.1; }
     .about-r { padding-top:4px; }
-    .about-body { font-size:15px; font-weight:200; line-height:1.92; color:rgba(242,237,229,0.95); }
-    .about-body p + p { margin-top:20px; }
+    .about-body p:first-child { font-size:1.45em; line-height:1.5; }   /* the opening line leads */
+    .about-body { text-wrap:pretty; font-size:clamp(16px, 1.22vw, 19px); font-weight:200; line-height:1.8; color:rgba(242,237,229,0.95); }
+    .about-body p + p { margin-top:1.4em; }
 
     #contact { border-top:var(--line) solid var(--rule); }
     .contact-wrap { max-width:1440px; margin:0 auto; padding:88px 44px 72px; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:end; }
@@ -1253,7 +1253,7 @@
       .about-wrap { grid-template-columns:1fr; gap:36px; padding:56px 22px; }
       .about-l { position:static; }
       .about-headshot { width:88px; height:88px; margin-top:20px; }
-      .about-body { font-size:14px; line-height:1.88; }
+      .about-body { font-size:15px; line-height:1.75; } .about-body p:first-child { font-size:1.3em; }
 
       /* ── CONTACT ── */
       .contact-wrap { grid-template-columns:1fr; padding:44px 22px 36px; }
@@ -1286,7 +1286,7 @@
 
     @media (max-width:540px) {
       .hero-name { font-size:clamp(30px, 9vw, 42px); }
-      .about-body { font-size:13px; }
+      .about-body { font-size:15px; }
     }
 
     /* ── LANDING — opening choice between the two sides of the work ──
@@ -2089,7 +2089,8 @@
           /* The framing on the project's own page. Left out, it is framed as on the main page */
           page: { pos:meta.pagePosition || '', zoom:Math.min(3, +meta.pageZoom || 0), posm:meta.pagePhonePosition || '', zoomm:Math.min(3, +meta.pagePhoneZoom || 0) },
           previewStart:  Math.max(0, +meta.previewStart || 0),
-          previewLength: Math.min(30, Math.max(3, +meta.previewLength || 10)),
+          shape: (([w, h]) => w > 0 && h > 0 ? w / h : 0)(String(meta.shape || '').split(':').map(Number)),   /* "3:2" */
+        previewLength: Math.min(30, Math.max(3, +meta.previewLength || 10)),
           gallery,
           /* Film-only extended fields — all optional, ignored elsewhere */
           logline:       meta.logline      || '',
@@ -2623,10 +2624,10 @@
     const vInfo = {};   /* shape and still of each film, asked from Vimeo once */
     function videoInfo(p) {
       const id = vimeoOf(p);
-      if (!id) return Promise.resolve({ ar:16 / 9 });
+      if (!id) return Promise.resolve({ ar:p.shape || 16 / 9 });
       return vInfo[id] ||= fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${id}&width=1920`)
-        .then(r => r.json()).then(d => ({ ar:d.width && d.height ? d.width / d.height : 16 / 9, still:d.thumbnail_url || '' }))
-        .catch(() => ({ ar:16 / 9 }));
+        .then(r => r.json()).then(d => ({ ar:p.shape || (d.width && d.height ? d.width / d.height : 16 / 9), still:d.thumbnail_url || '' }))
+        .catch(() => ({ ar:p.shape || 16 / 9 }));
     }
     function hoverRing(el, view) {
       el.addEventListener('mouseenter', view ? curView : curOn);
@@ -2665,7 +2666,7 @@
       frame(p.thumbPosition, p.thumbZoom, '');
       frame(p.phonePosition || p.thumbPosition, p.phoneZoom, 'm');
       box.classList.add('framed');
-      box.style.setProperty('--ar', 16 / 9);
+      box.style.setProperty('--ar', p.shape || 16 / 9);
       videoInfo(p).then(i => box.style.setProperty('--ar', i.ar));
       box.append(videoStill(p));
       return box;
@@ -4482,7 +4483,8 @@
           wrap.className = 'g-video-wrap';
           if (item.film) {   /* its own shape, with its picture there until it plays */
             wrap.append(videoStill(item.film));
-            videoInfo({ gallery:[item] }).then(v => wrap.style.setProperty('--ar', v.ar));
+            if (item.film.shape) wrap.style.setProperty('--ar', item.film.shape);   /* right from the first moment */
+            else videoInfo(item.film).then(v => wrap.style.setProperty('--ar', v.ar));
           }
 
           /* background=1 removes ALL Vimeo UI (controls, logo, title — everything).
