@@ -1,0 +1,79 @@
+{
+  "title": "Menfolk",
+  "caption": "A Tall Order Films Production",
+  "year": "2026",
+  "category": "Narrative Short",
+  "cover": "timeline-1-01-00-51-12.webp",
+  "titleMarkScale": 1.45,
+  "titleMarkPosition": "0% 0%",
+  "titleMarkPhoneScale": 2,
+  "titleMarkPhonePosition": "0% 0%",
+  "titleMark": "menfolk-logo.svg",
+  "description": "A gravely injured young man washes up on a desolate stretch of the Northern Irish coast, with no memory of how he got there. Taken in by a guarded young clergyman three weeks away from his own ordination, an intense and dangerous closeness develops between them, until the mystery of the stranger's origins threatens to consume them both.",
+  "role": "Writer & Director",
+  "main": { "still": "timeline-1-01-00-51-12.webp", "position": "62.8% 100%", "zoom": 1.11, "phonePosition": "53.1% 100%", "phoneZoom": 1.41 },
+  "slides": [
+    { "background": "timeline-1-01-02-54-14.webp", "shade": "bottom", "position": "50% 55%", "zoom": 1, "phonePosition": "68% 50%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "Where it started", "text": "Menfolk began with a coastline. I visited the Causeway Coast for the first time in 2025 and found myself captivated by its rugged beauty. While I was there I met Joseph Wilder, an Irish poet who writes about masculinity, faith, memory and the ghosts of rural Irish life. From that conversation, we began to build a story steeped in that landscape.", "size": "normal", "x": 3.4, "y": 84, "w": 42 } ] },
+    { "background": "timeline-1-01-03-34-06.webp", "video": "discovery-full.mp4", "shade": "left", "position": "50% 0%", "zoom": 1, "phonePosition": "66.9% 25%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "The two men", "text": "Menfolk is a queer retelling of the Irish selkie story. We saw over 30 actors to find the perfect pairing, settling on Eddie Adams and Dylan Hughes (BBC's Ludwig), who are joined by Sir Stephen Fry as the voice of Father Kavanaugh.", "size": "normal", "x": 3.4, "y": 50, "w": 36 } ] },
+    { "background": "timeline-1-01-08-28-09.webp", "video": "keyhole-full.mp4", "shade": "right", "position": "50% 40%", "zoom": 1, "phonePosition": "27.5% 50%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "How it looks", "text": "Working with our cinematographer Callum Watson, we used a mix of modern and vintage Soviet lenses to carve out a distinctive look for Menfolk, one that pays homage to the landscape's unique beauty. Tonally, we drew on Robert Eggers' folk horror films, such as The Lighthouse and The Witch, as well as the cult classic The Wicker Man.", "size": "normal", "x": 66, "y": 50, "w": 30 } ] },
+    { "background": "timeline-1-01-12-07-22.webp", "shade": "right", "position": "0% 26%", "zoom": 1.11, "phonePosition": "21.9% 50%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "The process", "text": "Shooting on location on the Causeway Coast gave us a brilliantly immersive and beautiful backdrop. It was a challenge too, fighting the tides and the weather, and transporting crew and kit to such rural locations. But the landscape is the heart of the story, and it was worth it to film in the place where Menfolk began.", "size": "normal", "x": 58, "y": 50, "w": 38 } ] }
+  ],
+  "cast": [
+    { "name": "Eddie Adams", "role": "Manus" },
+    { "name": "Dylan Hughes", "role": "Brian" },
+    { "name": "Sir Stephen Fry", "role": "Voice of Father Kavanaugh" }
+  ],
+  "credits": [
+    { "name": "Matt Kirkham", "role": "Directed by" },
+    { "name": "Matt Kirkham & Joseph Wilder", "role": "Written by" },
+    { "name": "Zoe Robertson", "role": "Produced by" },
+    { "name": "Callum Watson", "role": "Director of Photography" },
+    { "name": "Matt Kirkham & Meg Flood", "role": "Edited by" },
+    { "name": "Harrison Kirk", "role": "Original Music by" },
+    { "name": "Dilan Kumar", "role": "Original Music by" }
+  ],
+  "fullCredits": [
+    { "name": "Daniella Adetoye", "role": "Co-Producer" },
+    { "name": "Meg Flood", "role": "Associate Producer" },
+    { "name": "Hannah McDowell", "role": "Production Designer" },
+    { "name": "Natalie East", "role": "Costume Designer" },
+    { "name": "Joey Dresner", "role": "Sound Design" },
+    { "name": "Dilan Kumar", "role": "Sound Design" },
+    { "name": "Arran Brough", "role": "First Assistant Camera" },
+    { "name": "Megan Piepgrass", "role": "Second Assistant Camera" },
+    { "name": "Daniel Long", "role": "Gaffer" },
+    { "name": "Layomi Majekodunmi", "role": "Assistant Art Director" },
+    { "name": "Isabella Brown", "role": "Costume Assistant" },
+    { "name": "Olive Whalen", "role": "Prosthetic Makeup Design" },
+    { "name": "Maddy Bobin", "role": "Makeup Design" },
+    { "name": "Lu Maguire", "role": "Hair & Makeup Artist" },
+    { "name": "Riley Tysoe", "role": "Sound Recordist" },
+    { "name": "Joey Dresner", "role": "Re-Recording Mixer & Foley Artist" },
+    { "name": "Meg Flood", "role": "First Assistant Director" },
+    { "name": "Zoe Robertson", "role": "Script Supervisor" },
+    { "name": "Jen Shafthoe", "role": "Casting Assistant" },
+    { "name": "Fianaid Neill", "role": "Production Assistant" },
+    { "name": "Donal Neill", "role": "Unit Driver" },
+    { "name": "The Etough Travel Award and The Greta Maxwell Arts Award, Queens’ College, Cambridge", "role": "Made with the support of" },
+    { "name": "The Rylands Fund Cultural Grant, King’s College, Cambridge", "role": "Made with the support of" },
+    { "name": "Silver Street Productions", "role": "Made with the support of" }
+  ],
+  "gallery": [
+    "timeline-1-01-00-51-12.webp",
+    "timeline-1-01-03-34-06.webp",
+    "timeline-1-01-05-10-19.webp",
+    "experiment-edits-01-00-09-04.webp",
+    "experiment-edits-01-01-00-22.webp",
+    "timeline-1-01-08-28-09.webp",
+    "experiment-edits-01-00-21-22.webp",
+    "timeline-1-01-16-17-15.webp",
+    "timeline-1-01-14-00-24.webp",
+    "timeline-1-01-12-07-22.webp",
+    "timeline-1-01-02-54-14.webp",
+    "timeline-1-01-00-44-18.webp"
+  ]
+}

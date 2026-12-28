@@ -339,654 +339,295 @@
     .p-caption { font-size:var(--small); font-weight:300; letter-spacing:var(--track-cap); color:var(--mid); line-height:1.75; }
     .info-r { text-align:right; font-size:var(--small); font-weight:300; letter-spacing:var(--track-cap); color:var(--mid); line-height:1.75; white-space:nowrap; }
 
-    /* ── FILM INDEX — alternating editorial spreads ──────── */
-    .film-inner { max-width:1440px; margin:0 auto; padding:88px 44px; }
-
-    #film-index {
-      display:flex; flex-direction:column;
-      border-top:var(--line) solid var(--rule);
+    /* ── FILM: the main screen, a page of slides for each film, and the player ── */
+    .fp { --small:clamp(10px,.7vw,15px); --words:clamp(14px,.92vw,20px); --g:44px; color-scheme:dark; font:200 14px/1.8 var(--f); }
+    .fp * { box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent }
+    .fp button { font:inherit;color:inherit;background:none;border:0;text-align:left }
+    .fp img { display:block }
+    .fp .idx { font-size:var(--small);font-weight:300;letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--mid) }
+    .fp .big { font-size:clamp(30px,5vw,68px);font-weight:200;letter-spacing:var(--track-name);line-height:1.15;text-transform:uppercase;text-wrap:balance }
+    .fp .big { font-size:calc(clamp(30px,5vw,68px)*min(var(--tm,1),1.5));translate:var(--tmove,0 0) }
+    .fp .big img { width:min(100%,calc(clamp(300px,29vw,560px)*var(--tm,1)));height:auto }
+    .fp .btn { display:inline-block;height:44px;font-size:var(--small);font-weight:300;letter-spacing:var(--track);text-transform:uppercase;opacity:.75;white-space:nowrap;transition:opacity .3s }
+    .fp .btn:hover { opacity:1 }
+    .fp .body { font-size:clamp(17px,1.4vw,22px);font-weight:200;line-height:1.8;letter-spacing:var(--track-text);text-wrap:pretty;white-space:pre-line }
+    .fp .pic { position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity 1.1s ease }
+    .fp .pic.on { opacity:1 }
+    .fp .pic img { width:100%;height:100%;object-fit:cover;object-position:var(--P);transform-origin:var(--P);transform:scale(var(--S,1)) }
+    .fp .pic, .fp .shot { --P:var(--p);--S:var(--s,1) }
+    @media(orientation:portrait) {
+      .fp .pic, .fp .shot { --P:var(--pm,var(--p));--S:var(--sm,var(--s,1)) }
     }
-    /* Each row is now full-height and its own composition. Image fills the
-       row vertically; the width follows the image's true aspect ratio (set
-       inline by JS on load). A gradient overlay on the inside edge fades
-       to the page background, echoing the hero's bottom fade — the text
-       column then sits *over* that faded region rather than in a rigid
-       adjacent column, so nothing looks cramped. */
-    .film-entry {
-      display:flex;
-      align-items:center;
-      gap:0;                                   /* body uses negative margin instead */
-      padding:0;
-      height:clamp(480px, 68vh, 680px);
-      border-bottom:var(--line) solid var(--rule);
-      position:relative;
-      overflow:hidden;                          /* clip the scale-hover cleanly */
+    .fp #stage { position:relative;height:calc(100svh - 56px);min-height:460px;overflow:hidden;background:var(--bg2) }
+    .fp #stage .pics { position:absolute;inset:0;transition:transform .45s var(--ease);transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--lift,1)) }
+    .fp #stage::after { content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,10,10,.6),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93)) }
+    .fp #open { position:absolute;inset:0;z-index:1;width:100% }
+    .fp #open:focus-visible { outline-offset:-5px }
+    .fp .top { position:absolute;z-index:2;inset:36px var(--g) auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none }
+    .fp .low { position:absolute;z-index:2;inset:auto var(--g) 22px;pointer-events:none }
+    .fp .now { display:grid;grid-template-columns:1fr minmax(0,46ch);gap:12px 40px;align-items:end;padding-bottom:26px;font-size:var(--words);transition:opacity .35s ease }
+    .fp .now.off { opacity:0 }
+    .fp .now p.say { font-size:var(--words);letter-spacing:var(--track-text);line-height:1.7 }
+    .fp .now .btn { margin-top:4px;pointer-events:auto }
+    .fp .now .idx { margin-bottom:8px }
+    .fp .names { display:grid;grid-template-columns:repeat(4,1fr);gap:20px }
+    .fp .names button { position:relative;padding:13px 0 8px;border-top:var(--line) solid var(--rule);font-size:var(--small);font-weight:500;letter-spacing:var(--track-tight);text-transform:uppercase;opacity:.75;pointer-events:auto;transition:opacity .4s }
+    .fp .names button:hover, .fp .names .on { opacity:1 }
+    .fp .names small { font-size:inherit;font-weight:300;opacity:.7;margin-right:10px }
+    .fp .names i, .fp #bar i { position:absolute;left:0;width:100%;height:var(--line);background:var(--text);transform:scaleX(0);transform-origin:left }
+    .fp .names i { top:calc(var(--line)*-1) }
+    .fp .names .on i { animation:fpFill 7s linear both }
+    @keyframes fpFill {to{transform:none}}
+    /* a film's page */
+    .fp #page { position:fixed;inset:0;z-index:450;background:var(--bg);overflow:auto;scrollbar-width:none;scroll-snap-type:y mandatory;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s }
+    .fp #page::-webkit-scrollbar { display:none }
+    .fp #page.open { opacity:1;visibility:visible;transition:opacity .5s ease }
+    .fp #bar { position:sticky;top:0;z-index:5;height:52px;margin-bottom:-52px;padding:0 var(--g);display:flex;align-items:center;font-size:var(--small);font-weight:300;letter-spacing:var(--track-tight);text-transform:uppercase;border-bottom:var(--line) solid transparent;transition:background .5s,border-color .5s }
+    .fp #bar { background:var(--bg);border-color:var(--rule) }
+    .fp .tabs { display:flex;gap:clamp(20px,2.6vw,48px) }
+    .fp .tabs button { height:52px;white-space:nowrap;letter-spacing:inherit;text-transform:inherit;opacity:.55;transition:opacity .3s }
+    .fp .tabs button:hover { opacity:1 }
+    .fp .tabs .on { opacity:1;font-weight:500 }
+    .fp #bar .nm, .fp #bar .arrow { display:none }
+    .fp #bar .btn { margin-left:auto;padding-left:28px }
+    .fp #bar i { bottom:calc(var(--line)*-1);transform:scaleX(var(--at,0)) }
+    .fp #hold { position:sticky;top:0;height:100svh;overflow:hidden }
+    .fp #hold, .fp #parts { transition:opacity .45s ease }
+    .fp #page.swap #hold, .fp #page.swap #parts { opacity:0 }
+    /* each still carries its own shade, so the shade fades with it; the still eases back slowly while you read */
+    .fp #hold .pic { --Z:max(1,var(--S,1)) }
+    .fp #hold .pic img { transform:scale(calc(var(--Z)*1.05));transition:transform 9s cubic-bezier(.2,.6,.3,1) }
+    .fp #hold .pic.on img { transform:scale(var(--Z)) }
+    .fp #hold .pic::after { content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,10,10,.45),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93)) }
+    /* the shade behind words: rounded, with no hard stops, and a fine grain so it never shows bands */
+    .fp #hold { --fine:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .04 0 0 0 0 .04 .06 .06 .06 0 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") }
+    .fp #hold .words::after { background:var(--fine),linear-gradient(rgba(10,10,10,.42),rgba(10,10,10,.3) 9%,rgba(10,10,10,.16) 20%,rgba(10,10,10,.05) 32%,transparent 44%),radial-gradient(78% 100% at 0% 58%,rgba(10,10,10,.66),rgba(10,10,10,.61) 18%,rgba(10,10,10,.49) 36%,rgba(10,10,10,.31) 55%,rgba(10,10,10,.14) 74%,rgba(10,10,10,.04) 89%,transparent),linear-gradient(90deg,rgba(10,10,10,.62),rgba(10,10,10,.58) 15%,rgba(10,10,10,.49) 32%,rgba(10,10,10,.36) 50%,rgba(10,10,10,.23) 68%,rgba(10,10,10,.14) 85%,rgba(10,10,10,.1)) }
+    .fp #hold .words.right::after { background:var(--fine),linear-gradient(rgba(10,10,10,.42),rgba(10,10,10,.3) 9%,rgba(10,10,10,.16) 20%,rgba(10,10,10,.05) 32%,transparent 44%),radial-gradient(78% 100% at 100% 58%,rgba(10,10,10,.66),rgba(10,10,10,.61) 18%,rgba(10,10,10,.49) 36%,rgba(10,10,10,.31) 55%,rgba(10,10,10,.14) 74%,rgba(10,10,10,.04) 89%,transparent),linear-gradient(270deg,rgba(10,10,10,.62),rgba(10,10,10,.58) 15%,rgba(10,10,10,.49) 32%,rgba(10,10,10,.36) 50%,rgba(10,10,10,.23) 68%,rgba(10,10,10,.14) 85%,rgba(10,10,10,.1)) }
+    .fp #hold .beside img { inset:-12%;position:absolute;width:124%;height:124%;filter:blur(50px) }
+    .fp #hold .beside::after { background:rgba(10,10,10,.8) }
+    /* a slide's moving background: silent, on top of its still and under the same shade */
+    .fp #hold .pic video { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--P);transform-origin:var(--P);transform:scale(var(--Z));pointer-events:none;opacity:0;transition:opacity .8s ease }
+    .fp #hold .pic video.on { opacity:1 }
+    .fp #hold .beside video { inset:-12%;width:124%;height:124%;filter:blur(50px) }
+    .fp #parts { position:relative;margin-top:-100svh }
+    .fp .part { min-height:100svh;padding:88px var(--g) 60px;display:flex;align-items:center;opacity:0;transition:opacity .8s ease }
+    .fp .part.on { opacity:1 }
+    .fp .part { scroll-snap-align:start;scroll-snap-stop:always }
+    .fp .foot { scroll-snap-align:end }
+    /* the words settle in one after another */
+    .fp .part:not(.open) :is(.idx,.body,.big,.main,.cr li), .fp .part.clear p { opacity:0;translate:0 14px;transition:opacity .6s ease,translate .6s var(--ease),border-color .3s }
+    .fp .part.on:not(.open) .big { translate:var(--tmove,0 0)!important }
+    @media(max-width:900px) {
+      .fp .part.on:not(.open) .big { translate:var(--tmovep,var(--tmove,0 0))!important }
     }
-    /* Even entries flip — image on the right */
-    .film-entry:nth-child(even) { flex-direction:row-reverse; }
-
-    .film-entry-media {
-      flex:0 0 auto;
-      height:100%;                              /* fills the row height */
-      width:auto;
-      aspect-ratio:1.85;
-      position:relative;
-      overflow:hidden; isolation:isolate;
-      background:var(--bg2);
+    .fp .part.on:not(.open) :is(.idx,.body,.big,.main,.cr li), .fp .part.on.clear p { opacity:1;translate:0 0;transition:opacity .9s ease var(--d,.15s),translate 1.1s var(--ease) var(--d,.15s),border-color .3s }
+    .fp .part .body, .fp .part .main { --d:.28s }
+    .fp .part .cr li { --d:calc(.24s + var(--i)*.07s) }
+    .fp .part.open { align-items:end;padding-bottom:var(--low,88px) }
+    .fp .part.open .now { width:100%;padding:0 }
+    .fp .part.open .now .idx { margin-bottom:8px }
+    .fp .more { display:flex;gap:28px }
+    .fp .down::after { content:"";display:inline-block;width:5px;height:5px;margin-left:12px;border:solid currentColor;border-width:0 var(--line) var(--line) 0;transform:translateY(-3px) rotate(45deg);transition:transform .3s var(--ease) }
+    .fp .down:hover::after { transform:translateY(0) rotate(45deg) }
+    .fp .part.words:not(.free)>div { width:min(100%,34em);font-size:clamp(17px,1.4vw,22px) }
+    .fp .part.words.right { justify-content:flex-end }
+    .fp .part .idx { margin-bottom:20px }
+    .fp .part.clear { align-items:end;min-height:120svh;padding-bottom:36px }
+    .fp .part.clear:not(.free) p { font-size:var(--words);letter-spacing:var(--track-text);line-height:1.7;max-width:46ch }
+    .fp .part.clear p { text-shadow:0 0 18px #000,0 0 4px rgba(0,0,0,.6) }
+    .fp .part.beside { display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(32px,5vw,88px) }
+    .fp .part.beside.flip { grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) }
+    .fp .part.beside.flip .shot { order:2 }
+    .fp .shot { position:relative;justify-self:center;width:min(100%,calc((100svh - 150px)*var(--r)));aspect-ratio:var(--r);overflow:hidden;transition:transform .45s var(--ease);transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--lift,1)) }
+    .fp .shot img { width:100%;height:100%;object-fit:cover;object-position:var(--P);transform-origin:var(--P);transform:scale(var(--S,1)) }
+    .fp .shot::after { content:'';position:absolute;inset:0;border:var(--line) solid var(--edge);transition:border-color .3s }
+    .fp .shot:hover::after { border-color:var(--edge-hover) }
+    .fp .cr { list-style:none;font-size:var(--words);font-weight:300;letter-spacing:var(--track-text) }
+    .fp .cr li { display:grid;grid-template-columns:1fr 1.2fr;gap:18px;padding:9px 0;border-top:var(--line) solid var(--rule) }
+    .fp .cr li:last-child { border-bottom:var(--line) solid var(--rule) }
+    .fp .cr li { align-items:baseline }
+    .fp .cr span { color:var(--mid) }
+    .fp .cr span:not(.who) { font-size:calc(var(--small)*var(--fs,1));letter-spacing:var(--track-tight);text-transform:uppercase }
+    .fp .cr .who { color:var(--text) }
+    .fp .next { margin-top:26px }
+    .fp .next small { font-size:inherit;color:var(--mid);margin-right:12px }
+    .fp .next::after { content:'';display:inline-block;width:5px;height:5px;margin-left:14px;border:solid currentColor;border-width:var(--line) var(--line) 0 0;transform:translateY(-1px) rotate(45deg);transition:transform .3s var(--ease) }
+    .fp .next:hover::after { transform:translate(4px,-1px) rotate(45deg) }
+    .fp .laurel { display:inline-flex;align-items:center;gap:12px;margin:0 0 22px;text-align:center;font-size:var(--small);line-height:1.6 }
+    .fp .laurel svg { width:auto;height:4.9em;fill:var(--text);flex:none }
+    .fp .laurel svg:last-child { transform:scaleX(-1) }
+    .fp .laurel b { display:block;font-weight:500;letter-spacing:var(--track-tight);text-transform:uppercase }
+    .fp .laurel span span { display:block;max-width:27ch;text-wrap:balance;font-weight:300;letter-spacing:var(--track-text);font-size:1.15em }
+    .fp .main { background:rgba(10,10,10,.55);border:var(--line) solid var(--edge-hover);padding:0 22px;opacity:1;font-weight:400;transition:border-color .3s }
+    .fp .main:hover { border-color:var(--edge-on) }
+    /* the last page: everything about the film in one place, laid out like the main screen */
+    .fp .part.end { flex-direction:column;justify-content:flex-end;align-items:stretch;padding:88px var(--g) 22px }
+    .fp .fin { display:grid;font-size:var(--words);gap:30px;padding-bottom:34px }
+    .fp .fin .more { align-items:center }
+    .fp .fin .btn { line-height:44px }
+    .fp .fin .main { line-height:42px }
+    .fp .ft { display:flex;justify-content:space-between;align-items:end;gap:26px 40px }
+    .fp .ft .more { flex:none }
+    .fp .fin .btn { white-space:nowrap;flex:none }
+    .fp .roll { border-top:var(--line) solid var(--rule);padding-top:26px }
+    .fp .roll .say { max-width:60ch }
+    /* credits as on a film: the job, with the name under it. Up to three actors lead, larger */
+    .fp .cg { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 28px }
+    .fp .cg li, .fp .cg li:last-child { display:block;padding:0;border:0 }
+    .fp .cg span { display:block }
+    .fp .cg .who { margin-top:7px;line-height:1.55 }
+    .fp .cg.lead li { grid-column:span 2 }
+    .fp .cg.lead .who { font-size:1.55em;line-height:1.3 }
+    .fp .roll .cg+.cg { margin-top:30px }
+    .fp #hold .end::after { background:linear-gradient(rgba(10,10,10,.45),transparent 24%,rgba(10,10,10,.62) 54%,rgba(10,10,10,.95) 84%) }
+    .fp .foot { display:flex;justify-content:space-between;align-items:center;border-top:var(--line) solid var(--rule);padding-top:8px }
+    .fp .foot .next { margin:0 }
+    .fp .foot .btn { line-height:44px }
+    /* everything else in the JSON, one click from the last page */
+    .fp #extra { position:fixed;inset:0;z-index:4;padding:52px var(--g) 60px;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:rgba(10,10,10,.9);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s }
+    .fp #extra.open { opacity:1;visibility:visible;transition:opacity .4s ease }
+    .fp #extra::-webkit-scrollbar { display:none }
+    .fp .head { display:flex;justify-content:space-between;align-items:center;padding:36px 0 24px }
+    .fp .head .btn { line-height:44px }
+    .fp .groups { font-size:var(--words) }
+    .fp .groups section { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);gap:14px 28px;padding:26px 0 30px;border-top:var(--line) solid var(--rule) }
+    .fp #page:has(#extra.open) #parts { opacity:0 }
+    /* a slide: its words, stills and clips sit where they were put */
+    .fp .part.free { position:relative;display:block;height:100svh;min-height:460px;padding:0 }
+    .fp .thing { position:absolute;width:var(--w);transform:translateY(-50%) }
+    .fp .thing:not(.text,.wide) { width:min(var(--w),calc((100svh - 130px)*var(--r))) }
+    .fp .thing .shot { display:block;width:100%;padding:0 }
+    .fp .thing.text { z-index:1;font-size:calc(clamp(17px,1.4vw,32px)*var(--fs,1)) }
+    .fp .thing.small { font-size:calc(var(--words)*var(--fs,1)) }
+    .fp .thing.large { font-size:calc(clamp(22px,2.5vw,46px)*var(--fs,1)) }
+    .fp .thing.wide { z-index:1 }
+    .fp .thing .body { font-size:1em }
+    .fp .thing.large .body { line-height:1.45 }
+    .fp .thing.small .body { line-height:1.7 }
+    .fp .part .thing .idx { margin-bottom:1.2em }
+    .fp .thing.small .idx { margin-bottom:.6em }
+    .fp .thing .btn:not(.shot) { line-height:44px }
+    .fp .clip .shot { background:var(--bg2) }
+    .fp .none { position:absolute;inset:0;display:grid;place-items:center;margin:0!important;opacity:1!important }
+    .fp #hold .plain::after { background:none }
+    .fp #hold .pic::after { opacity:var(--dark,1) }
+    .fp .thing.center { text-align:center }
+    .fp .thing.right { text-align:right }
+    .fp .thing.soft .body { color:var(--mid) }
+    .fp .thing.bold .body { font-weight:400 }
+    .fp .no-line .shot::after { display:none }
+    .fp .thing.title .big { font-size:calc(clamp(30px,5vw,68px)*var(--fs));translate:none!important }
+    .fp .thing.title .big img { width:100% }
+    .fp .thing.credits { font-size:calc(var(--words)*var(--fs)) }
+    .fp .thing.credits .cr { font-size:1em }
+    .fp .thing.credits .cr li { text-align:left }
+    /* every still, at the foot of the last page */
+    .fp .end .fin { min-height:calc(100svh - 110px);align-content:end }
+    .fp .gallery { margin:0 calc(-1*var(--g));padding:44px var(--g) 34px;background:var(--bg);border-top:var(--line) solid var(--rule) }
+    .fp .all, .fp .row { display:grid;gap:10px }
+    .fp .row { display:flex;align-items:flex-start }
+    .fp .all button { display:block;position:relative;flex:var(--r,1.5) 1 0;min-width:0;aspect-ratio:var(--r,1.5);overflow:hidden }
+    .fp .all img { width:100%;height:100%;object-fit:cover;transition:scale .9s var(--ease) }
+    .fp .all button::after { content:"";position:absolute;inset:0;border:var(--line) solid var(--edge);transition:border-color .3s }
+    @media(hover:hover) {
+      .fp .all button:hover img { scale:1.02 }
+      .fp .all button:hover::after { border-color:var(--edge-hover) }
     }
-    .film-entry-img {
-      position:absolute; inset:0; width:100%; height:100%;
-      object-fit:cover; opacity:0; z-index:1;
-      transition:opacity 0.7s ease, transform 0.55s var(--ease);
+    .fp .end .foot { margin:0 calc(-1*var(--g)) -22px;padding:8px var(--g) 22px;background:var(--bg) }
+    .fp #player video { max-width:100%;max-height:calc(100svh - 104px);width:100% }
+    .fp #player .large { max-width:min(94vw,100%);max-height:calc(100svh - 120px); }
+    .fp .laurels { display:flex;flex-wrap:wrap;gap:0 28px }
+    /* video */
+    .fp .part.video { flex-direction:column;justify-content:center;gap:20px }
+    .fp .part.video .shot { flex:none;width:min(100%,calc((100svh - 250px)*var(--r)));padding:0 }
+    .fp .shot :is(iframe,video) { object-fit:cover;position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .8s ease }
+    .fp .shot :is(iframe,video).on { opacity:1 }
+    .fp .cap { display:flex;justify-content:space-between;align-items:start;gap:40px;width:min(100%,calc((100svh - 250px)*1.778)) }
+    .fp .cap .idx { margin:0;line-height:44px }
+    .fp .cap .body { font-size:var(--words);line-height:1.7;max-width:56ch }
+    .fp .cap .btn { line-height:44px;flex:none }
+    .fp #hold .video img { inset:-12%;position:absolute;width:124%;height:124%;filter:blur(50px) }
+    .fp #hold .video::after { background:rgba(10,10,10,.8) }
+    .fp #player { position:fixed;inset:0;z-index:9100;background:#000;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s }
+    .fp #player.open { opacity:1;visibility:visible;transition:opacity .4s ease }
+    .fp #player .frame { position:absolute;inset:52px 0;display:grid;place-items:center;text-align:center }
+    .fp iframe { color-scheme:light }
+    .fp #player iframe { width:min(100vw,calc((100svh - 104px)*1.778));aspect-ratio:16/9;border:0;opacity:0;transition:opacity .5s ease }
+    .fp #player iframe.on { opacity:1 }
+    .fp #player .say { max-width:34ch;font-size:var(--words) }
+    .fp #player>.btn { position:absolute;top:4px;right:var(--g);line-height:44px }
+    @media(max-width:900px) {
+      .fp { --g:22px }
+      .fp .top { display:block;inset:26px var(--g) auto }
+      .fp .top .idx { margin-top:8px }
+      .fp .now { grid-template-columns:1fr;padding-bottom:18px }
+      .fp .now p.say { font-size:13px }
+      .fp .big { font-size:calc(34px*min(var(--tmp,var(--tm,1)),1.3));translate:var(--tmovep,var(--tmove,0 0)) }
+      .fp .big img { width:min(100%,calc(270px*var(--tmp,var(--tm,1)))) }
+      .fp .low { bottom:20px }
+      .fp .names { gap:6px }
+      .fp .names button { padding:10px 0;min-height:44px;font-size:12px }
+      .fp .names span { display:none }
+      .fp #bar { height:46px;margin-bottom:-46px;padding:0 16px }
+      .fp .tabs { display:none!important }
+      .fp #bar .nm, .fp #bar .arrow { display:block }
+      .fp #bar .nm { font-weight:500;max-width:56vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+      .fp #bar .arrow { width:40px;height:46px;position:relative }
+      .fp #bar .arrow:first-of-type { margin-left:-14px }
+      .fp #bar .arrow::after { content:"";position:absolute;left:17px;top:19px;width:7px;height:7px;border:solid currentColor;border-width:0 0 var(--line) var(--line);transform:rotate(45deg) }
+      .fp #bar .arrow.r::after { left:14px;transform:rotate(225deg) }
+      .fp .cap { flex-direction:column;gap:6px }
+      .fp .part { padding:70px var(--g) 40px }
+      .fp .part.words { align-items:end }
+      .fp .part .body, .fp .part.words:not(.free)>div { font-size:16px }
+      .fp .part.beside, .fp .part.beside.flip { grid-template-columns:1fr;align-content:center;gap:26px }
+      .fp .part.beside.flip .shot { order:0 }
+      .fp .shot { width:calc(100% + 2*var(--g) - 16px);margin-inline:calc(8px - var(--g));justify-self:start }
+      .fp .cr li { font-size:13px }
+      .fp .cr:not(.cg) li { gap:12px;padding:7px 0 }
+      .fp .fin { gap:22px;padding-bottom:22px }
+      .fp .ft { display:block }
+      .fp .fin .more { margin-top:18px;flex-wrap:wrap;gap:4px 22px }
+      .fp .roll { padding-top:20px }
+      .fp .roll .cg+.cg { margin-top:20px }
+      .fp .cg { grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px }
+      .fp .cg.lead li { grid-column:auto }
+      .fp .cg.lead .who { font-size:1.25em }
+      .fp .cg .who { margin-top:4px }
+      .fp #extra { padding:46px var(--g) 40px }
+      .fp .head { padding:18px 0 12px }
+      .fp .row { display:contents }
+      .fp .end .fin { min-height:calc(100svh - 92px) }
+      .fp .part.free { display:flex;flex-direction:column;justify-content:center;gap:26px;height:auto;min-height:100svh;padding:70px var(--g) 40px }
+      .fp .part.free.words, .fp .part.free.clear { justify-content:flex-end }
+      .fp .thing .shot { margin:0 }
+      .fp .thing, .fp .thing:not(.text,.wide) { position:static;width:100%;transform:none }
+      .fp .thing.text { font-size:calc(16px*min(var(--fs,1),1.8)) }
+      .fp .thing.small { font-size:calc(14px*min(var(--fs,1),1.8)) }
+      .fp .thing.large { font-size:calc(22px*min(var(--fs,1),1.8)) }
+      .fp .thing.wide { width:min(100%,max(var(--w),230px)) }
+      .fp .thing.credits { width:100% }
+      .fp .nophone { display:none }
+      .fp .groups section { grid-template-columns:1fr;padding:20px 0 24px }
+      .fp .laurel { margin-bottom:14px }
+      .fp .foot .next small { display:none }
+      .fp .foot .btn { letter-spacing:var(--track-tight) }
+      .fp #stage::after { background:linear-gradient(rgba(10,10,10,.6),rgba(10,10,10,.4) 9%,rgba(10,10,10,.16) 20%,transparent 32%),linear-gradient(transparent 26%,rgba(10,10,10,.1) 35%,rgba(10,10,10,.32) 45%,rgba(10,10,10,.58) 55%,rgba(10,10,10,.76) 65%,rgba(10,10,10,.87) 77%,rgba(10,10,10,.93) 90%) }
+      .fp #hold .words::after, .fp #hold .words.right::after { background:var(--fine),linear-gradient(rgba(10,10,10,.42),rgba(10,10,10,.3) 9%,rgba(10,10,10,.16) 20%,rgba(10,10,10,.05) 32%,transparent 44%),linear-gradient(transparent 14%,rgba(10,10,10,.07) 23%,rgba(10,10,10,.24) 34%,rgba(10,10,10,.48) 45%,rgba(10,10,10,.68) 56%,rgba(10,10,10,.82) 68%,rgba(10,10,10,.9) 81%,rgba(10,10,10,.94)) }
+      .fp #hold .end::after { background:linear-gradient(rgba(10,10,10,.45),transparent 20%,rgba(10,10,10,.72) 48%,rgba(10,10,10,.95) 80%) }
     }
-    .film-entry-img.loaded { opacity:0.92; }
-    .film-entry:hover .film-entry-img { opacity:1; transform:scale(1.025); }
-    /* Overlay used by the hover crossfade cycle. Sits on top of the base
-       image at the same z-index — later in DOM order wins — and stays
-       invisible until the cycle fades one gallery image in over another. */
-    .film-entry-img-next {
-      position:absolute; inset:0; width:100%; height:100%;
-      object-fit:cover; opacity:0; z-index:1;
-      pointer-events:none;
+    @media(prefers-reduced-motion:reduce) {
+      .fp * { transition-duration:.01s!important;transition-delay:0s!important;animation:none!important }
+      .fp #hold .pic img { transform:scale(var(--Z)) }
     }
-
-    /* Play chip for entries with video — always on the outside edge, since
-       the inside edge is masked by the fade gradient. */
-    .film-entry-play {
-      position:absolute; bottom:14px; left:16px; z-index:4;
-      font-family:var(--f); font-size:8px; font-weight:400;
-      letter-spacing:0.28em; text-transform:uppercase;
-      color:var(--text); opacity:0; transition:opacity 0.3s ease;
-      pointer-events:none;
-    }
-    .film-entry:nth-child(even) .film-entry-play {
-      left:auto; right:16px;
-    }
-    .film-entry:hover .film-entry-play { opacity:0.75; }
-    .film-entry-media .preview-frame {
-      position:absolute; top:50%; left:50%;
-      transform:translate(-50%,-50%);
-      border:0; pointer-events:none;
-      /* z-index 1 (not 3) so the ::after fade gradient (z-index 2) sits
-         above the video, keeping the seamless inside-edge treatment. */
-      opacity:0; transition:opacity 0.5s ease; z-index:1;
-    }
-    .film-entry-media .preview-frame.loaded { opacity:1; }
-
-    /* Signature inside-edge fade — image emerges from the page background
-       instead of ending in a hard border. Flips for even rows so the fade
-       is always on the side facing the text column. */
-    .film-entry-media::after {
-      content:'';
-      position:absolute; top:0; bottom:0; right:0;
-      width:40%;
-      background:linear-gradient(90deg,
-        rgba(10,10,10,0) 0%,
-        rgba(10,10,10,0.55) 55%,
-        var(--bg) 100%);
-      pointer-events:none;
-      z-index:2;
-    }
-    .film-entry:nth-child(even) .film-entry-media::after {
-      right:auto; left:0;
-      background:linear-gradient(-90deg,
-        rgba(10,10,10,0) 0%,
-        rgba(10,10,10,0.55) 55%,
-        var(--bg) 100%);
-    }
-
-    .film-entry-body {
-      flex:1 1 0;
-      min-width:0;
-      max-width:480px;
-      display:flex; flex-direction:column; gap:24px;
-      padding:0 44px 0 0;
-      /* Pull the text column into the faded portion of the image so it
-         reads as sharing space with the image, not sitting beside it. */
-      margin-left:-11%;
-      align-self:center;
-      position:relative;
-      z-index:3;
-    }
-    .film-entry:nth-child(even) .film-entry-body {
-      padding:0 0 0 44px;
-      margin-left:0;
-      margin-right:-11%;
-    }
-    .film-entry-idx {
-      font-size:9px; font-weight:300; letter-spacing:0.42em;
-      text-transform:uppercase; color:var(--mid);
-    }
-    .film-entry-title {
-      font-size:calc(clamp(32px, 4vw, 56px) * min(var(--tm-scale, 1), 1.5));
-      translate:var(--tm-move, 0 0);
-      font-weight:200; letter-spacing:0.015em;
-      line-height:1.02; text-transform:uppercase;
-      color:var(--text);
-      transition:transform 0.55s var(--ease);
-    }
-    .film-entry:hover .film-entry-title { transform:translateX(6px); }
-    /* Title mark — Illustrator SVG artwork in place of the plain-text
-       title. Inlined (not <img>) so `fill:currentColor` in the SVG picks
-       up the site's text colour automatically. Width capped, height
-       follows the artwork's own aspect ratio — a one-line title renders
-       short and wide, a three-line title renders taller, and neither
-       needs separate CSS since the SVG's viewBox already encodes it.
-       --tm-scale is a per-project multiplier (project.json's
-       titleMarkScale, default 1) — different artwork has different
-       amounts of internal padding/cropping, so the same container width
-       doesn't read as the same visual size across every mark. Wrapping
-       the whole width formula in calc() keeps it responsive: the min()
-       clamp still recalculates against viewport/container as normal,
-       just scaled by this extra factor on top. */
-    .film-entry-title-mark {
-      width:calc(min(80%, 370px) * var(--tm-scale, 1));
-      /* Safety cap — titleMarkScale > ~1.15 combined with a narrow viewport
-         can otherwise push the container past the screen edge. Clamps at
-         92% of container width regardless of scale value, so the SVG can
-         never overflow horizontally no matter what scale a JSON file sets. */
-      max-width:var(--tm-cap, 92%);   /* wider once the size has been set in the Website Editor */
-      translate:var(--tm-move, 0 0);
-      color:var(--text);         /* SVG uses fill:currentColor */
-      transition:transform 0.55s var(--ease);
-    }
-    .film-entry-title-mark svg {
-      display:block; width:100%; height:auto;
-    }
-    .film-entry:hover .film-entry-title-mark { transform:translateX(6px); }
-    .film-entry-meta {
-      font-size:10px; font-weight:300; letter-spacing:0.28em;
-      text-transform:uppercase; color:var(--mid);
-      display:flex; align-items:center; flex-wrap:wrap;
-    }
-    .film-entry-meta > span:not(:last-child)::after {
-      content:'·'; margin:0 12px; opacity:0.5;
-    }
-    .film-entry-logline {
-      font-size:14px; font-weight:200; letter-spacing:0.01em;
-      line-height:1.7; color:var(--text); opacity:0.85;
-    }
-    .film-entry-enter {
-      display:inline-flex; align-items:center; gap:16px;
-      margin-top:8px;
-      font-size:9px; font-weight:400; letter-spacing:0.36em;
-      text-transform:uppercase; color:var(--text);
-      opacity:0.75;
-      transition:opacity 0.25s;
-    }
-    .film-entry:hover .film-entry-enter { opacity:1; }
-    .film-entry-enter::after {
-      content:''; width:34px; height:1px; background:currentColor;
-      transition:width 0.4s var(--ease);
-    }
-    .film-entry:hover .film-entry-enter::after { width:60px; }
-
-    /* Mobile: stack, cover on top, no alternation. Fade and overlap
-       don't make sense when there's no side-by-side arrangement. */
-    @media (max-width:900px) {
-      .film-entry,
-      .film-entry:nth-child(even) {
-        flex-direction:column;
-        align-items:stretch;
-        gap:28px;
-        padding:52px 0;
-        height:auto;
-        overflow:visible;
-      }
-      .film-entry-media {
-        width:100% !important;
-        height:auto !important;
-        max-width:100%;
-        max-height:70vh;
-        align-self:stretch;
-      }
-      .film-entry-media::after,
-      .film-entry:nth-child(even) .film-entry-media::after {
-        display:none;   /* no adjacent text to blend with */
-      }
-      .film-entry-body,
-      .film-entry:nth-child(even) .film-entry-body {
-        max-width:none; gap:16px;
-        padding:0;
-        margin:0;
-        /* Reset align-self (desktop sets it to center for row-flex vertical
-           centring — on mobile that cross-axis is horizontal, so without a
-           reset the body horizontally centres based on its widest child.
-           Result: short titles look centred, long ones don't. Force stretch
-           so all rows sit flush left consistently. */
-        align-self:stretch;
-        align-items:flex-start;
-        width:100%;
-      }
-      .film-entry-title { font-size:calc(clamp(28px, 8vw, 44px) * min(var(--tm-scalem, var(--tm-scale, 1)), 1.3)); translate:var(--tm-movem, var(--tm-move, 0 0)); }
-      .film-entry-title-mark { width:calc(min(48vw, 220px) * var(--tm-scalem, var(--tm-scale, 1))); max-width:100%; translate:var(--tm-movem, var(--tm-move, 0 0)); }
-      .film-entry-logline { font-size:13px; }
-    }
-
-    /* ── FILM DETAIL OVERLAY ─────────────────────────────── */
-    #film-detail {
-      position:fixed; inset:0; z-index:450;
-      background:var(--bg);
-      opacity:0; pointer-events:none; visibility:hidden;
-      transition:opacity 0.5s var(--ease), visibility 0s linear .5s;
-    }
-    #film-detail.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity 0.5s var(--ease); }
-    #fd-scroll {
-      position:absolute; inset:0;
-      overflow-y:auto; overflow-x:hidden;
-      transition:opacity 0.35s var(--ease);
-      scrollbar-width:thin; scrollbar-color:var(--rule) transparent;
-    }
-    #fd-scroll.transitioning { opacity:0.1; }
-
-    /* Fixed close + eyebrow — float over the hero */
-    #fd-close {
-      position:fixed; top:22px; right:44px; z-index:10;
-      background:rgba(10,10,10,0.55); border:var(--line) solid var(--rule);
-      padding:10px 18px;
-      font-family:var(--f); font-size:9px; font-weight:300;
-      letter-spacing:0.28em; text-transform:uppercase;
-      color:var(--text); opacity:0.85; transition:opacity 0.25s, border-color 0.25s, background 0.25s;
-      backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-    }
-    #fd-close:hover { opacity:1; border-color:var(--text); background:rgba(10,10,10,0.75); }
-    #fd-eyebrow {
-      position:fixed; top:26px; left:44px; z-index:10;
-      font-size:9px; font-weight:300; letter-spacing:0.34em;
-      text-transform:uppercase; color:var(--text);
-      opacity:0.7; pointer-events:none; transition:opacity .3s ease;
-    }
-    .past > #fd-eyebrow { opacity:0; }   /* out of the way once the words come up */
-
-    /* Hero — cinematic full-viewport */
-    #fd-hero {
-      position:relative; width:100%; height:100vh; min-height:600px;
-      display:flex; align-items:center; justify-content:center;
-      overflow:hidden; background:var(--bg2);
-    }
-    #fd-hero-media {
-      position:absolute; inset:0;
-      display:flex; align-items:center; justify-content:center;
-      overflow:hidden;
-    }
-    #fd-hero-media img {
-      width:100%; height:100%; object-fit:cover;
-      opacity:0; transition:opacity 1.2s ease;
-    }
-    #fd-hero-media img.loaded { opacity:0.6; }
-    /* Cycling stills — all images stacked absolutely; only the .active one
-       is visible. Slower crossfade than the single-image loader so the
-       transition reads as intentional rather than a page refresh. */
-    #fd-hero-media img.hero-cycle-img {
-      position:absolute; inset:0;
-      opacity:0; transition:opacity 1.2s ease;
-    }
-    #fd-hero-media img.hero-cycle-img.active { opacity:0.6; }
-    #fd-hero-media iframe {
-      position:absolute; top:50%; left:50%;
-      transform:translate(-50%,-50%);
-      border:0; opacity:0; transition:opacity 1.4s ease;
-      pointer-events:none;
-    }
-    #fd-hero-media iframe.loaded { opacity:0.5; }
-    /* Letterbox bars — subtle darkening at top, solid fade to page bg at bottom.
-       Bottom gradient MUST reach var(--bg) at 100% opacity so the hero merges
-       seamlessly into the page beneath — otherwise the image edge shows through. */
-    #fd-hero::before {
-      content:''; position:absolute; inset:0;
-      background:
-        linear-gradient(180deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0) 22%),
-        linear-gradient(0deg,
-          var(--bg) 0%,
-          var(--bg) 6%,
-          rgba(10,10,10,0.8) 24%,
-          rgba(10,10,10,0) 55%);
-      pointer-events:none; z-index:2;
-    }
-
-    #fd-hero-overlay {
-      position:relative; z-index:3;
-      padding:0 44px 40px;
-      text-align:center;
-      max-width:1100px;
-      display:flex; flex-direction:column; align-items:center; gap:20px;
-    }
-    #fd-year-cat {
-      font-size:9px; font-weight:300; letter-spacing:0.42em;
-      text-transform:uppercase; color:var(--mid);
-      display:flex; align-items:center;
-    }
-    #fd-year-cat > span:not(:last-child)::after {
-      content:'·'; margin:0 14px; opacity:0.5;
-    }
-    #fd-title {
-      font-size:calc(clamp(44px, 8vw, 92px) * min(var(--tm-scale, 1), 1.5));
-      font-weight:200; letter-spacing:0.015em;
-      line-height:1.02; text-transform:uppercase;
-      color:var(--text);
-      max-width:14ch;
-    }
-    /* Hero title mark — same inlined-SVG approach as the section-page
-       version, just bigger since the hero has the full viewport to work
-       with. Centred (the hero overlay is a centred flex column) rather
-       than left-aligned like the section page. */
-    #fd-title-mark {
-      width:calc(min(62vw, 580px) * var(--tm-scale, 1));
-      /* Safety cap — the calc() width includes the tm-scale multiplier,
-         which for scales above ~1.15 can push the container past the
-         viewport on narrow screens. e.g. 84vw * 1.3 = 109vw at mobile
-         widths, overflowing by ~10%. This clamps at 92vw regardless of
-         what scale a JSON file sets, so the SVG never spills past the
-         screen edge no matter how high the scale goes. */
-      max-width:92vw;
-      color:var(--text);
-    }
-    #fd-title-mark svg {
-      display:block; width:100%; height:auto;
-    }
-    #fd-logline {
-      font-size:clamp(13px, 1.2vw, 15px);
-      font-weight:200; letter-spacing:0.02em;
-      line-height:1.7; color:var(--text);
-      max-width:600px; opacity:0.88;
-    }
-
-    #fd-scroll-cue {
-      position:absolute; bottom:24px; left:50%;
-      transform:translateX(-50%); z-index:3;
-      font-size:8px; font-weight:300; letter-spacing:0.4em;
-      text-transform:uppercase; color:var(--dim);
-      display:flex; flex-direction:column; align-items:center; gap:10px;
-    }
-    #fd-scroll-cue::after {
-      content:''; width:1px; height:22px; background:var(--dim);
-      animation:fdCue 2.4s ease-in-out infinite;
-    }
-    @keyframes fdCue {
-      0%,100% { transform:scaleY(0.4); opacity:0.35; transform-origin:top; }
-      50%     { transform:scaleY(1); opacity:0.9; transform-origin:top; }
-    }
-
-    /* Laurels — integrated into the hero overlay as small caps text */
-    #fd-laurels {
-      display:flex; flex-direction:column; align-items:center; gap:14px;
-      margin-bottom:28px;
-      padding-bottom:22px;
-      /* Border applied via a pseudo-element instead of border-bottom so
-         the separator can be a fixed narrower width than the laurel block
-         itself — proportional to the text sitting above it rather than
-         spanning the whole hero column. */
-      position:relative;
-    }
-    #fd-laurels::after {
-      content:'';
-      position:absolute;
-      left:50%; bottom:0;
-      transform:translateX(-50%);
-      width:220px;
-      height:1px;
-      background:rgba(242,237,229,0.14);
-    }
-    #fd-laurels:empty { display:none; margin:0; padding:0; }
-    #fd-laurels:empty::after { display:none; }
-    .fd-laurel {
-      font-size:10px; font-weight:300; letter-spacing:0.28em;
-      text-transform:uppercase; color:var(--mid);
-      display:flex; align-items:center; gap:14px;
-      opacity:0.9;
-    }
-    /* Festival name is the specific, meaningful information — bold and
-       full colour. "Longlisted"/"Official Selection" etc. is just the
-       category label, so it stays dimmer and lighter weight. */
-    .fd-laurel-type { color:var(--mid); }
-    .fd-laurel-fest { font-weight:500; color:var(--text); }
-    .fd-laurel-year { color:var(--dim); font-size:9px; letter-spacing:0.34em; }
-    .fd-laurel > *:not(:last-child)::after {
-      content:'·'; margin-left:14px; opacity:0.55;
-      color:var(--dim);
-    }
-
-    /* Body — two columns */
-    #fd-body {
-      padding:96px 44px;
-      max-width:1440px; margin:0 auto;
-      display:grid; grid-template-columns:1.5fr 1fr; gap:96px;
-      border-bottom:var(--line) solid var(--rule);
-    }
-    #fd-body.hidden { display:none; }
-    #fd-content { display:flex; flex-direction:column; gap:56px; }
-    .fd-block { display:flex; flex-direction:column; gap:20px; }
+    /* the names only count down while the section is on screen */
+    .fp:not(.seen) .names .on i { animation:none; }
+    .fp .sum { white-space:pre-line; max-width:60ch; font-size:var(--words); }
     .fd-label {
       font-size:var(--small); font-weight:400; letter-spacing:var(--track-wide);
       text-transform:uppercase; color:var(--mid);
       padding-bottom:12px;
       border-bottom:var(--line) solid var(--rule);
-    }
-    .fd-block p {
-      font-size:14px; font-weight:200; letter-spacing:0.01em;
-      line-height:1.9; color:var(--text);
-      max-width:640px;
-    }
-    .fd-block p + p { margin-top:1em; }
-
-    /* Credits */
-    #fd-credits { display:flex; flex-direction:column; gap:20px; }
-    #fd-credits.hidden { display:none; }
-    #fd-credit-list {
-      display:flex; flex-direction:column;
-      margin-top:6px;
-    }
-    .fd-credit {
-      display:grid; grid-template-columns:1fr 1fr; gap:28px;
-      align-items:baseline;
-      padding:12px 0;
-      border-bottom:var(--line) solid var(--rule);
-    }
-    .fd-credit:last-child { border-bottom:0; }
-    .fd-credit-role {
-      font-size:9px; font-weight:300; letter-spacing:0.28em;
-      text-transform:uppercase; color:var(--mid);
-      text-align:right;
-    }
-    .fd-credit-name {
-      font-size:12px; font-weight:300; letter-spacing:0.03em;
-      color:var(--text);
-    }
-
-    /* Full credits — expandable end-credits-style block. Cast lives inside
-       this expanded view now (in its own labelled Cast department), so the
-       body dashboard only needs to show Synopsis + Director's Note on the
-       left and key crew Credits on the right. */
-    #fd-full-credits {
-      padding:0 44px;
-      max-width:1440px; margin:0 auto;
-      border-bottom:var(--line) solid var(--rule);
-    }
-    #fd-full-credits.hidden { display:none; }
-    .fd-fc-toggle {
-      display:flex; align-items:center; justify-content:center; gap:22px;
-      width:100%; padding:44px 0;
-      background:none; border:none;
-      font-family:var(--f);
-      font-size:10px; font-weight:400; letter-spacing:0.36em;
-      text-transform:uppercase; color:var(--text);
-      opacity:0.75;
-      transition:opacity 0.25s, gap 0.4s var(--ease);
-    }
-    .fd-fc-toggle:hover { opacity:1; gap:30px; }
-    .fd-fc-chevron {
-      display:inline-block;
-      width:9px; height:9px;
-      border-right:var(--line) solid currentColor;
-      border-bottom:var(--line) solid currentColor;
-      transform:translateY(-2px) rotate(45deg);
-      transition:transform 0.45s var(--ease);
-    }
-    #fd-full-credits.open .fd-fc-chevron {
-      transform:translateY(2px) rotate(-135deg);
-    }
-    /* Modern collapsible via grid-template-rows 0fr → 1fr — no JS height
-       measuring needed, animates cleanly at any content length. */
-    .fd-fc-content {
-      display:grid;
-      grid-template-rows:0fr;
-      transition:grid-template-rows 0.6s var(--ease);
-    }
-    #fd-full-credits.open .fd-fc-content {
-      grid-template-rows:1fr;
-    }
-    .fd-fc-content > div { overflow:hidden; }
-    /* Credits flow — a flat sequence of header/role items (built and, when
-       long, split by JS — see renderFullCredits). Single column by
-       default; `.fd-fc-inner--split` switches to two side-by-side flex
-       columns for long credit lists. JS decides exactly which items go in
-       each column by walking the real list and counting, rather than
-       leaning on CSS multi-column's height-balancing (which weighs
-       department headers heavily enough to produce lopsided splits, and
-       whose `column-fill:auto` behaviour with break-avoid rules proved
-       unreliable across content). Deterministic JS split = fills the left
-       column with Cast then Crew in order, continues the rest in the
-       right column, exactly matching how a printed credits sheet reads. */
-    .fd-fc-inner {
-      padding:16px 0 72px;
-      max-width:960px; margin:0 auto;
-      display:flex; flex-direction:column;
-    }
-    .fd-fc-inner--split {
-      flex-direction:row; align-items:flex-start; gap:72px;
-    }
-    .fd-fc-col {
-      flex:1 1 0; min-width:0;
-      display:flex; flex-direction:column;
-    }
-    /* Header items: block-level, with breathing room above every one
-       except the very first item in a column (where it'd be redundant
-       next to the column's own top padding). */
-    .fd-fc-dept-name {
-      display:block;
-      font-size:9px; font-weight:400; letter-spacing:0.4em;
-      text-transform:uppercase; color:var(--mid);
-      padding-bottom:14px; margin-top:36px; margin-bottom:6px;
-      border-bottom:var(--line) solid var(--rule);
-    }
-    .fd-fc-inner > .fd-fc-dept-name:first-child,
-    .fd-fc-col > .fd-fc-dept-name:first-child {
-      margin-top:0;
-    }
-    .fd-fc-role {
-      display:grid; grid-template-columns:auto 1fr; gap:18px;
-      align-items:baseline; width:100%;
-      padding:10px 0;
-      border-bottom:var(--line) solid var(--rule);
-    }
-    .fd-fc-role:last-child { border-bottom:0; }
-    .fd-fc-role-label {
-      font-size:9px; font-weight:300; letter-spacing:0.2em;
-      text-transform:uppercase; color:var(--mid);
-      white-space:nowrap;
-    }
-    .fd-fc-role-name {
-      font-size:12px; font-weight:300; letter-spacing:0.03em;
-      color:var(--text);
-    }
-
-    /* Stills — variable aspect ratio grid, each tile sized to its image */
-    #fd-stills-block {
-      padding:88px 44px;
-      max-width:1440px; margin:0 auto;
-      display:flex; flex-direction:column; gap:36px;
-    }
-    #fd-stills-block.hidden { display:none; }
-    #fd-stills {
-      display:grid;
-      grid-template-columns:repeat(3, 1fr);
-      grid-auto-rows:6px;         /* fine row unit — tiles span N rows */
-      gap:14px;
-    }
-    .fd-still {
-      position:relative; overflow:hidden;
-      background:var(--bg2);
-      outline:var(--line) solid var(--edge);
-      transition:outline-color 0.3s ease;
-      /* Default row span reserves a placeholder height until JS sizes it */
-      grid-row-end:span 30;
-    }
-    .fd-still:hover { outline-color:var(--edge-hover); }
-    .fd-still img {
-      width:100%; height:100%; object-fit:cover; display:block;
-      opacity:0; transition:opacity 0.6s ease, transform 0.55s var(--ease);
-    }
-    .fd-still img.loaded { opacity:0.88; }
-    .fd-still:hover img { opacity:1; transform:scale(1.035); }
-    .fd-still-video::after {
-      content:'▶\FE0E\00A0\00A0Play'; position:absolute; top:14px; left:14px;
-      font-size:9px; font-weight:300; letter-spacing:0.22em;
-      color:var(--text); opacity:0.85; z-index:2;
-    }
-
-    /* Prev/next film */
-    #fd-nav {
-      padding:44px;
-      max-width:1440px; margin:0 auto;
-      display:flex; justify-content:space-between; align-items:flex-start;
-      gap:24px;
-    }
-    .fd-nav-btn {
-      background:none; border:none;
-      font-family:var(--f); padding:0; color:var(--text);
-      display:flex; flex-direction:column; gap:8px;
-      transition:opacity 0.25s, transform 0.35s var(--ease);
-      max-width:48%; text-align:left;
-    }
-    .fd-nav-btn:hover { opacity:0.7; }
-    #fd-prev:hover { transform:translateX(-4px); }
-    #fd-next:hover { transform:translateX(4px); }
-    .fd-nav-btn.off { opacity:0.18; pointer-events:none; }
-    .fd-nav-btn-label {
-      font-size:9px; font-weight:300; letter-spacing:0.32em;
-      text-transform:uppercase; color:var(--mid);
-    }
-    .fd-nav-btn-title {
-      font-size:15px; font-weight:200; letter-spacing:0.02em;
-      color:var(--text);
-    }
-    #fd-next { text-align:right; align-items:flex-end; }
-
-    /* Mobile film detail */
-    @media (max-width:900px) {
-      #fd-close { top:14px; right:20px; padding:8px 14px; }
-      #fd-eyebrow { top:20px; left:22px; }
-      #fd-hero { height:80vh; min-height:520px; }
-      #fd-hero-overlay { padding:0 22px 32px; gap:14px; }
-      #fd-title { max-width:none; font-size:calc(clamp(44px, 8vw, 92px) * min(var(--tm-scalem, var(--tm-scale, 1)), 1)); }
-
-      #fd-title-mark { width:calc(min(84vw, 420px) * var(--tm-scalem, var(--tm-scale, 1))); }
-      .fd-laurel { gap:10px; font-size:9px; letter-spacing:0.24em; flex-wrap:wrap; justify-content:center; }
-      .fd-laurel > *:not(:last-child)::after { margin-left:10px; }
-      #fd-body {
-        padding:64px 22px;
-        grid-template-columns:1fr;
-        gap:64px;
-      }
-      #fd-content { gap:44px; }
-      #fd-stills-block { padding:64px 22px; gap:28px; }
-      #fd-stills { grid-template-columns:repeat(2, 1fr); gap:8px; }
-      #fd-nav { padding:36px 22px; }
-      .fd-credit { grid-template-columns:1fr; gap:4px; padding:14px 0; }
-      .fd-credit-role { text-align:left; }
-      .fd-nav-btn-title { font-size:13px; }
-      #fd-full-credits { padding:0 22px; }
-      .fd-fc-toggle { padding:36px 0; font-size:9px; letter-spacing:0.28em; }
-      /* Two columns only makes sense with room to breathe — collapse back
-         to a single continuous flow on narrow screens. !important guards
-         against a stale split from before a resize down to mobile width
-         (the JS split logic already skips mobile at render time — this
-         is just a safety net, not the primary mechanism). */
-      .fd-fc-inner--split {
-        flex-direction:column !important; gap:0 !important;
-      }
-      .fd-fc-inner { padding:8px 0 52px; }
-      .fd-fc-role { grid-template-columns:auto 1fr; gap:14px; }
     }
 
     #gallery {
@@ -1222,7 +863,7 @@
     #back-top svg { display:block; }
     #back-top.vis { opacity:1; pointer-events:all; visibility:visible; transition:opacity .4s ease, border-color .25s; }
     #back-top:hover { border-color:var(--mid); color:var(--text); }
-    #back-top.held { opacity:0; visibility:hidden; pointer-events:none; }   /* it would cover the names of the films */
+    #back-top.held, #back-top.held-film { opacity:0; visibility:hidden; pointer-events:none; }   /* it would cover the names of the films */
 
     :where(.js) .fi { opacity:0; transform:translateY(20px); transition:opacity .8s ease, transform .8s ease; }
     .fi.vis { opacity:1; transform:translateY(0); }
@@ -1247,20 +888,6 @@
 
       /* ── PROJECT GRID ── */
       .project-grid { grid-template-columns:1fr; row-gap:36px; }
-
-      /* ── FILM SECTION ── */
-      .film-inner { padding:56px 22px; }
-      /* section-header already draws a border-bottom right above this —
-         film-index's own border-top duplicated that line 32px later,
-         reading as two redundant rules stacked close together. Mobile
-         only: let the header's line be the only one. */
-      #film-index { border-top:none; }
-      /* 52px of padding before every entry gives good rhythm BETWEEN
-         films, but stacked after the header's own margin-bottom it added
-         up to ~84px of dead space before the very first photo. Tighten
-         just the first entry; every entry after keeps full breathing
-         room. */
-      .film-entry:first-child { padding-top:20px; }
 
       /* ── ABOUT ── */
       .about-wrap { grid-template-columns:1fr; gap:36px; padding:56px 22px; }
@@ -1693,10 +1320,8 @@
       </div>
       <div class="landing-layer">
         <img alt="" data-src="images/film/project-2/003.webp" data-cap="Shades of Red · 2026" style="--posm:74% center; object-position:68% center; transform:scale(1.06)">
-        <img alt="" data-src="images/film/project-3/004.webp" data-cap="Glasshouse · 2026" style="--posm:46% center; object-position:40% center; transform:scale(1.34)">
         <img alt="" data-src="images/film/project-2/002.webp" data-cap="Shades of Red · 2026" style="--posm:42% center; transform:scale(1.06)">
         <img alt="" data-src="images/film/project-1/cover.webp" data-cap="Gänger · 2026">
-        <img alt="" data-src="images/film/project-3/005.webp" data-cap="Glasshouse · 2026" style="transform:scale(1.34)">
       </div>
     </div>
     <div class="hero-overlay"></div>
@@ -1790,57 +1415,25 @@
   </section>
 
   <!-- ── FILM ─────────────────────────────────────────────── -->
-  <section id="film" class="work-section">
-    <div class="film-inner">
-      <div class="section-header fi" id="hdr-film">
-        <h2 class="section-title">Film</h2>
-        <span class="section-idx">Works 03</span>
-      </div>
-      <div id="film-index"></div>
+  <section id="film" class="work-section fp">
+    <div id="stage">
+      <div class="pics"></div>
+      <button type="button" id="open" aria-label="Open this film"></button>
+      <div class="top"><h2 class="section-title">Film</h2><p class="idx">Works 03</p></div>
+      <div class="low"><div class="now"></div><div class="names"></div></div>
     </div>
   </section>
 
-  <!-- ── FILM DETAIL OVERLAY ─────────────────────────────── -->
-  <div id="film-detail" role="dialog" aria-modal="true" aria-label="Film detail">
-    <span id="fd-eyebrow">Works 03 / Film</span>
-    <button id="fd-close">Close</button>
-    <div id="fd-scroll" tabindex="-1">
-      <div id="fd-hero">
-        <div id="fd-hero-media"></div>
-        <div id="fd-hero-overlay">
-          <div id="fd-laurels"></div>
-          <div id="fd-year-cat"></div>
-          <h1 id="fd-title"></h1>
-          <div id="fd-title-mark" aria-hidden="true"></div>
-          <p id="fd-logline"></p>
-        </div>
-        <div id="fd-scroll-cue">Scroll</div>
-      </div>
-      <div id="fd-body">
-        <div id="fd-content"></div>
-        <div id="fd-credits">
-          <span class="fd-label">Credits</span>
-          <div id="fd-credit-list"></div>
-        </div>
-      </div>
-      <div id="fd-full-credits"></div>
-      <div id="fd-stills-block">
-        <span class="fd-label">Stills</span>
-        <div id="fd-stills"></div>
-      </div>
-      <div id="fd-nav">
-        <button class="fd-nav-btn" id="fd-prev" type="button">
-          <span class="fd-nav-btn-label">← Previous</span>
-          <span class="fd-nav-btn-title" id="fd-prev-title"></span>
-        </button>
-        <button class="fd-nav-btn" id="fd-next" type="button">
-          <span class="fd-nav-btn-label">Next →</span>
-          <span class="fd-nav-btn-title" id="fd-next-title"></span>
-        </button>
-      </div>
+  <!-- ── A FILM'S OWN PAGE, AND THE PLAYER ────────────────── -->
+  <div id="film-pages" class="fp">
+    <div id="page" role="dialog" aria-modal="true" aria-label="Film">
+      <div id="bar"><div class="tabs"></div><button type="button" class="arrow" data-turn="-1" aria-label="Previous film"></button><span class="nm"></span><button type="button" class="arrow r" data-turn="1" aria-label="Next film"></button><button type="button" class="btn" id="shut">Close</button><i></i></div>
+      <div id="hold"></div>
+      <div id="parts"></div>
+      <div id="extra"></div>
     </div>
+    <div id="player" role="dialog" aria-modal="true" aria-label="Video"><div class="frame"></div><button type="button" class="btn" data-stop>Close</button></div>
   </div>
-
   <section id="about">
     <div class="about-wrap">
       <div class="about-l fi">
@@ -1940,10 +1533,8 @@
       ],
 
       film: [
+        'images/film/project-6/',
         'images/film/project-1/',
-        'images/film/project-2/',
-        'images/film/project-3/',
-        'images/film/project-4/',
       ],
 
     };
@@ -1964,102 +1555,30 @@
        cover.webp in the same folder is the grid thumbnail, unless "cover" names another.
        Images appear in gallery in the order listed.
 
-       ── FILM-ONLY EXTENDED FIELDS ──────────────────────────
-       For film projects, project.json supports additional
-       fields for the film detail page. All are optional.
-       {
-         "titleMark":    "title.svg",  // Illustrator title-card artwork.
-                                       // Lives in the project folder next to
-                                       // project.json. Replaces the plain-
-                                       // text title on the section-page
-                                       // index — line breaks are baked into
-                                       // the artwork, so leave them out of
-                                       // `title` itself (still required,
-                                       // used for alt text / accessibility
-                                       // / nav). Falls back to plain text
-                                       // if absent.
-         "titleMarkHero": "title-hero.svg",  // OPTIONAL separate composition
-                                       // for the centred hero. Only needed
-                                       // if titleMark is left-anchored —
-                                       // a left-cropped mark often won't
-                                       // optically centre correctly in the
-                                       // hero if the letterforms carry
-                                       // asymmetric visual weight (swashes,
-                                       // descenders, diacritics off to one
-                                       // side). Falls back to titleMark if
-                                       // omitted, so most films only need
-                                       // one file.
-         "titleMarkScale": 1,          // OPTIONAL size multiplier, applies to
-                                       // BOTH the section-index mark and the
-                                       // hero mark. Default 1 = no change.
-                                       // Clamped to 0.5–2. Different SVG
-                                       // artwork carries different amounts
-                                       // of internal whitespace/cropping, so
-                                       // the same container width doesn't
-                                       // read as the same visual size across
-                                       // every mark — nudge this per-film
-                                       // instead of re-exporting the file.
-                                       // e.g. 1.3 for a mark that renders a
-                                       // touch small, 0.8 for one that
-                                       // renders a touch large.
-         "logline":      "One-line pitch, shown under the title on the hero.",
-         "runtime":      "12 min",
-         "trailer":      "VIMEO_ID",   // Optional dedicated hero video; falls
-                                       // back to first vimeo entry in gallery,
-                                       // then to the cover image.
-         "synopsis":     "Longer prose about the story.",
-         "directorNote": "Your note on role, process, approach.",
-         "role":         "Director & Editor",
-         "laurels": [
-           { "type": "Official Selection",
-             "festival": "Cambridge Film Festival",
-             "year": "2025" }
-         ],
-
-         (Three-tier credit system, each tier optional and independent:
-              credits     — key crew, always visible in the body
-              cast        — key cast, always visible, shown as its own
-                             block directly below credits (billing-block
-                             convention: crew first, then "Starring")
-              fullCredits — everything else, hidden behind an expandable
-                             "Full Credits" toggle. Don't repeat names
-                             already shown in credits/cast above — the
-                             point of the split is that expanding reveals
-                             NEW information, not a re-print.)
-         "credits": [
-           { "role": "Director",      "name": "Matt Kirkham" },
-           { "role": "Written by",    "name": "Matt Kirkham & Aoife McGrath" },
-           { "role": "DOP",           "name": "Callum Watson" }
-         ],
-         "cast": [
-           { "role": "Manus", "name": "Actor Name" },
-           { "role": "Brian", "name": "Actor Name" }
-         ],
-
-         (fullCredits accepts EITHER shape below — pick whichever suits
-            the film. Flat is right for small crews (most shorts); grouped
-            is worth it once a department has 3+ people. Don't mix shapes
-            within one film's fullCredits array.)
-
-         Shape A — flat (recommended for small crews, e.g. a 48-hour short):
-         "fullCredits": [
-           { "role": "1st Assistant Camera",   "name": "Jay Yolchiyeva" },
-           { "role": "1st Assistant Director", "name": "Yegor Chmilewsky" },
-           { "role": "Sound Recordist",        "name": "Daniella Adetoye" }
-         ]
-
-         Shape B — grouped by department (worth it for larger crews):
-         "fullCredits": [
-           { "department": "Camera",
-             "roles": [
-               { "role": "1st AC", "name": "Jay Yolchiyeva" },
-               { "role": "2nd AC", "name": "Someone Else" }
-             ]
-           }
-         ]
-       }
-       Order is preserved for credits, cast, fullCredits, and laurels. Any
-       field left out just hides that block in the detail view.
+       ── FILM-ONLY FIELDS, all optional ─────────────────────
+         "titleMark":    "title.svg"      the title artwork, in place of plain text
+         "titleMarkScale", "titleMarkPosition", "titleMarkPhoneScale", "titleMarkPhonePosition"
+         "logline", "description"         the words on the main screen (logline first)
+         "synopsis", "directorNote"       shown with the full credits when they are not on a slide
+         "runtime", "role", "trailer":"<vimeo number>"
+         "laurels":     [ { "type":"Longlisted", "festival":"", "year":"" } ]
+         "credits":     [ { "role":"Director", "name":"" } ]     on the film's last page
+         "cast":        [ { "role":"Manus", "name":"" } ]
+         "fullCredits": [ { "role":"Gaffer", "name":"" } ]       behind Full credits. For a large crew:
+                        [ { "department":"Camera", "roles":[ { "role":"1st AC", "name":"" } ] } ]
+       New, optional fields in project.json, all set in the Website Editor:
+         "film": "<vimeo number>"   the finished film. Without it there is no Watch the film button
+         "main": { "still":"004.webp", "position":"40% 26%", "zoom":1.3, "phonePosition":"", "phoneZoom":1 }   the picture on the main screen
+         "slides": [ { "background":"003.webp", "shade":"left", "position":"", "zoom":1, "phonePosition":"", "phoneZoom":1, "items":[
+             { "type":"text",  "heading":"", "text":"", "size":"normal", "x":3.4, "y":50, "w":40 },
+             { "type":"still", "still":"005.webp", "ratio":1.78, "position":"", "zoom":1, "x":50, "y":50, "w":45 },
+             { "type":"clip",  "vimeo":"123456789", "still":"005.webp", "ratio":1.78, "x":50, "y":50, "w":45 } ] } ]
+             (a clip can have "video":"clip.mp4", a file in the film's folder, in place of "vimeo")
+       More for a slide: "video":"clip.mp4" (a file in the film's folder, plays silently in a loop over the background), "dark" (how strong the shade is, 0 to 1.6), "color" (behind everything, "#141210").
+       More for an item: "type":"title" (the title artwork) and "type":"credits"; for words "scale", "align", "tone":"soft", "bold":true;
+       for pictures "outline":false; for clips "button":false; for phones "phoneHide":true and "phoneOrder":1.
+       shade is left, right, bottom, blur or none. x is the left edge, y the middle and w the width, all in % of the screen.
+       Phones stack the items from top to bottom. A film without "slides" opens on its synopsis and director's note.
     ═══════════════════════════════════════════════════════ */
 
     /* Resolved project data — populated on load from project.json files */
@@ -2163,11 +1682,11 @@
 
     async function init() {
       await Promise.all(['photography', 'videography', 'film'].map(async section => {
+        if (section === 'film') { const list = await readOrder('film'); resolvedProjects.film = await films.load(list); return; }
         const folders  = section === 'photography' ? await readPhotoList() : await readOrder(section);
         const projects = await Promise.all(folders.map(fetchProject));
         resolvedProjects[section] = projects.filter(Boolean);
-        if (section === 'film') { renderFilmList(); }
-        else renderGrid(section);
+        renderGrid(section);
       }));
     }
 
@@ -2184,7 +1703,7 @@
        A picture put on the page before it has loaded stays invisible, then fades in
        once it is whole, so nothing pops up or draws itself in strips. Pictures that
        are already loaded show at once. This covers every section and project page. */
-    const fadeSpots = 'section, #g-sheet, #film-detail';
+    const fadeSpots = 'section, #g-sheet, #film-pages';
     const holdPic = img => {
       if (img.complete || !img.closest(fadeSpots)) return;
       img.heldAt = performance.now(); img.classList.add('hold');
@@ -2207,12 +1726,12 @@
        with, so they are usually there by the time it opens */
     const primed = new Set();
     function prime(e) {
-      const card = e.target.closest && e.target.closest('[data-section="photography"][data-idx], .film-entry[data-idx]');
+      const card = e.target.closest && e.target.closest('[data-section="photography"][data-idx]');
       if (!card || primed.has(card) || (navigator.connection && navigator.connection.saveData)) return;
       primed.add(card);
-      const film = card.classList.contains('film-entry'), p = (resolvedProjects[film ? 'film' : 'photography'] || [])[+card.dataset.idx];
+      const p = (resolvedProjects.photography || [])[+card.dataset.idx];
       if (!p) return;
-      [film ? p.cover : titlePhoto(p), ...p.gallery.slice(0, 2).map(g => g.src)].filter(Boolean).forEach(src => { new Image().src = src; });
+      [titlePhoto(p), ...p.gallery.slice(0, 2).map(g => g.src)].filter(Boolean).forEach(src => { new Image().src = src; });
     }
     ['pointerover', 'touchstart', 'focusin'].forEach(n => document.addEventListener(n, prime, { passive:true }));
     /* ── TYPEWRITER PRELOADER ── */
@@ -2361,7 +1880,6 @@
 
     /* ── RENDER PROJECTS ── */
     function renderGrid(section) {
-      if (section === 'film') return;
       const grid     = document.getElementById('grid-' + section);
       if (!grid) return;
       const projects = resolvedProjects[section] || [];
@@ -2795,7 +2313,6 @@
       gDetails.classList.add('has');
       showDetails(gDesc.classList.contains('show'));   /* stays open or closed from film to film */
     }
-    { const s = document.getElementById('fd-scroll'); s.addEventListener('scroll', () => s.parentElement.classList.toggle('past', s.scrollTop > s.clientHeight * .5), { passive:true }); }
     const siteReady = init();
 
     /* ── SCREENS THAT OPEN OVER THE SITE ──
@@ -2806,13 +2323,15 @@
     const layerFrom = [];   /* what was in use before each one opened */
     let layerBusy = false;
     const layerList = () => [
+      [films.player, films.stop],
+      [films.extra, films.back],
       [gallery, closeGallery],
-      [filmDetail, closeFilmDetail]
+      [filmDetail, films.shut]
     ].filter(([el]) => el.classList.contains('open'));
     /* Everything behind the top screen is out of reach of the keyboard */
     function syncLayers() {
       const top = layerList()[0]?.[0];
-      landingRest.forEach(el => { el.inert = !!top && el !== top; });
+      landingRest.forEach(el => { el.inert = !!top && !el.contains(top); });
     }
     /* The site stays where it was behind an open screen. Without this the browser can
        jump back to the top of a section when the screen is closed. */
@@ -2859,9 +2378,9 @@
         const card = photoSection.querySelector(`[data-section="photography"][data-idx="${i}"]`);
         if (card) openGallery({ currentTarget:card, preventDefault() {} });
       } else if (section === 'videography') {
-        const films = inVideoSet(p) ? vFilms : list.filter(q => !inVideoSet(q));
-        openFilms(films, films.indexOf(p));
-      }
+        const set = inVideoSet(p) ? vFilms : list.filter(q => !inVideoSet(q));
+        openFilms(set, set.indexOf(p));
+      } else if (section === 'film') films.open(i);
     }
     /* The section goes into the history first, so closing the project leaves you on the site */
     function takeLink() {
@@ -2872,148 +2391,219 @@
     }
     window.addEventListener('hashchange', () => { if (!history.state) takeLink(); });
 
-    /* ── FILM INDEX — alternating editorial spreads ──────── */
-    function renderFilmList() {
-      const container = document.getElementById('film-index');
-      if (!container) return;
-      const projects = resolvedProjects['film'] || [];
-      if (!projects.length) return;
-
-      container.innerHTML = projects.map((p, i) => {
-        const ord     = String(i + 1).padStart(2, '0');
-        /* Video sources for hover preview + play chip come from EITHER a
-           `trailer` field OR a vimeo entry inside `gallery`. Trailer wins. */
-        const trailerId = (p.trailer && p.trailer !== 'YOUR_VIMEO_ID') ? p.trailer : null;
-        const galleryVimeo = (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID');
-        const previewVimeoId = trailerId || (galleryVimeo && galleryVimeo.vimeo) || null;
-        const hasVid  = !!previewVimeoId;
-        const metaBits = [];
-        if (p.year)     metaBits.push(`<span>${p.year}</span>`);
-        if (p.category) metaBits.push(`<span>${p.category}</span>`);
-        if (p.runtime)  metaBits.push(`<span>${p.runtime}</span>`);
-        const logline = p.logline || p.caption || '';
-        return `<div class="film-entry fi" data-idx="${i}" role="button" tabindex="0" aria-label="Open ${p.title}">
-          <div class="film-entry-media">
-            <img class="film-entry-img" src="${p.cover}" alt="${p.title}" loading="lazy" decoding="async" style="${coverStyle(p)}">
-            <img class="film-entry-img-next" src="" alt="" aria-hidden="true" decoding="async">
-            ${hasVid ? '<span class="film-entry-play">&#9654;&#xFE0E;&ensp;Play</span>' : ''}
-          </div>
-          <div class="film-entry-body">
-            <span class="film-entry-idx">Film ${ord}</span>
-            <h3 class="film-entry-title">${p.title}</h3>
-            <div class="film-entry-title-mark" aria-hidden="true"></div>
-            <div class="film-entry-meta">${metaBits.join('')}</div>
-            ${logline ? `<p class="film-entry-logline">${logline}</p>` : ''}
-            <span class="film-entry-enter">Enter</span>
-          </div>
-        </div>`;
-      }).join('');
-
-      const canHover = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-
-      container.querySelectorAll('.film-entry').forEach((el, i) => {
-        io.observe(el);
-        const p     = projects[i];
-        const media = el.querySelector('.film-entry-media');
-        const img   = el.querySelector('.film-entry-img');
-        const titleEl     = el.querySelector('.film-entry-title');
-        const titleMarkEl = el.querySelector('.film-entry-title-mark');
-        titleVars(el, p);
-        applyTitleMark(p.titleMark, titleMarkEl, titleEl);
-
-        /* Cover format fallback (avif → webp → jpg) */
-        if (img) {
-          img.addEventListener('load', () => img.classList.add('loaded'));
-          const variants = [p.folder + 'cover.avif', p.folder + 'cover.webp', p.folder + 'cover.jpg']
-            .filter(v => v !== p.cover);
-          let vi = 0;
-          img.addEventListener('error', async function onErr() {
-            while (vi < variants.length && variants[vi] === img.src) vi++;
-            if (vi < variants.length) { img.src = variants[vi++]; return; }
-            img.removeEventListener('error', onErr);
-            const vimeoItem = (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID');
-            if (!vimeoItem) return;
-            try {
-              const res  = await fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${vimeoItem.vimeo}&width=1280`);
-              const data = await res.json();
-              if (data.thumbnail_url) img.src = data.thumbnail_url.replace(/_\d+$/, '_1280');
-            } catch(_) {}
-          });
-        }
-
-        /* Video hover preview — built lazily on mouseenter, destroyed on leave.
-           Source resolution mirrors the detail hero: prefer p.trailer, then
-           fall back to the first vimeo entry inside p.gallery. */
-        const trailerHoverId = (p.trailer && p.trailer !== 'YOUR_VIMEO_ID') ? p.trailer : null;
-        const galleryVimeoItem = (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID');
-        const hoverVimeoId = trailerHoverId || (galleryVimeoItem && galleryVimeoItem.vimeo) || null;
-        if (hoverVimeoId && canHover) {
-          let previewFrame  = null;
-          let destroyTimer  = null;
-          let msgListener   = null;   /* postMessage handler — cleared on destroy */
-          const previewScale = p.previewScale || 1;
-
-          function buildFrame() {
-            if (previewFrame) return;
-            const cW = media.offsetWidth, cH = media.offsetHeight;
-            const vR = 16/9, cR = cW / cH;
-            let fW, fH;
-            if (cR > vR) { fW = cW + 2; fH = Math.ceil(cW / vR) + 2; }
-            else         { fH = cH + 2; fW = Math.ceil(cH * vR) + 2; }
-            previewFrame = document.createElement('iframe');
-            previewFrame.className = 'preview-frame';
-            /* Do NOT set inline opacity — base CSS sets it to 0 and the
-               `.loaded` class transitions it to 1. Inline styles would win
-               over the class rule and keep the iframe permanently hidden. */
-            previewFrame.src = `https://player.vimeo.com/video/${hoverVimeoId}?dnt=1&background=1&autoplay=1&loop=1&muted=1`;
-            previewFrame.allow = 'autoplay';
-            previewFrame.tabIndex = -1;
-            previewFrame.style.width  = (fW * previewScale) + 'px';
-            previewFrame.style.height = (fH * previewScale) + 'px';
-            media.appendChild(previewFrame);
-            /* The picture fades into the video once it is really moving. If it
-               never plays the picture just stays. destroyFrame clears the
-               listener so none are left over between hovers. */
-            msgListener = function(e) {
-              try {
-                if (!previewFrame || e.source !== previewFrame.contentWindow) return;
-                const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-                if (d.event === 'ready') previewFrame.contentWindow.postMessage(JSON.stringify({ method:'addEventListener', value:'timeupdate' }), '*');
-                if (d.event === 'timeupdate' && d.data && d.data.seconds > .2) {
-                  previewFrame.classList.add('loaded');
-                  window.removeEventListener('message', msgListener);
-                  msgListener = null;
-                }
-              } catch(_) {}
-            };
-            window.addEventListener('message', msgListener);
-          }
-          function destroyFrame() {
-            if (msgListener)   { window.removeEventListener('message', msgListener); msgListener = null; }
-            if (!previewFrame) return;
-            previewFrame.remove();
-            previewFrame = null;
-          }
-          el.addEventListener('mouseenter', () => {
-            clearTimeout(destroyTimer);
-            buildFrame();
-          });
-          el.addEventListener('mouseleave', () => {
-            if (previewFrame) previewFrame.classList.remove('loaded');
-            destroyTimer = setTimeout(destroyFrame, 550);
-          });
-        } else if (canHover) {
-          const stills = (p.gallery || []).filter(g => g.src).map(g => g.src);
-          if (stills.length > 1) cycleOnHover(el, img, el.querySelector('.film-entry-img-next'), stills, { grow:1.025, rest:'.92', position:p.thumbPosition });
-        }
-        el.addEventListener('mouseenter', () => curView());
-        el.addEventListener('mouseleave', () => curOff());
-        el.addEventListener('click', () => openFilmDetail(i));
-        el.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFilmDetail(i); }
-        });
-      });
+    /* ── FILM ─────────────────────────────────────────────
+       One film at a time on the main screen, and a page of slides for each. Everything comes from
+       images/film/film.json and the project.json of each film. The Website Editor lays it out. */
+    const films = (() => {
+    const ROOT = 'images/film/', BOX = ['film', 'film-pages'].map(id => document.getElementById(id));
+    let FILMS = [], SLIDES = [];
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const clean = v => typeof v === 'string' ? esc(v) : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
+    const get = async path => { const r = await fetch(path, { cache:'no-cache' }); if (!r.ok) throw Error(path); return r; }, read = async path => (await get(path)).json();
+    const place = v => /^[\w.% -]+$/.test(v || '') ? v : '', vid = v => /^\d+(\/\w+)?$/.test(v || '') ? v : '';
+    const framed = (id, file, o) => ({ src:ROOT + id + '/' + file, p:place(o.position) || '50% 50%', s:+o.zoom || 1, pm:place(o.phonePosition), sm:+o.phoneZoom || 0 });
+    /* a film without slides opens on its synopsis and the director's note, if it has them */
+    const starter = j => [['The film', j.synopsis, 'left'], ['Director\u2019s note', j.directorNote, 'right']].filter(x => x[1]).map(([heading, text, shade]) => ({ background:j.cover || 'cover.webp', shade, items:[{ type:'text', heading, text, x:shade === 'left' ? 3.4 : 56, y:55, w:40 }] }));
+    async function load(folders) {
+      FILMS = (await Promise.all(folders.map(async folder => { const id = folder.split('/').slice(-2)[0]; try { const raw = await read(`${ROOT}${id}/project.json`);
+        if (!raw.slides || !raw.slides.length) raw.slides = starter(raw);
+        const j = clean(raw), m = j.main || {};
+        /* the title size and position the Website Editor saves, for laptop and phone */
+        const sz = v => Math.min(2, Math.max(.5, +v || 1)), pos = v => /^-?[\d.]+% -?[\d.]+%$/.test(v || '') ? v : '';
+        const title = [`--tm:${sz(j.titleMarkScale)}`, +j.titleMarkPhoneScale && `--tmp:${sz(j.titleMarkPhoneScale)}`, pos(j.titleMarkPosition) && `--tmove:${j.titleMarkPosition}`, pos(j.titleMarkPhonePosition) && `--tmovep:${j.titleMarkPhonePosition}`].filter(Boolean).join(';');
+        const mark = !j.titleMark ? '' : !/\.svg$/i.test(j.titleMark) ? `${ROOT}${id}/${j.titleMark}` : 'data:image/svg+xml,' + encodeURIComponent(await (await get(`${ROOT}${id}/${j.titleMark}`)).text()).replace(/'/g, '%27');
+        return { id, title, mark, words:raw.title || '', hero:framed(id, m.still || j.cover || 'cover.webp', m),
+          name:(j.title || '').replace(/&#39;/g, '\u2019'), year:j.year, caption:j.caption, kind:j.category, role:j.role || '', line:j.logline || j.description || '', trailer:vid(j.trailer), film:vid(j.film), slides:j.slides,
+          credits:j.credits || [], cast:j.cast || [], crew:j.fullCredits || [], laurels:(j.laurels || []).map(l => ({ ...l, type:l.type || 'Official Selection' })), runtime:j.runtime || '', about:[['Synopsis', j.synopsis], ['Director\u2019s note', j.directorNote]].filter(([, t]) => t && !j.slides.some(s => (s.items || []).some(x => (x.text || '').includes(t)))), all:(j.gallery || []).filter(x => typeof x === 'string').map(x => ROOT + id + '/' + x) }; } catch (e) { console.warn(folder + 'project.json could not be read, so this film is left out. Check it for a missing comma or quote'); return null; } }))).filter(Boolean);
+      SLIDES = FILMS.map(f => f.slides.map(s => slide(f, s))); stage(); show(0);
+      return FILMS.map(f => ({ folder:ROOT + f.id + '/', title:f.words, shortTitle:f.words }));
     }
+    const $ = (q, r) => r ? r.querySelector(q) : BOX[0].querySelector(q) || BOX[1].querySelector(q), $$ = (q, r) => (r ? [r] : BOX).flatMap(b => [...b.querySelectorAll(q)]);
+    const vars = s => `--p:${s.p};--s:${s.s}${s.pm ? `;--pm:${s.pm}` : ''}${s.sm ? `;--sm:${s.sm}` : ''}`;
+    const img = (s, alt = '') => `<img src="${s.src}" alt="${alt}" decoding="async">`;
+    const name = (f, tag = 'h2') => `<${tag} class="big" style="${f.title}">${f.mark ? `<img src="${f.mark}" alt="${f.name}">` : f.name}</${tag}>`;
+    /* half a laurel: leaves in pairs up a curved stem */
+    const LEAVES = (() => {
+      let d = '', out = '';
+      for (let k = 0; k <= 7; k++) {
+        const a = (100 + k * 19) * Math.PI / 180, x = 42 + 34 * Math.cos(a), y = 40 + 36 * Math.sin(a), dir = (100 + k * 19 + 90) , n = 1 - k * .05;
+        d += (k ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+        (k === 7 ? [0] : [-38, 38]).forEach(t => { out += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${dir + t}) scale(${n})" d="M0 0Q6-4.2 13 0Q6 4.2 0 0Z"/>`; });
+      }
+      return `<svg viewBox="-6 -4 50 84" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1"/>${out}</svg>`;
+    })();
+    const openers = f => `<div class="more"><button class="btn" data-open>View the film</button>${f.trailer ? `<button class="btn" data-play="${f.trailer}">Watch the trailer</button>` : ''}</div>`;
+    const at3 = l => `${l.festival}${l.year ? `, ${l.year}` : ''}`;
+    const intro = (f, buttons) => { const a = f.laurels;
+      return `<div>${a.length ? `<div class="laurels">${a.map(l => `<div class="laurel">${LEAVES}<span><b>${l.type}</b><span>${at3(l)}</span></span>${LEAVES}</div>`).join('')}</div>` : ''}<p class="idx">${[f.role, f.year].filter(Boolean).join(' \u00b7 ')}</p>${name(f)}</div><div><p class="say">${f.line}</p>${buttons}</div>`; };
+    /* rows of credits; the same job twice in a row shares one line */
+    const rows = list => list.reduce((o, c) => { const p = o[o.length - 1]; if (p && p[0] === c.role) p[1] += `<br>${c.name}`; else o.push([c.role, c.name]); return o; }, []).map((c, k) => `<li style="--i:${k}"><span>${c[0]}</span><span class="who">${c[1]}</span></li>`).join('');
+    const grid = (list, cast) => list.length ? `<ul class="cr cg${cast && list.length < 4 ? ' lead' : ''}">${rows(list)}</ul>` : '';
+    const group = (title, list, cast) => list.length ? `<section><h3 class="idx">${title}</h3>${grid(list, cast)}</section>` : '';
+    function extra() { const f = FILMS[film];
+      $('#extra').innerHTML = `<div class="head"><p class="idx">Full credits</p><button class="btn" data-back>Back</button></div><div class="groups">${group('Cast', f.cast, true)}${group('Credits', f.credits)}${f.crew.some(c => c.roles) ? f.crew.map(c => group(c.department || 'Crew', c.roles || [c])).join('') : group('Crew', f.crew)}${group('Festivals', f.laurels.map(l => ({ role:l.type, name:at3(l) })))}${f.about.map(([t, words]) => `<section><h3 class="idx">${t}</h3><p class="sum">${words}</p></section>`).join('')}${group('About', [{ role:'Details', name:f.caption }, { role:'Type', name:[f.kind, f.year].filter(Boolean).join(', ') }, { role:'Length', name:f.runtime }].filter(x => x.name))}</div>`;
+      $('#extra').scrollTop = 0; $('#extra').classList.add('open'); $('#parts').inert = true; openLayer('credits', $('#extra [data-back]')); }
+    const back = () => { $('#extra').classList.remove('open'); $('#parts').inert = false; syncLayers(); };
+    const hasMouse = matchMedia('(hover:hover) and (pointer:fine)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    function tilt(area, on, deg, lift) {
+      if (!hasMouse || calm) return;
+      area.addEventListener('mousemove', e => { const r = area.getBoundingClientRect(); on.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * deg + 'deg'); on.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * deg * -.75 + 'deg'); on.style.setProperty('--lift', lift); });
+      area.addEventListener('mouseleave', () => ['--ry', '--rx', '--lift'].forEach(n => on.style.removeProperty(n)));
+    }
+    /* main screen */
+    const now = $('#stage .now'), page = $('#page'); let at = -1, turn = 0;
+    /* a picture that isn't there yet leaves a plain dark space */
+    BOX.forEach(b => { b.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true); b.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = ''; }, true); });
+    function stage() {
+    $('#stage .pics').innerHTML = FILMS.map(f => `<div class="pic" style="${vars(f.hero)}">${img(f.hero)}</div>`).join('');
+    $('.names').style.gridTemplateColumns = `repeat(${FILMS.length},1fr)`;
+
+    $('.names').innerHTML = FILMS.map((f, i) => `<button aria-label="${f.name}"><i></i><small>${i + 1}</small><span>${f.name}</span></button>`).join('');
+    $('#bar .tabs').innerHTML = FILMS.map((f, i) => `<button data-film-at="${i}">${f.name}</button>`).join('');
+    $$('.names button').forEach((b, i) => { b.onclick = () => show(i); });
+    }
+    function show(i) {
+      if (i === at) return; if (!FILMS[i]) { now.innerHTML = ''; return; }
+      const first = at < 0; at = i; const f = FILMS[i];
+      $$('#stage .pic').forEach((e, k) => e.classList.toggle('on', k === i)); $$('.names button').forEach((e, k) => e.classList.toggle('on', k === i));
+      now.classList.add('off');
+      setTimeout(() => { if (at !== i) return; now.innerHTML = intro(f, openers(f)); now.classList.remove('off'); }, first ? 0 : 350);
+      clearTimeout(turn); if (seen) { clock(); ready(i); }
+    }
+    function next() { if (!seen) return; if (document.body.style.overflow === 'hidden' || document.hidden) { turn = setTimeout(next, 1500); return; } show((at + 1) % FILMS.length); }
+    /* the pictures of the film on screen load ahead, so its page opens complete */
+    const loaded = new Set();
+    function ready(i) { if (loaded.has(i) || navigator.connection?.saveData) return; loaded.add(i); setTimeout(() => (SLIDES[i] || []).forEach(s => [s.bg, ...s.items.map(x => x.pic)].forEach(p => { if (p) new Image().src = p.src; })), 400); }
+    /* the films only change while the section is on screen */
+    let seen = false;
+    function clock() { clearTimeout(turn); BOX[0].classList.remove('seen'); if (!seen || !FILMS.length) return; void BOX[0].offsetWidth; BOX[0].classList.add('seen'); if (!calm) turn = setTimeout(next, 7000); }   /* the line always starts again with the clock */
+    new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; document.getElementById('back-top').classList.toggle('held-film', seen); clock(); if (seen && FILMS[at]) ready(at); }, { threshold:.25 }).observe($('#stage'));
+    tilt($('#stage'), $('#stage .pics'), 2.4, 1.04);
+
+    /* A film opens straight on its first slide, then ends on one last page. The film names stay along the top the whole way. */
+    const SHADE = { left:'words', right:'words right', bottom:'clear', blur:'beside', none:'plain' }, num = (v, d) => Number.isFinite(+v) && v !== '' && v !== null ? +v : d;
+    function slide(f, s) {
+      const hex = /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '', cast = f.cast.length ? [{ role:'Cast', name:f.cast.map(c => c.name).join(', ') }] : [];
+      return { kind:SHADE[s.shade] || 'words', dark:hex && !s.background ? 0 : Math.max(0, Math.min(1.6, num(s.dark, 1))), hex, bg:s.background ? framed(f.id, s.background, s) : null, loop:clipOf(f, s, s.video), tallLoop:clipOf(f, s, s.phoneVideo), items:(s.items || []).map(x => ({ type:x.type, x:num(x.x, 5), y:num(x.y, 50), w:num(x.w, 40), size:x.size || 'normal', r:num(x.ratio, 1.778),
+        scale:Math.max(.4, Math.min(4, num(x.scale, 1))), align:{ center:'center', right:'right' }[x.align] || '', soft:x.tone === 'soft', bold:!!x.bold, line:x.outline !== false, button:x.button !== false, phoneHide:!!x.phoneHide, phoneOrder:num(x.phoneOrder, null), html:x.type === 'title' ? name(f) : x.type === 'credits' ? `<p class="idx">Credits</p><ul class="cr">${rows([...f.credits, ...cast])}</ul>` : '',
+        head:x.heading || '', text:x.text || '', vimeo:x.video ? 'file:' + ROOT + f.id + '/' + x.video : vid(x.vimeo), pic:x.still ? framed(f.id, x.still, x) : null })) };
+    }
+    const partsOf = i => [...SLIDES[i], { kind:'end', bg:FILMS[i].hero, items:[] }];
+    /* one thing on a slide: words, a still or a clip. Phones read them top to bottom, then left to right */
+    function thing(x, k, list) {
+      const order = x.phoneOrder ?? [...list].sort((a, b) => Math.abs(a.y - b.y) > 12 ? a.y - b.y : a.x - b.x).indexOf(x), style = `left:${x.x}%;top:${x.y}%;--w:${x.w}%;--r:${x.r};--fs:${x.scale};order:${order}`, more = `thing ${x.align} ${x.soft ? 'soft' : ''} ${x.bold ? 'bold' : ''} ${x.line ? '' : 'no-line'} ${x.phoneHide ? 'nophone' : ''}`;
+      if (x.html) return `<div class="${more} wide ${x.type}" data-it="${k}" style="${style}">${x.html}</div>`;
+      if (x.type === 'text') return `<div class="${more} text ${x.size}" data-it="${k}" style="${style}">${x.head ? `<p class="idx">${x.head}</p>` : ''}${x.text ? `<p class="body">${x.text}</p>` : ''}</div>`;
+      const pic = x.pic ? img(x.pic) : '', at = x.pic ? vars(x.pic) + ';' : '';
+      if (x.type === 'clip') return `<div class="${more} clip" data-it="${k}" style="${style}"><button class="shot" ${x.vimeo ? `data-play="${x.vimeo}"` : ''} aria-label="Play with sound" style="${at}">${pic}</button>${x.vimeo && x.button ? `<button class="btn" data-play="${x.vimeo}">Play with sound</button>` : ''}</div>`;
+      return `<div class="${more}" data-it="${k}" style="${style}"><div class="shot" style="${at}">${pic}</div></div>`;
+    }
+    let parts = [], film = 0;
+    /* the stills sit two or three to a row and every row fills the width, however many there are */
+    const rowsOf = l => { const n = Math.ceil(l.length / 3); return Array.from({ length:n }, (_, k) => l.slice(Math.floor(k * l.length / n), Math.floor((k + 1) * l.length / n))); };
+    function build(i) {
+      film = i; const f = FILMS[i], P = partsOf(i), n = FILMS[(i + 1) % FILMS.length];
+      $('#bar .nm').innerHTML = f.name; $$('#bar .tabs button').forEach((b, k) => { b.classList.toggle('on', k === i); b.toggleAttribute('aria-current', k === i); });
+      $('#hold').innerHTML = P.map(p => `<div class="pic ${p.kind}" style="${p.bg ? vars(p.bg) + ';' : ''}${p.hex ? `background:${p.hex};` : ''}--dark:${p.dark ?? 1}">${p.bg ? img(p.bg) : ''}</div>`).join('');
+      $('#parts').innerHTML = P.map(p => {
+        if (p.kind !== 'end') return `<div class="part free ${p.kind}">${p.items.map(thing).join('')}</div>`;
+        const watch = f.film ? `<button class="btn main" data-play="${f.film}">Watch the film</button>` : f.trailer ? `<button class="btn main" data-play="${f.trailer}">Watch the trailer</button>` : '';
+        return `<div class="part end"><div class="fin"><div class="ft">${name(f)}<div class="more">${watch}${f.all.length ? `<button class="btn ${watch ? '' : 'main'}" data-stills>All stills</button>` : ''}<button class="btn" data-extra="credits">${f.credits.length ? 'Full credits' : 'Details'}</button></div></div><div class="roll">${f.credits.length || f.cast.length ? grid(f.cast, true) + grid(f.credits) : `<p class="say">${f.line}</p>`}</div></div>
+          ${f.all.length ? `<div class="gallery"><p class="idx">Stills \u00b7 ${f.all.length}</p><div class="all">${rowsOf(f.all.map((x, k) => `<button data-big="${k}" aria-label="Still ${k + 1}"><img src="${x}" alt="" decoding="async"></button>`)).map(r => `<div class="row">${r.join('')}</div>`).join('')}</div></div>` : ''}
+          <div class="foot"><button class="btn" data-all>All films</button><button class="btn next" data-next><small>Next</small>${n.name}</button></div></div>`;
+      }).join('');
+      parts = P.map((p, k) => ({ p, el:$$('.part')[k], pic:$$('#hold .pic')[k] }));
+      $$('.all img').forEach(i => { const fit = () => i.naturalWidth && i.parentElement.style.setProperty('--r', i.naturalWidth / i.naturalHeight); fit(); i.addEventListener('load', fit); });
+      $$('.shot').forEach(s => tilt(s, s, 5, 1.02)); fitText();
+    }
+    /* words always stay on the screen: long ones move up or get a little smaller */
+    function fitText() {
+      $$('.part.free :is(.text,.wide)').forEach(e => { e.style.marginTop = e.style.fontSize = ''; if (innerWidth <= 900) return;
+        const h = e.parentElement.clientHeight, room = h - 64 - 28; let s = parseFloat(getComputedStyle(e).fontSize);
+        while (e.offsetHeight > room && s > 12) { s -= .5; e.style.fontSize = s + 'px'; }
+        const mid = parseFloat(e.style.top) / 100 * h, half = e.offsetHeight / 2, to = Math.max(64 + half, Math.min(h - 28 - half, mid)); if (Math.abs(to - mid) > 1) e.style.marginTop = to - mid + 'px'; });
+    }
+    document.fonts?.ready.then(() => parts.length && fitText());
+    const link = i => linkTo('film', resolvedProjects.film[i]);
+    function openFilm(i) { show(i); ready(i); build(i); page.scrollTop = 0; page.offsetWidth; page.classList.add('open'); document.body.style.overflow = 'hidden'; follow(true); openLayer('film', $('#shut'), link(i)); }
+    function goFilm(i) { i = (i + FILMS.length) % FILMS.length; if ($('#extra.open')) layerBack(); if (i === film) return page.scrollTo({ top:0, behavior:calm ? 'auto' : 'smooth' }); ready(i); page.classList.add('swap');
+      clearTimeout(swap); swap = setTimeout(() => { page.classList.remove('swap'); if (!page.classList.contains('open')) return; show(i); build(i); page.scrollTop = 0; follow(true); history.replaceState({ layer:'film' }, '', link(i)); }, 450); }
+    let swap = 0;
+    /* Vimeo: a silent loop on video slides, only while that slide is showing; the full player with sound on request */
+    const vimeo = (id, silent) => { const e = document.createElement('iframe'); e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = 'Video'; e.onload = () => setTimeout(() => e.classList.add('on'), silent ? 700 : 100);
+      e.src = `https://player.vimeo.com/video/${id.split('/')[0]}?${id.includes('/') ? `h=${id.split('/')[1]}&` : ''}dnt=1&autoplay=1&` + (silent ? 'background=1&loop=1&muted=1' : 'title=0&byline=0&portrait=0&color=f2ede5'); return e; };
+    const movie = (id, silent) => { const v = document.createElement('video'); v.src = id.slice(5); v.playsInline = true; v.loop = v.muted = silent; v.controls = !silent; v.oncanplay = () => v.classList.add('on'); v.play().catch(() => {}); return v; };
+    function loops() { parts.forEach((q, k) => $$('.clip', q.el).forEach(e => { const box = $('.shot', e), id = q.p.items[+e.dataset.it].vimeo, file = id.startsWith('file:'), has = $('iframe,video', box), want = id && k === part && !calm && page.classList.contains('open') && !$('#player.open'); if (want && !has) box.append((file ? movie : vimeo)(id, true)); if (!want && has) has.remove(); })); backs(); }
+    /* moving backgrounds: the next slide's one loads ahead and waits, only the one on screen plays. A slide can have its own clip for phones */
+    const tallNow = matchMedia('(orientation:portrait)'); tallNow.addEventListener('change', () => { if (parts.length) backs(); });
+    const clipOf = (f, s, v) => s.background && place(v) ? 'file:' + ROOT + f.id + '/' + v : '';
+    function backs() { parts.forEach((q, k) => { const file = tallNow.matches && q.p.tallLoop || q.p.loop; if (!file && !q.p.tallLoop) return; const near = () => !calm && page.classList.contains('open') && Math.abs(k - part) <= 1; let v = $('video', q.pic); if (v && v.dataset.f !== file) { v.remove(); v = null; }
+      const still = $('img', q.pic); if (still && !still.complete) { ['load', 'error'].forEach(n => still.addEventListener(n, () => setTimeout(backs), { once:true })); return; }   /* the still comes first, then its video */
+      if (file && near() && !v) { v = movie(file, true); v.dataset.f = file; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); q.pic.append(v); } if (!v) return;
+      if (k === part && near() && !$('#player.open')) v.play().catch(() => {}); else v.pause(); if (!near()) setTimeout(() => { if (!near()) v.remove(); }, 1200); }); }
+    function play(id) { $('#player .frame').replaceChildren(...(id.startsWith('file:') ? [movie(id)] : [vimeo(id)])); upPlayer(); }
+    /* the custom cursor steps aside over Vimeo's player, which shows its own */
+    function upPlayer() { if ($('#player.open')) return; $('#player').classList.add('open'); page.inert = true; document.body.style.overflow = 'hidden'; loops(); openLayer('player', $('#player [data-stop]')); }
+    ['pointerover', 'pointerout'].forEach(n => $('#player').addEventListener(n, e => { if (e.target.tagName === 'IFRAME') [cur, ring].forEach(c => { c.style.opacity = n === 'pointerover' ? 0 : ''; }); }));
+    /* a still, large, with the arrow keys or a click to move on */
+    let big = -1;
+    function enlarge(k) { const l = FILMS[film].all; big = (k + l.length) % l.length; const im = new Image(); im.className = 'large'; im.alt = ''; im.src = l[big]; im.onclick = () => enlarge(big + 1); $('#player .frame').replaceChildren(im); upPlayer(); }
+    function stop() { big = -1; $('#player').classList.remove('open'); page.inert = false; [cur, ring].forEach(c => { c.style.opacity = ''; }); if (!page.classList.contains('open')) document.body.style.overflow = ''; syncLayers(); loops(); setTimeout(() => { if (!$('#player.open')) $('#player .frame').replaceChildren(); }, 400); }
+    const go = k => { page.scrollTop = parts[k].el.offsetTop + $('#parts').offsetTop; follow(true); };
+    let part = -1;
+    /* the line under the bar glides after the scroll and settles softly, at the same speed on every screen */
+    let lineAt = 0, lineTo = 0, lineRun = 0, lineWas = 0;
+    function line(t) {
+      const d = lineWas ? Math.min(64, t - lineWas) : 16; lineWas = t; lineAt += (lineTo - lineAt) * (1 - Math.exp(-d / 170));
+      const done = Math.abs(lineTo - lineAt) < .0004; if (done) lineAt = lineTo; $('#bar').style.setProperty('--at', lineAt); lineRun = done ? 0 : requestAnimationFrame(line);
+    }
+    function follow(fresh) {
+      const h = page.clientHeight; let k = 0; if (fresh) part = -1;
+      parts.forEach((q, i) => { const r = q.el.getBoundingClientRect(); q.el.classList.toggle('on', r.top < h * .6 && r.bottom > h * .4); if (r.top < h * .55) k = i; });
+      lineTo = Math.min(1, page.scrollTop / Math.max(1, page.scrollHeight - h)); if (fresh || calm) { lineAt = lineTo; $('#bar').style.setProperty('--at', lineAt); } else if (!lineRun) { lineRun = requestAnimationFrame(line); lineWas = 0; }
+      if (k === part) return; part = k;
+      loops();
+      parts.forEach((q, i) => q.pic.classList.toggle('on', i === k));
+    }
+    page.addEventListener('scroll', () => follow(), { passive:true }); addEventListener('resize', () => { if (parts.length) { follow(); fitText(); } });
+    function shut() { clearTimeout(swap); $$('#parts iframe,#parts video,#hold video').forEach(x => x.remove()); page.classList.remove('open'); document.body.style.overflow = ''; syncLayers(); clock();
+      const b = BOX[0].getBoundingClientRect(); if (b.top > innerHeight * .5 || b.bottom < innerHeight * .5) BOX[0].scrollIntoView({ behavior:'instant' }); }   /* a phone turned on its side meanwhile moves the site behind */
+    /* Close with the full credits up closes both */
+    function leave() { if (!$('#extra.open')) return layerBack(); layerBack(); const t = setInterval(() => { if (!$('#extra.open')) { clearInterval(t); layerBack(); } }, 30); }
+    $('#open').onclick = () => openFilm(at); $('#shut').onclick = leave;
+    BOX.forEach(b => b.addEventListener('click', e => {
+      if (e.target.closest('[data-open]')) openFilm(at);
+      if (e.target.closest('[data-next]')) { const i = (film + 1) % FILMS.length; goFilm(i); }
+      const go2 = e.target.closest('[data-film-at],[data-turn]'); if (go2) goFilm(go2.dataset.turn ? film + +go2.dataset.turn : +go2.dataset.filmAt);
+      const pl = e.target.closest('[data-play]'); if (pl) play(pl.dataset.play);
+      if (e.target.closest('[data-stop]')) layerBack();
+      if (e.target.closest('[data-stills]')) page.scrollTo({ top:page.scrollTop + $('.gallery').getBoundingClientRect().top - 52, behavior:calm ? 'auto' : 'smooth' });
+      const bg = e.target.closest('[data-big]'); if (bg) enlarge(+bg.dataset.big);
+      if (e.target.closest('[data-all]')) layerBack();
+      if (e.target.closest('[data-extra]')) extra();
+      if (e.target.closest('[data-back]')) layerBack();
+    }));
+    const step = d => { const last = parts.length - 1, down = page.scrollTop - parts[last].el.offsetTop - $('#parts').offsetTop; if (part === last && (d > 0 || down > 10)) return page.scrollBy({ top:d > 0 ? innerHeight * .8 : -Math.min(down, innerHeight * .8), behavior:calm ? 'auto' : 'smooth' }); const k = Math.max(0, Math.min(parts.length - 1, part + d)); page.scrollTo({ top:parts[k].el.offsetTop + $('#parts').offsetTop, behavior:calm ? 'auto' : 'smooth' }); };
+    /* the page always settles on one slide: a finger is caught by the scroll snap above, a wheel or trackpad turns one slide per push. A slide taller than the screen scrolls as normal */
+    let wAt = 0, wWas = 0, wSum = 0, wLock = 0, wDone = false;
+    page.addEventListener('wheel', e => {
+      if (e.ctrlKey || !parts.length || e.target.closest('#extra') || $('#player.open')) return;
+      const q = parts[part].el, top = page.scrollTop - q.offsetTop - $('#parts').offsetTop, room = q.offsetHeight - page.clientHeight, d = e.deltaY * (e.deltaMode ? 40 : 1), a = Math.abs(d), t = e.timeStamp;
+      if (!d || room > 4 && t > wLock && (d > 0 ? top < room - 2 : top > 2)) return;
+      e.preventDefault();
+      if (t - wAt > 180 || wDone && t > wLock && a > 12 && (a > wWas * 1.5 || a >= 80 && a === wWas)) { wSum = 0; wDone = false; }
+      wAt = t; wWas = a; if (wDone || t < wLock) return;
+      wSum += d; if (Math.abs(wSum) < 24) return; wDone = true; wLock = t + 700; step(Math.sign(wSum));
+    }, { passive:false });
+    addEventListener('keydown', e => { if ($('#player.open')) { const m = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (m && big >= 0) enlarge(big + m); return; } const w = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (w && !$('#extra.open')) { if (page.classList.contains('open')) goFilm(film + w); else if ($('#stage').contains(document.activeElement)) show((at + w + FILMS.length) % FILMS.length); } const d = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1 }[e.key]; if (d && page.classList.contains('open') && !$('#extra').classList.contains('open')) { e.preventDefault(); step(d); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && ($('#player.open') || page.classList.contains('open'))) layerBack(); });
+    onSwipe($('#stage'), d => { if (FILMS.length > 1) show((at + d + FILMS.length) % FILMS.length); });
+    /* the site's cursor: a ring on buttons, a word over the pictures that open */
+    BOX.forEach(b => { b.addEventListener('mouseover', e => { const x = e.target.closest('button,.large'); !x ? curOff() : x.matches('.shot,[data-big]') ? curView(x.dataset.big ? 'View' : 'Watch') : curOn(); }); b.addEventListener('mouseleave', curOff); });
+    $('#open').addEventListener('mouseenter', () => curView());
+    return { load, page, player:$('#player'), extra:$('#extra'), open:openFilm, shut, stop, back };
+    })();
+    const filmDetail = films.page;
 
     /* ── GALLERY ── */
     const gallery    = document.getElementById('gallery');
@@ -3099,563 +2689,6 @@
     gDescMore.addEventListener('click', () => {
       const expanded = gDesc.classList.toggle('mob-expanded');
       gDescMore.textContent = expanded ? 'Show less' : 'Read more';
-    });
-
-    /* ── FILM DETAIL VIEW ────────────────────────────────────────────── */
-    const filmDetail   = document.getElementById('film-detail');
-    const fdScroll     = document.getElementById('fd-scroll');
-    const fdClose      = document.getElementById('fd-close');
-    const fdHeroMedia  = document.getElementById('fd-hero-media');
-    const fdYearCat    = document.getElementById('fd-year-cat');
-    const fdTitle      = document.getElementById('fd-title');
-    const fdTitleMark  = document.getElementById('fd-title-mark');
-    const fdLogline    = document.getElementById('fd-logline');
-    const fdLaurels    = document.getElementById('fd-laurels');
-    const fdContent    = document.getElementById('fd-content');
-    const fdBody       = document.getElementById('fd-body');
-    const fdCredits    = document.getElementById('fd-credits');
-    const fdCreditList = document.getElementById('fd-credit-list');
-    const fdFullCredits= document.getElementById('fd-full-credits');
-    const fdStillsBlk  = document.getElementById('fd-stills-block');
-    const fdStills     = document.getElementById('fd-stills');
-    const fdPrev       = document.getElementById('fd-prev');
-    const fdNext       = document.getElementById('fd-next');
-    const fdPrevTitle  = document.getElementById('fd-prev-title');
-    const fdNextTitle  = document.getElementById('fd-next-title');
-
-    let currentFilmIdx = 0;
-
-    function renderLaurels(laurels) {
-      if (!laurels || !laurels.length) { fdLaurels.innerHTML = ''; return; }
-      fdLaurels.innerHTML = laurels.map(l => {
-        const type = l.type || l.title || 'Official Selection';
-        const fest = l.festival || '';
-        const year = l.year || '';
-        const parts = [`<span class="fd-laurel-type">${type}</span>`];
-        if (fest) parts.push(`<span class="fd-laurel-fest">${fest}</span>`);
-        if (year) parts.push(`<span class="fd-laurel-year">${year}</span>`);
-        return `<div class="fd-laurel">${parts.join('')}</div>`;
-      }).join('');
-    }
-
-    function renderCredits(credits) {
-      if (!credits || !credits.length) {
-        fdCreditList.innerHTML = '';
-        fdCredits.classList.add('hidden');
-        return;
-      }
-      fdCredits.classList.remove('hidden');
-      fdCreditList.innerHTML = credits.map(c =>
-        `<div class="fd-credit">
-          <span class="fd-credit-role">${c.role || ''}</span>
-          <span class="fd-credit-name">${c.name || ''}</span>
-        </div>`
-      ).join('');
-    }
-
-    /* Title mark — fetches an Illustrator-exported SVG and inlines its
-       markup directly into the DOM (rather than using <img src="...">),
-       because only inlined SVG markup can pick up `fill:currentColor` from
-       surrounding CSS. An <img> would freeze whatever colour was baked in
-       at export time. Width/height attributes are stripped so the SVG's
-       own `viewBox` controls its aspect ratio and it scales purely from
-       the CSS width set on its container. Results are cached per URL since
-       both the section index and the hero may render the same mark. */
-    const titleMarkCache = new Map();
-    async function loadTitleMarkSVG(url) {
-      if (titleMarkCache.has(url)) return titleMarkCache.get(url);
-      const promise = (async () => {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) return null;
-          let svg = await res.text();
-          /* Strip explicit width/height so only the viewBox governs shape */
-          svg = svg.replace(/<svg([^>]*)\swidth="[^"]*"/i, '<svg$1')
-                   .replace(/<svg([^>]*)\sheight="[^"]*"/i, '<svg$1');
-          return svg;
-        } catch (_) { return null; }
-      })();
-      titleMarkCache.set(url, promise);
-      return promise;
-    }
-
-    /* Renders a title mark into `container` given a direct SVG url, falling
-       back to plain text (already rendered by the caller) on any failure —
-       missing file, malformed SVG, network error, or no url supplied at
-       all. `textEl` is toggled invisible rather than removed so
-       accessibility tools and the browser tab / nav titles still have
-       real text to read even when the mark is showing.
-       Takes a raw url (not the project object) so different call sites
-       can pass different fields — e.g. the section-page index uses
-       p.titleMark while the centred hero uses p.titleMarkHero, which may
-       be a differently-composed file for the same film. */
-    /* Size and place of a film's title, from its project.json */
-    function titleVars(el, p) {
-      const set = (n, v) => v ? el.style.setProperty(n, v) : el.style.removeProperty(n);
-      set('--tm-scale', p.titleMarkScale || 1); set('--tm-scalem', p.titleMarkPhoneScale);
-      set('--tm-move', p.titleMarkPosition); set('--tm-movem', p.titleMarkPhonePosition);
-      set('--tm-cap', p.titleMarkPosition ? '150%' : '');
-    }
-
-    async function applyTitleMark(url, markContainer, textEl) {
-      if (!url) {
-        markContainer.innerHTML = '';
-        markContainer.style.display = 'none';
-        textEl.style.display = '';
-        return;
-      }
-      const svg = await loadTitleMarkSVG(url);
-      if (!svg) {
-        /* Fetch failed — quietly keep showing the text title */
-        markContainer.innerHTML = '';
-        markContainer.style.display = 'none';
-        textEl.style.display = '';
-        return;
-      }
-      markContainer.innerHTML = svg;
-      markContainer.style.display = '';
-      textEl.style.display = 'none';
-    }
-
-    /* Expandable end-credits-style block below the body. Rendered from
-       p.fullCredits (accepts flat OR grouped shape) plus p.cast, which
-       renders as its own "Cast" department at the top of the expanded
-       block — standard billing order, crew follows.
-         Flat:    [{ role, name }, ...]
-         Grouped: [{ department, roles: [{ role, name }, ...] }, ...]
-       Shape is detected per-array (presence of `.department` on the first
-       item) rather than configured — flat suits small crews where a
-       department would only ever hold one name; grouped is worth it once
-       a department has 3+ people.
-       Once the combined Cast + Crew list is long enough that a single
-       column would run tall, the whole thing flows into two columns
-       instead — left fills completely, then continues into the right.
-       Short lists stay in one natural column.
-       The split point is decided directly in JS by walking a flat,
-       ordered list of header/role items and counting weighted units —
-       not by CSS multi-column's height-balancing, which weighs
-       department headers heavily enough to produce lopsided splits (e.g.
-       3 items left / 8 items right on an 11-credit list), and not by
-       `column-fill:auto`, whose interaction with break-avoid rules proved
-       unreliable across browsers. Walking our own list means the exact
-       same split every time, in every browser.
-       Starts collapsed; the toggle animates open using the
-       grid-template-rows 0fr → 1fr trick. */
-    const FC_SPLIT_THRESHOLD = 6;   /* combined cast+crew count that triggers two columns */
-
-    function renderFullCredits(fullCredits, cast) {
-      const container = fdFullCredits;
-      const hasFC = fullCredits && fullCredits.length;
-      const hasCast = cast && cast.length;
-      if (!hasFC && !hasCast) {
-        container.innerHTML = '';
-        container.classList.add('hidden');
-        container.classList.remove('open');
-        return;
-      }
-      container.classList.remove('hidden');
-      container.classList.remove('open');   /* always start collapsed on new film */
-
-      const roleHTML = r =>
-        `<div class="fd-fc-role">
-          <span class="fd-fc-role-label">${r.role || ''}</span>
-          <span class="fd-fc-role-name">${r.name || ''}</span>
-        </div>`;
-      const headerHTML = text => `<span class="fd-fc-dept-name">${text}</span>`;
-
-      /* Build one flat, ordered list of {kind, html} items — this is the
-         single source of truth for both "how many credits total" and
-         "what actual markup renders in what order." Cast first (billing
-         convention), crew after. */
-      const items = [];
-      let totalCount = 0;
-      if (hasCast) {
-        items.push({ kind:'header', html: headerHTML('Cast') });
-        cast.forEach(c => { items.push({ kind:'role', html: roleHTML(c) }); totalCount++; });
-      }
-      if (hasFC) {
-        const isGrouped = fullCredits[0] && Array.isArray(fullCredits[0].roles);
-        if (isGrouped) {
-          fullCredits.forEach(dept => {
-            items.push({ kind:'header', html: headerHTML(dept.department || '') });
-            (dept.roles || []).forEach(r => { items.push({ kind:'role', html: roleHTML(r) }); totalCount++; });
-          });
-        } else {
-          /* When cast is also present, the flat crew list still gets a
-             "Crew" header so the two blocks read as distinct — otherwise
-             it'd look like one long continuous list with just Cast at
-             the top and no matching label for what follows. */
-          if (hasCast) items.push({ kind:'header', html: headerHTML('Crew') });
-          fullCredits.forEach(r => { items.push({ kind:'role', html: roleHTML(r) }); totalCount++; });
-        }
-      }
-
-      /* Below the threshold, everything renders as one flowing column —
-         a lopsided two-column split on a short list looks worse than a
-         single tidy list. Above it, split by actual ROLE COUNT (not
-         weighted height) — headers cost nothing toward the split target,
-         they just travel along with whichever column holds their first
-         role. Weighting headers as "worth roughly N roles of height"
-         was tried first but produces its own asymmetry: a column that
-         happens to contain both headers "spends" that weight without any
-         corresponding visible content, so it ends up under-filled with
-         actual roles relative to the other column. Splitting on role
-         count directly guarantees both columns show a near-equal number
-         of visible entries — the thing that actually reads as "balanced"
-         to a viewer, rather than the two boxes matching height exactly. */
-      let splitAt = null;
-      if (totalCount > FC_SPLIT_THRESHOLD) {
-        const roleTarget = Math.ceil(totalCount / 2);
-        let roleAcc = 0;
-        splitAt = items.length;
-        for (let i = 0; i < items.length; i++) {
-          if (items[i].kind === 'role') {
-            roleAcc++;
-            if (roleAcc >= roleTarget) { splitAt = i + 1; break; }
-          }
-        }
-        if (splitAt > 0 && items[splitAt - 1].kind === 'header') splitAt -= 1;
-        if (splitAt <= 0 || splitAt >= items.length) splitAt = null; /* degenerate cut — don't split */
-      }
-
-      const bodyHTML = splitAt
-        ? `<div class="fd-fc-col">${items.slice(0, splitAt).map(i => i.html).join('')}</div>
-           <div class="fd-fc-col">${items.slice(splitAt).map(i => i.html).join('')}</div>`
-        : items.map(i => i.html).join('');
-
-      container.innerHTML = `
-        <button class="fd-fc-toggle" type="button" aria-expanded="false" aria-controls="fd-fc-content">
-          <span class="fd-fc-label">Full Credits</span>
-          <span class="fd-fc-chevron" aria-hidden="true"></span>
-        </button>
-        <div class="fd-fc-content" id="fd-fc-content">
-          <div><div class="fd-fc-inner${splitAt ? ' fd-fc-inner--split' : ''}">${bodyHTML}</div></div>
-        </div>
-      `;
-
-      const toggle = container.querySelector('.fd-fc-toggle');
-      const label  = container.querySelector('.fd-fc-label');
-      toggle.addEventListener('click', () => {
-        const isOpen = container.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', String(isOpen));
-        label.textContent = isOpen ? 'Hide Credits' : 'Full Credits';
-      });
-      /* Cursor consistency with the rest of the site's custom-cursor UI */
-      toggle.addEventListener('mouseenter', curView);
-      toggle.addEventListener('mouseleave', curOff);
-    }
-
-    function renderContentBlocks(p) {
-      const blocks = [];
-      const synopsis = p.synopsis || p.text || '';
-      if (synopsis) {
-        blocks.push(`<div class="fd-block">
-          <span class="fd-label">Synopsis</span>
-          <p>${synopsis.replace(/\n\n/g, '</p><p>')}</p>
-        </div>`);
-      }
-      if (p.directorNote) {
-        blocks.push(`<div class="fd-block">
-          <span class="fd-label">Director's Note</span>
-          <p>${p.directorNote.replace(/\n\n/g, '</p><p>')}</p>
-        </div>`);
-      }
-      /* p.role is intentionally not rendered here — role info is already
-         communicated by the Credits block (Director/Writer/etc.), and a
-         standalone Role block was creating redundant visual clutter. The
-         field is preserved in the schema for backward compatibility. */
-      fdContent.innerHTML = blocks.join('');
-      /* If no content and no credits, hide the whole body */
-      const hasCredits = (p.credits || []).length > 0;
-      fdBody.classList.toggle('hidden', !blocks.length && !hasCredits);
-    }
-
-    /* Row-span sizing for the stills grid — each tile spans as many
-       grid rows as needed to match its image's natural aspect ratio.
-       Kept in sync with #fd-stills CSS: grid-auto-rows and gap values. */
-    const STILL_ROW_UNIT = 6;
-    const STILL_GAP_DT   = 14;
-    const STILL_GAP_MB   = 8;
-
-    function sizeStillTile(tile, naturalW, naturalH) {
-      if (!naturalW || !naturalH) return;
-      const mobile = window.matchMedia('(max-width:900px)').matches;
-      const cols   = mobile ? 2 : 3;
-      const gap    = mobile ? STILL_GAP_MB : STILL_GAP_DT;
-      const cW     = fdStills.clientWidth;
-      if (!cW) return;
-      const tileW  = (cW - gap * (cols - 1)) / cols;
-      const tileH  = tileW * (naturalH / naturalW);
-      const rows   = Math.max(1, Math.ceil((tileH + gap) / (STILL_ROW_UNIT + gap)));
-      tile.style.gridRowEnd = `span ${rows}`;
-    }
-
-    /* Re-size all tiles on window resize while the detail view is open */
-    let stillsResizeTimer = null;
-    window.addEventListener('resize', () => {
-      if (!filmDetail.classList.contains('open')) return;
-      clearTimeout(stillsResizeTimer);
-      stillsResizeTimer = setTimeout(() => {
-        fdStills.querySelectorAll('.fd-still img').forEach(img => {
-          const w = img.naturalWidth, h = img.naturalHeight;
-          if (w && h) sizeStillTile(img.closest('.fd-still'), w, h);
-        });
-      }, 180);
-    });
-
-    function renderStillsGrid(gallery, filmIdx) {
-      const items = gallery || [];
-      if (!items.length) {
-        fdStillsBlk.classList.add('hidden');
-        fdStills.innerHTML = '';
-        return;
-      }
-      fdStillsBlk.classList.remove('hidden');
-      fdStills.innerHTML = items.map((item, i) => {
-        if (item.vimeo && item.vimeo !== 'YOUR_VIMEO_ID') {
-          return `<div class="fd-still fd-still-video" data-gi="${i}" role="button" tabindex="0" aria-label="Play video">
-            <img src="" alt="" data-vimeo="${item.vimeo}">
-          </div>`;
-        }
-        return `<div class="fd-still" data-gi="${i}" role="button" tabindex="0" aria-label="Open still ${i+1}">
-          <img src="${item.src || ''}" alt="" loading="lazy" decoding="async">
-        </div>`;
-      }).join('');
-
-      fdStills.querySelectorAll('.fd-still').forEach(el => {
-        const img = el.querySelector('img');
-        if (img) {
-          img.addEventListener('load', () => {
-            /* Fires for every src assignment, including Vimeo oEmbed swaps */
-            sizeStillTile(el, img.naturalWidth, img.naturalHeight);
-            img.classList.add('loaded');
-          });
-          const vId = img.dataset.vimeo;
-          if (vId) {
-            fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${vId}&width=800`)
-              .then(r => r.json())
-              .then(d => { if (d.thumbnail_url) img.src = d.thumbnail_url.replace(/_\d+$/, '_800'); })
-              .catch(() => {});
-          }
-        }
-        el.addEventListener('mouseenter', curView);
-        el.addEventListener('mouseleave', curOff);
-        const openStill = () => {
-          const gi = parseInt(el.dataset.gi);
-          const fake = { currentTarget: { dataset: { section: 'film', idx: String(filmIdx) } }, preventDefault() {} };
-          openGallery(fake);
-          if (gi > 0) { gIdx = gi; renderGalleryItem(gi, true); }
-        };
-        el.addEventListener('click', openStill);
-        el.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openStill(); }
-        });
-      });
-    }
-
-    /* Hero image cycling — for films without a trailer, the hero loops
-       through the cover + gallery stills instead of sitting on one image.
-       This timer is cleared whenever the hero is re-rendered or the detail
-       view closes, otherwise a zombie interval keeps firing off-screen.
-       heroVimeoListener holds the postMessage handler for the video case
-       so it can be cleaned up the same way. */
-    let heroCycleTimer = null;
-    let heroVimeoListener = null;
-
-    function loadFilmDetailHero(p) {
-      if (heroCycleTimer) { clearInterval(heroCycleTimer); heroCycleTimer = null; }
-      if (heroVimeoListener) {
-        window.removeEventListener('message', heroVimeoListener);
-        heroVimeoListener = null;
-      }
-      fdHeroMedia.innerHTML = '';
-      const galleryVimeo = (p.gallery || []).find(g => g.vimeo && g.vimeo !== 'YOUR_VIMEO_ID');
-      const vimeoId = p.trailer || (galleryVimeo && galleryVimeo.vimeo);
-
-      if (vimeoId) {
-        /* Video case: place a static cover behind to hold the space while
-           the iframe boots, then fade it out once the video is actually
-           visible. Otherwise the two half-opaque layers composite into a
-           ghost-image double-exposure effect. */
-        const img = document.createElement('img');
-        img.alt = p.title || '';
-        img.addEventListener('load', () => img.classList.add('loaded'));
-        const variants = [p.cover, p.folder + 'cover.avif', p.folder + 'cover.webp', p.folder + 'cover.jpg']
-          .filter((v, i, a) => v && a.indexOf(v) === i);
-        let vi = 0;
-        function tryVariant() {
-          if (vi >= variants.length) return;
-          img.onerror = tryVariant;
-          img.src = variants[vi++];
-        }
-        tryVariant();
-        fdHeroMedia.appendChild(img);
-
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://player.vimeo.com/video/${vimeoId}?dnt=1&background=1&autoplay=1&loop=1&muted=1`;
-        iframe.allow = 'autoplay';
-        iframe.tabIndex = -1;
-        requestAnimationFrame(() => {
-          const w = fdHeroMedia.offsetWidth || window.innerWidth;
-          const h = fdHeroMedia.offsetHeight || window.innerHeight;
-          const vR = 16 / 9, cR = w / h;
-          let fW, fH;
-          if (cR > vR) { fW = w + 2; fH = Math.ceil(w / vR) + 2; }
-          else         { fH = h + 2; fW = Math.ceil(h * vR) + 2; }
-          iframe.style.width  = fW + 'px';
-          iframe.style.height = fH + 'px';
-        });
-
-        function activateVideo() {
-          iframe.classList.add('loaded');
-          img.classList.remove('loaded');   /* fade the placeholder out */
-        }
-
-        /* Vimeo postMessage handshake: the player emits `ready` on its own
-           when initialised, but every other event (play, timeupdate) needs
-           an explicit `addEventListener` subscription — and subscriptions
-           sent BEFORE `ready` fires are silently dropped. So: listen first,
-           subscribe on ready, activate once its clock is moving. If the video never plays
-           (autoplay blocked, network drops), no `timeupdate` fires and the
-           cover just stays — better than fading to a black hole. */
-        heroVimeoListener = function(e) {
-          if (!/^https?:\/\/player\.vimeo\.com/.test(e.origin)) return;
-          try {
-            const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-            if (d.event === 'ready') {
-              iframe.contentWindow.postMessage(
-                JSON.stringify({ method: 'addEventListener', value: 'timeupdate' }), '*'
-              );
-            } else if (d.event === 'timeupdate' && d.data && d.data.seconds > .2) {
-              activateVideo();
-              window.removeEventListener('message', heroVimeoListener);
-              heroVimeoListener = null;
-            }
-          } catch(_) {}
-        };
-        window.addEventListener('message', heroVimeoListener);
-
-        fdHeroMedia.appendChild(iframe);
-        return;
-      }
-
-      /* No video — cycle through the cover + any still gallery items.
-         Cover leads so the strongest single image is the entry point. */
-      const stills = [];
-      if (p.cover) stills.push(p.cover);
-      (p.gallery || []).forEach(g => {
-        if (g.src && !stills.includes(g.src)) stills.push(g.src);
-      });
-
-      if (!stills.length) return;
-
-      stills.forEach((src, i) => {
-        const img = document.createElement('img');
-        img.className = 'hero-cycle-img';
-        img.alt = p.title || '';
-        img.decoding = 'async';
-        if (i > 0) img.loading = 'lazy';
-        /* First image becomes active as soon as it loads; the rest wait
-           for their turn in the cycle. */
-        img.addEventListener('load', () => {
-          if (i === 0 && !fdHeroMedia.querySelector('.hero-cycle-img.active')) {
-            img.classList.add('active');
-          }
-        });
-        img.src = src;
-        fdHeroMedia.appendChild(img);
-      });
-
-      if (stills.length < 2) return;
-
-      let cycleIdx = 0;
-      heroCycleTimer = setInterval(() => {
-        const imgs = fdHeroMedia.querySelectorAll('.hero-cycle-img');
-        if (imgs.length < 2) return;
-        imgs[cycleIdx].classList.remove('active');
-        cycleIdx = (cycleIdx + 1) % imgs.length;
-        imgs[cycleIdx].classList.add('active');
-      }, 3500);
-    }
-
-    function renderFilmDetail(idx) {
-      const projects = resolvedProjects['film'] || [];
-      const p = projects[idx];
-      if (!p) return;
-      currentFilmIdx = idx;
-
-      /* Header meta line: year · category · runtime */
-      const parts = [];
-      if (p.year)     parts.push(`<span>${p.year}</span>`);
-      if (p.category) parts.push(`<span>${p.category}</span>`);
-      if (p.runtime)  parts.push(`<span>${p.runtime}</span>`);
-      fdYearCat.innerHTML = parts.join('');
-      fdTitle.textContent = p.title || '';
-      [fdTitle, fdTitleMark].forEach(t => titleVars(t, p));
-      applyTitleMark(p.titleMarkHero, fdTitleMark, fdTitle);
-      fdLogline.textContent = p.logline || p.caption || '';
-
-      loadFilmDetailHero(p);
-      renderLaurels(p.laurels);
-      renderContentBlocks(p);
-      renderCredits(p.credits);
-      renderFullCredits(p.fullCredits, p.cast);
-      renderStillsGrid(p.gallery, idx);
-
-      /* Prev / Next */
-      const prevP = projects[idx - 1];
-      const nextP = projects[idx + 1];
-      fdPrev.classList.toggle('off', !prevP);
-      fdNext.classList.toggle('off', !nextP);
-      fdPrevTitle.textContent = prevP ? prevP.title : '—';
-      fdNextTitle.textContent = nextP ? nextP.title : '—';
-    }
-
-    function openFilmDetail(idx) {
-      renderFilmDetail(idx);
-      filmDetail.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      fdScroll.scrollTop = 0;
-      openLayer('film', fdScroll);
-    }
-
-    function closeFilmDetail() {
-      filmDetail.classList.remove('open');
-      /* Kill the hero iframe / cycle timer / vimeo listener so audio, CPU,
-         and event handlers all stop. */
-      if (heroCycleTimer) { clearInterval(heroCycleTimer); heroCycleTimer = null; }
-      if (heroVimeoListener) {
-        window.removeEventListener('message', heroVimeoListener);
-        heroVimeoListener = null;
-      }
-      fdHeroMedia.innerHTML = '';
-      if (!gallery.classList.contains('open')) {
-        document.body.style.overflow = '';
-      }
-      syncLayers();
-    }
-
-    function navigateFilmDetail(delta) {
-      const projects = resolvedProjects['film'] || [];
-      const newIdx = currentFilmIdx + delta;
-      if (newIdx < 0 || newIdx >= projects.length) return;
-      fdScroll.classList.add('transitioning');
-      setTimeout(() => {
-        renderFilmDetail(newIdx);
-        fdScroll.scrollTop = 0;
-        requestAnimationFrame(() => fdScroll.classList.remove('transitioning'));
-      }, 260);
-    }
-
-    fdClose.addEventListener('click', layerBack);
-    fdPrev.addEventListener('click', () => navigateFilmDetail(-1));
-    fdNext.addEventListener('click', () => navigateFilmDetail(1));
-    document.addEventListener('keydown', e => {
-      if (!filmDetail.classList.contains('open')) return;
-      if (gallery.classList.contains('open')) return; /* let gallery handle keys */
-      if (e.key === 'Escape')     layerBack();
-      if (e.key === 'ArrowRight') navigateFilmDetail(1);
-      if (e.key === 'ArrowLeft')  navigateFilmDetail(-1);
     });
 
     /* ── PHOTOGRAPHY GROUPS ──
@@ -4708,7 +3741,8 @@
     function showLanding() {
       if (landing.classList.contains('open')) return;
       if (gallery.classList.contains('open')) closeGallery();
-      if (filmDetail.classList.contains('open')) closeFilmDetail();
+      if (films.player.classList.contains('open')) films.stop();
+      if (filmDetail.classList.contains('open')) films.shut();
       closeNav();
       landingChosen = false;
       landingNext = landingSide;
