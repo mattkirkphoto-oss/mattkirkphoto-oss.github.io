@@ -53,4 +53,4 @@ THE FOLDERS
     project-9   Churchill College Marriage Formal
     project-10  Graduation Photos
     project-11  'Follies' Production Photography
-    project-12  Les Miserables Production Photography
+    project-12  Les Misérables Production Photography
