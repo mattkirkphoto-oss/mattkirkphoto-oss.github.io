@@ -94,8 +94,8 @@
     #no-js a { color:inherit; }
 
     #grain {
-      position: fixed; inset: -50%; z-index: 9000;
-      width: 200%; height: 200%;
+      position: fixed; inset: -10%; z-index: 9000;   /* just past the edges, so it can shift about without costing much to draw */
+      width: 120%; height: 120%;
       pointer-events: none;
       opacity: 0.025;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -172,6 +172,7 @@
     @media (max-width:900px) { #photography.over > .section-inner:last-child, #photography.over .ph-group:last-child { padding-bottom:60px; } }
     /* The end of one section and the start of the next, going dark and coming up as you scroll between them */
     .shade { position:absolute; z-index:30; left:0; right:0; height:100vh; height:calc(100lvh + env(safe-area-inset-bottom)); background:var(--bg); opacity:0; pointer-events:none; will-change:opacity; }   /* part of the page, so it also covers what shows behind a phone's toolbar */
+    .shade.rush { transition:opacity .3s ease; }
     .shade.low { bottom:0; } .shade.high { top:-2px; }   /* over the line between them too */
     #videography, #film { position:relative; }
 
@@ -185,8 +186,7 @@
       border-bottom:var(--line) solid transparent;
     }
     #nav.scrolled {
-      background:rgba(10,10,10,0.94);
-      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      background:rgba(10,10,10,.97);   /* no blur behind it: that has to be redrawn on every frame of a scroll */
       border-bottom-color:var(--rule);
     }
     .nav-logo {
@@ -458,7 +458,8 @@
       text-transform:uppercase; color:var(--mid);
     }
     .film-entry-title {
-      font-size:clamp(32px, 4vw, 56px);
+      font-size:calc(clamp(32px, 4vw, 56px) * min(var(--tm-scale, 1), 1.5));
+      translate:var(--tm-move, 0 0);
       font-weight:200; letter-spacing:0.015em;
       line-height:1.02; text-transform:uppercase;
       color:var(--text);
@@ -484,7 +485,8 @@
          can otherwise push the container past the screen edge. Clamps at
          92% of container width regardless of scale value, so the SVG can
          never overflow horizontally no matter what scale a JSON file sets. */
-      max-width:92%;
+      max-width:var(--tm-cap, 92%);   /* wider once the size has been set in the Website Editor */
+      translate:var(--tm-move, 0 0);
       color:var(--text);         /* SVG uses fill:currentColor */
       transition:transform 0.55s var(--ease);
     }
@@ -556,8 +558,8 @@
         align-items:flex-start;
         width:100%;
       }
-      .film-entry-title { font-size:clamp(28px, 8vw, 44px); }
-      .film-entry-title-mark { width:calc(min(48vw, 220px) * var(--tm-scale, 1)); }
+      .film-entry-title { font-size:calc(clamp(28px, 8vw, 44px) * min(var(--tm-scalem, var(--tm-scale, 1)), 1.3)); translate:var(--tm-movem, var(--tm-move, 0 0)); }
+      .film-entry-title-mark { width:calc(min(48vw, 220px) * var(--tm-scalem, var(--tm-scale, 1))); max-width:100%; translate:var(--tm-movem, var(--tm-move, 0 0)); }
       .film-entry-logline { font-size:13px; }
     }
 
@@ -658,7 +660,7 @@
       content:'·'; margin:0 14px; opacity:0.5;
     }
     #fd-title {
-      font-size:clamp(44px, 8vw, 92px);
+      font-size:calc(clamp(44px, 8vw, 92px) * min(var(--tm-scale, 1), 1.5));
       font-weight:200; letter-spacing:0.015em;
       line-height:1.02; text-transform:uppercase;
       color:var(--text);
@@ -956,9 +958,9 @@
       #fd-eyebrow { top:20px; left:22px; }
       #fd-hero { height:80vh; min-height:520px; }
       #fd-hero-overlay { padding:0 22px 32px; gap:14px; }
-      #fd-title { max-width:none; }
+      #fd-title { max-width:none; font-size:calc(clamp(44px, 8vw, 92px) * min(var(--tm-scalem, var(--tm-scale, 1)), 1)); }
 
-      #fd-title-mark { width:calc(min(84vw, 420px) * var(--tm-scale, 1)); }
+      #fd-title-mark { width:calc(min(84vw, 420px) * var(--tm-scalem, var(--tm-scale, 1))); }
       .fd-laurel { gap:10px; font-size:9px; letter-spacing:0.24em; flex-wrap:wrap; justify-content:center; }
       .fd-laurel > *:not(:last-child)::after { margin-left:10px; }
       #fd-body {
@@ -1125,7 +1127,7 @@
     .films:not(.quiet) #g-foot { transition-duration:.25s; }
     /* One film and one line underneath: what is next, and the controls */
     .films #g-thumbs, .films .g-arrow, .films #g-caption, .films #g-count { display:none; }
-    .films #g-title { font-size:max(11px, var(--small)); } .films #g-meta { margin:0 auto 0 22px; letter-spacing:var(--track-tight); white-space:nowrap; }
+    .films #g-title { font-size:max(11px, var(--small)); } .films #g-meta { margin:0 auto 0 .5em; letter-spacing:var(--track-tight); white-space:nowrap; } .films #g-meta:not(:empty)::before { content:"\b7\a0"; }
     .films #g-desc .g-kind { display:none; }   /* phones have no room for the type and year beside the name, so they go in Details */
     #g-next-film { display:none; align-items:center; gap:12px; padding:12px 0; border:0; background:none; color:var(--text); font-family:var(--f); font-size:var(--small); font-weight:300; letter-spacing:var(--track-tight); text-transform:uppercase; opacity:.68; transition:opacity .25s; }
     .films #g-next-film.on { display:flex; } #g-next-film:hover { opacity:1; }
@@ -2098,6 +2100,11 @@
              Default 1 (no change); clamped to 0.5–2 so a typo can't
              produce an invisible or page-breaking title. */
           titleMarkScale: Math.min(2, Math.max(0.5, Number(meta.titleMarkScale) || 1)),
+          /* Set in the Website Editor: the size on phones, and how far the title is moved from its usual
+             place on the film section, as a share of its own width and height ("10% -20%") */
+          titleMarkPhoneScale: +meta.titleMarkPhoneScale ? Math.min(2, Math.max(0.5, +meta.titleMarkPhoneScale)) : 0,
+          titleMarkPosition:      meta.titleMarkPosition      || '',
+          titleMarkPhonePosition: meta.titleMarkPhonePosition || '',
           caption:       meta.caption     || '',
           year:          meta.year        || '',
           category:      meta.category    || '',
@@ -2605,11 +2612,11 @@
        People saving data are left alone. */
     function whenNear(el, run) {
       if (navigator.connection && navigator.connection.saveData) return;
-      const near = new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) { near.disconnect(); run(); } }, { rootMargin:'250% 0px' });
+      const near = new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) { near.disconnect(); whenStill(run); } }, { rootMargin:'250% 0px' });
       near.observe(el);
     }
-    /* Nothing starts loading or playing while the page is gliding, so the glide stays smooth */
-    function whenStill(run) { if (glide) setTimeout(() => whenStill(run), 80); else run(); }
+    /* Nothing starts loading or playing while the page is gliding or being scrolled fast, so it stays smooth */
+    function whenStill(run) { if (glide || rushing() || (Math.abs(speed) > 2.4 && performance.now() - movedAt < 150)) setTimeout(() => whenStill(run), 80); else run(); }
     function swapWords(el, html, now) {
       clearTimeout(el.swapTimer);
       if (now) { el.innerHTML = html; el.classList.remove('off'); return; }
@@ -2886,7 +2893,7 @@
         const img   = el.querySelector('.film-entry-img');
         const titleEl     = el.querySelector('.film-entry-title');
         const titleMarkEl = el.querySelector('.film-entry-title-mark');
-        titleMarkEl.style.setProperty('--tm-scale', p.titleMarkScale || 1);
+        titleVars(el, p);
         applyTitleMark(p.titleMark, titleMarkEl, titleEl);
 
         /* Cover format fallback (avif → webp → jpg) */
@@ -3157,6 +3164,14 @@
        can pass different fields — e.g. the section-page index uses
        p.titleMark while the centred hero uses p.titleMarkHero, which may
        be a differently-composed file for the same film. */
+    /* Size and place of a film's title, from its project.json */
+    function titleVars(el, p) {
+      const set = (n, v) => v ? el.style.setProperty(n, v) : el.style.removeProperty(n);
+      set('--tm-scale', p.titleMarkScale || 1); set('--tm-scalem', p.titleMarkPhoneScale);
+      set('--tm-move', p.titleMarkPosition); set('--tm-movem', p.titleMarkPhonePosition);
+      set('--tm-cap', p.titleMarkPosition ? '150%' : '');
+    }
+
     async function applyTitleMark(url, markContainer, textEl) {
       if (!url) {
         markContainer.innerHTML = '';
@@ -3551,7 +3566,7 @@
       if (p.runtime)  parts.push(`<span>${p.runtime}</span>`);
       fdYearCat.innerHTML = parts.join('');
       fdTitle.textContent = p.title || '';
-      fdTitleMark.style.setProperty('--tm-scale', p.titleMarkScale || 1);
+      [fdTitle, fdTitleMark].forEach(t => titleVars(t, p));
       applyTitleMark(p.titleMarkHero, fdTitleMark, fdTitle);
       fdLogline.textContent = p.logline || p.caption || '';
 
@@ -3680,6 +3695,11 @@
        over once it has run CROSS of a screen past the edge, otherwise the page eases back.
        NEAR: a page that comes to rest this close to the top of a section lines up with it. */
     const CROSS = .15, NEAR = .08;
+    /* Scrolling faster than this (pixels in about a fifth of a second) runs straight through from one
+       section to the next without a glide or a fade, and the page lines itself up once it slows down */
+    const RUSH = 480;
+    let rush = 0, rushAt = -1e4, rushEnd = 0, turnAt = 0;
+    const rushing = () => performance.now() - rushAt < 400;
     const cue = document.getElementById('next-cue');
     function paintCue() {
       const y = window.scrollY, j = flickOn() && joins().find(j => j.dark && y >= j.a - 3 && y <= j.b);
@@ -3708,9 +3728,10 @@
       const d = document.createElement('div'); d.className = 'shade ' + n; box.append(d); return d;
     }));
     function paintVeil() {
-      const y = window.scrollY, list = joins();
+      const y = window.scrollY, list = joins(), fast = rushing(), eased = performance.now() - rushAt < 600;
+      shades.flat().forEach(d => d.classList.toggle('rush', eased));
       parted.forEach((el, i) => {
-        const j = list.find(j => j.dark && j.el === el), p = j ? Math.max(0, Math.min(1, (y - j.a) / (j.b - j.a))) : -1;
+        const j = list.find(j => j.dark && j.el === el), p = j && !fast ? Math.max(0, Math.min(1, (y - j.a) / (j.b - j.a))) : -1;
         shades[i][0].style.opacity = p < 0 ? 0 : Math.min(1, p * 1.9);
         shades[i][1].style.opacity = p < 0 ? 0 : 1 - Math.max(0, Math.min(1, (p - .38) / .58));
       });
@@ -3732,9 +3753,10 @@
       const turning = speed * dist < 0;
       const v = turning ? speed * ms : Math.sign(dist) * Math.min(Math.abs(dist) * 2.6, Math.max(Math.abs(dist) * 1.2, Math.abs(speed) * ms));
       glideTo = to; tail = now - wheelAt < 200 ? pushDir : 0;   /* which way a wheel or trackpad set it off */
-      let was = from, wasAt = now;
+      let was = from, wasAt = 0, begun = 0;
       const step = time => {
-        const t = Math.max(0, Math.min(1, (time - now) / ms)), y = t < 1 ? from + dist * t * t * (3 - 2 * t) + v * t * (1 - t) * (1 - t) : to;
+        if (!begun) begun = wasAt = time - 16;   /* moves from its very first frame */
+        const t = Math.max(0, Math.min(1, (time - begun) / ms)), y = t < 1 ? from + dist * t * t * (3 - 2 * t) + v * t * (1 - t) * (1 - t) : to;
         window.scrollTo({ top:y, behavior:'instant' });
         if (time > wasAt) { speed = (y - was) / (time - wasAt); was = y; wasAt = time; }
         if (t < 1) glide = requestAnimationFrame(step); else { glide = 0; speed = 0; glideEnd = time; paintCue(); }
@@ -3761,7 +3783,8 @@
       byTouch = false;
       if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !flickOn()) return;
       const now = performance.now(), dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1), was = wheelSize;
-      const fresh = now - wheelAt > 160, fading = !fresh && (size < was || (size === was && size < 60));
+      const fresh = e.timeStamp - turnAt > 160, fading = !fresh && (size < was || (size === was && size < 60));
+      rush = (dir === pushDir ? rush * Math.exp((turnAt - e.timeStamp) / 200) : 0) + size; turnAt = e.timeStamp;   /* the mouse's own clock, so a busy moment on the page doesn't look like a pause */
       push = fresh || dir !== pushDir ? size : push + size; pushDir = dir;
       wheelAt = now; wheelSize = size;
       if (glide) {   /* only a real push the other way turns it round */
@@ -3775,6 +3798,7 @@
         if (!fresh && dir === tail && now - glideEnd < 2500 && (size <= was * 1.3 + 8) && !(size === was && size >= 60)) { e.preventDefault(); return; }
         tail = 0;
       }
+      if (rush > RUSH && !fresh) { rushAt = now; wheelHeld = wheelIn = false; clearTimeout(rushEnd); rushEnd = setTimeout(paintVeil, 420); return; }   /* going fast: the browser scrolls, nothing gets in its way */
       const g = flickGoal(dir);
       if (fresh) { wheelHeld = !!(g && g.stop); wheelIn = !!(g && g.join); }
       if (!g) return;
@@ -3846,7 +3870,7 @@
       if (!glide) {
         speed = now - movedAt < 90 && now > movedAt ? speed * .4 + (y - lastY) / (now - movedAt) * .6 : 0;
         /* the browser's own smooth scrolling can still be running after the last turn of the wheel */
-        const c = !byTouch && !finger && now - wheelAt < 400 && !wheelIn && flickOn() && crossing(headed);
+        const c = !byTouch && !finger && now - wheelAt < 400 && !wheelIn && !rushing() && flickOn() && crossing(headed);
         if (c && c.over) flickTo(c.to);
       }
       lastY = y; movedAt = now;

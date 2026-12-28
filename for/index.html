@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Private gallery · Matt Kirkham</title>
+<!-- The page clients open. Each delivery is one file in this folder, made with the Delivery Maker:
+     mattkirkham.com/for/#radiance-k7mq reads radiance-k7mq.json. The title, the end date and (if chosen) the
+     cover can be read by anyone; the message, the OneDrive link and the photos are locked with the password. -->
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..600&display=swap" rel="stylesheet">
+<style>
+/* the site's own settings, copied from index.html */
+:root{color-scheme:dark;--bg:#0a0a0a;--bg2:#101010;--text:#f2ede5;--mid:rgba(242,237,229,.72);--line:1px;--rule:rgba(242,237,229,.16);--edge:rgba(242,237,229,.1);--edge-hover:rgba(242,237,229,.28);--edge-on:rgba(242,237,229,.55);--track-text:.02em;--track-cap:.1em;--track-tight:.2em;--track:.28em;--track-wide:.36em;--ease:cubic-bezier(.25,.46,.45,.94);--small:clamp(10px,.7vw,15px);--words:clamp(14px,.92vw,20px);--g:44px}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scrollbar-width:thin;scrollbar-color:rgba(242,237,229,.25) transparent;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:200 14px/1.8 Manrope,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.shut,body.viewing{overflow:hidden}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0}button{cursor:pointer;text-align:left}img{display:block}a{color:inherit;text-decoration:none}
+:focus{outline:none}:focus-visible{outline:var(--line) solid var(--edge-on);outline-offset:4px}
+.idx{font-size:var(--small);font-weight:300;letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--mid)}
+.big{font-size:clamp(34px,5vw,84px);font-weight:200;letter-spacing:.14em;line-height:1.15;text-transform:uppercase;text-wrap:balance}
+.say{font-size:var(--words);letter-spacing:var(--track-text);line-height:1.7;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:var(--small);font-weight:300;letter-spacing:var(--track);text-transform:uppercase;opacity:.78;white-space:nowrap;transition:opacity .3s}.btn:hover{opacity:1}
+.btn.main{padding:0 22px;border:var(--line) solid var(--edge-on);opacity:1;font-weight:400;transition:background .3s,color .3s}.btn.main:hover{background:var(--text);color:var(--bg)}
+.btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;flex:none}
+
+/* one opening screen: the password sits on it, then gives way to the message */
+#cover{position:relative;height:100svh;min-height:480px;overflow:hidden;background:var(--bg2)}
+#cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(1);scale:1;transition:filter 1.4s ease,scale 1.8s var(--ease)}
+.shut #cover>img{filter:brightness(.42);scale:1.05}
+#cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,10,10,.6),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93))}
+.top{position:absolute;z-index:2;inset:30px var(--g) auto;display:flex;justify-content:space-between;align-items:center;font-size:var(--small);letter-spacing:var(--track-tight);font-weight:500;text-transform:uppercase}
+.low{position:absolute;z-index:2;inset:auto var(--g) 40px;display:grid;grid-template-columns:1fr minmax(0,46ch);gap:20px 40px;align-items:end;font-size:var(--words)}
+.low .idx{margin-bottom:10px}
+.swap .say{white-space:pre-line}.swap{display:grid;align-items:end}.swap>*{grid-area:1/1;transition:opacity .6s ease .35s,visibility 0s}
+.shut .swap>.in,body:not(.shut) .swap>form{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+form label{display:block;margin-bottom:6px}
+.field{display:flex;align-items:center;border-bottom:var(--line) solid var(--edge-on);transition:border-color .3s}.field:focus-within{border-color:var(--text)}
+.field input{flex:1;height:50px;font-size:max(16px,var(--words));letter-spacing:var(--track-cap)}.field input:focus-visible{outline:none}.field input::placeholder{color:var(--mid);opacity:1;letter-spacing:var(--track-text)}
+#wrong{min-height:26px;margin-top:8px;font-size:13px;font-weight:300;color:var(--mid)}
+.row{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-top:20px}
+
+/* the bar */
+#bar{position:sticky;top:0;z-index:5;height:56px;padding:0 var(--g);display:flex;align-items:center;gap:28px;background:rgba(10,10,10,.97);border-bottom:var(--line) solid var(--rule);font-size:var(--small);font-weight:300;letter-spacing:var(--track-tight);text-transform:uppercase}
+#bar b{font-weight:500}#bar .n{color:var(--mid)}#bar .n::before{content:"\b7\a0"}#bar .name{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* photos keep their own shape; each row fills the width */
+#grid{display:flex;flex-wrap:wrap;gap:10px;padding:28px var(--g) 0}
+.ph{position:relative;flex:none;width:var(--w,100%);aspect-ratio:var(--r);transition:transform .45s var(--ease);transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--lift,1))}
+.ph:hover{z-index:1}.ph>button:first-child{display:block;width:100%;height:100%;overflow:hidden;cursor:zoom-in}.ph img{width:100%;height:100%;object-fit:cover;background:var(--bg2)}
+.ph::after{content:'';position:absolute;inset:0;pointer-events:none;border:var(--line) solid var(--edge);transition:border-color .3s}.ph:hover::after{border-color:var(--edge-hover)}
+
+#thanks{min-height:78svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:90px var(--g) 60px;gap:22px}
+#thanks .say{max-width:44ch}#thanks .row{justify-content:center;margin-top:10px}.top .left{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--text)}#thanks .row+.row{margin-top:-8px}#thanks .left{margin-top:14px}
+footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bottom:26px}footer>*{flex:1;border-top:var(--line) solid var(--rule);padding-top:14px}footer>:last-child{text-align:right}
+
+/* one photo */
+#view{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:56px 1fr 60px;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}#view.open{opacity:1;visibility:visible;transition:opacity .4s ease}
+#view .vb{display:flex;align-items:center;gap:28px;padding:0 var(--g);font-size:var(--small);font-weight:300;letter-spacing:var(--track-tight);text-transform:uppercase}#view .vb .btn:last-child,#view .vb .to{margin-left:auto}
+#frame{position:relative;margin:0 var(--g)}#frame img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border:var(--line) solid var(--edge);opacity:0;transition:opacity .4s ease}#frame img.on{opacity:1}
+.side{position:absolute;z-index:1;top:0;bottom:0;width:32%;cursor:w-resize}.side.r{right:0;cursor:e-resize}
+#toast{position:fixed;z-index:80;left:50%;bottom:34px;transform:translateX(-50%);padding:12px 20px;background:var(--bg2);border:var(--line) solid var(--edge-hover);font-size:13px;font-weight:300;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:90vw}#toast.on{opacity:1}
+@media(max-width:900px){
+ :root{--g:22px}.top{inset:24px var(--g) auto}.top .left{position:static;transform:none}
+ .low{grid-template-columns:1fr;bottom:28px;gap:22px}
+ #bar{gap:18px;padding:0 16px}#bar .btn span{display:none}#bar .btn{min-width:44px;justify-content:center}
+ #grid{padding:8px 8px 0;gap:8px}
+ #view .vb{padding:0 16px;gap:18px}#frame{margin:0 8px}
+ footer{flex-direction:column}footer>:last-child{text-align:left;border:0;padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+#more{padding:22px var(--g) 0;text-align:center}
+#busy{opacity:.6}
+.off form,.off .left{display:none}
+@media(max-width:900px){#grid{justify-content:center}}
+</style></head><body class="shut off">
+<section id="cover"><img alt="" hidden>
+ <div class="top"><a href="/">Matt Kirkham</a><span class="idx left"></span></div>
+ <div class="low"><div><p class="idx">Private gallery</p><h1 class="big" id="title"></h1></div>
+  <div class="swap">
+   <form><label class="idx" for="pw">Password</label><div class="field"><input id="pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="btn">Open</button></div><p id="wrong" role="status"></p></form>
+   <div class="in"><p class="say" id="message"></p><div class="row"><a class="btn main get" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3.5 6 7 9.5 10.5 6M1 13h12"/></svg>Download from OneDrive</a><button class="btn" data-down>Preview photos</button></div></div>
+  </div></div></section>
+<main hidden>
+ <div id="bar"><p class="name"><b></b> <span class="n"></span></p><a class="btn get" target="_blank" rel="noopener noreferrer" aria-label="Download from OneDrive"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3.5 6 7 9.5 10.5 6M1 13h12"/></svg><span>Download from OneDrive</span></a></div>
+ <div id="grid"></div><p id="more" class="say" hidden></p>
+ <section id="thanks"><h2 class="big">Thank you for booking</h2><p class="say">If you share these photos, please credit Matt Kirkham or @mattkirkhamphoto.</p><div class="row"><a class="btn main get" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3.5 6 7 9.5 10.5 6M1 13h12"/></svg>Download from OneDrive</a></div><div class="row"><a class="btn" href="/#contact">Get in touch</a><a class="btn" href="/">See more work</a></div><p class="idx left"></p></section>
+ <footer><p class="idx">Matt Kirkham</p><p class="idx until"></p></footer>
+</main>
+<div id="view" role="dialog" aria-modal="true" aria-label="Photo"><div class="vb"><span class="at"></span><button class="btn" data-close>Close</button></div><div id="frame"><button class="side" data-go="-1" aria-label="Previous photo"></button><button class="side r" data-go="1" aria-label="Next photo"></button></div><div class="vb"><button class="btn" data-go="-1">Previous</button><button class="btn" data-go="1">Next</button></div></div>
+<script>
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], B = document.body, grid = $('#grid'), view = $('#view'), frame = $('#frame'), cover = $('#cover img');
+let PH = [], at = 0, from = null, head = null, urls = [];
+const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const day = t => { const [y, m, d] = String(t || '').split('-').map(Number); return y && m && d ? new Date(y, m - 1, d) : null; };
+
+/* What shows before the password */
+function door(h) {
+  const d = day(h.until); $('#title').textContent = $('#bar b').textContent = h.title || '';
+  all('.until').forEach(e => { e.textContent = d ? 'Available until ' + d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : ''; });
+  const n = d && Math.round((d - new Date().setHours(0, 0, 0, 0)) / 864e5); all('.left').forEach(e => { e.textContent = !d || n < 0 ? '' : n === 0 ? 'Last day' : n === 1 ? '1 day left' : n + ' days left'; });
+  if (h.cover) { cover.src = url(h.cover); cover.hidden = false; } else { cover.hidden = true; cover.removeAttribute('src'); }
+  B.classList.remove('off');
+}
+/* What the password opens */
+function fill(d) {
+  $('#message').textContent = d.message || '';
+  all('.get').forEach(a => { const ok = /^https:\/\//i.test(d.link || ''); a.hidden = !ok; if (ok) a.href = d.link; else a.removeAttribute('href'); });
+  PH = d.photos.map(p => ({ f:url(p.blob), r:p.w / p.h }));
+  if (cover.hidden && PH.length) { cover.src = PH[Math.min(d.cover || 0, PH.length - 1)].f; cover.hidden = false; }
+  const n = PH.length;
+  $('.n').textContent = n + (n === 1 ? ' preview photo' : ' preview photos');
+  $('#more').hidden = !n; $('#more').textContent = 'The full set is in OneDrive.';
+  $('[data-down]').hidden = !n;
+  grid.replaceChildren(...PH.map((p, i) => { const e = document.createElement('div'); e.className = 'ph'; e.style.setProperty('--r', p.r); e.innerHTML = `<button data-i="${i}" aria-label="Photo ${i + 1}"><img src="${p.f}" alt="" decoding="async"></button>`; tilt(e); return e; }));
+}
+/* Rows of equal height that fill the width, whatever shape each photo is */
+function rows() {
+  const W = grid.clientWidth - parseFloat(getComputedStyle(grid).paddingLeft) * 2, cells = [...grid.children]; if (!PH.length || W <= 0) return;
+  if (innerWidth <= 900) { cells.forEach((c, i) => c.style.setProperty('--w', Math.min(W, innerHeight * .82 * PH[i].r) + 'px')); return; }
+  const H = Math.max(210, Math.min(430, innerWidth * .19)); let row = [], sum = 0;
+  const set = last => { let h = (W - 10 * (row.length - 1) - .5) / sum; if (last && h > H * 1.6) h = H * 1.25; row.forEach(i => cells[i].style.setProperty('--w', h * PH[i].r + 'px')); row = []; sum = 0; };
+  PH.forEach((p, i) => { row.push(i); sum += p.r; if ((W - 10 * (row.length - 1)) / sum <= H * 1.16) set(); });
+  if (row.length) set(true);
+}
+function open(go) { $('main').hidden = !go; B.classList.toggle('shut', !go); if (go) rows(); else scrollTo(0, 0); }
+/* Both locked parts are packed the same way: a length, some details, then the photos one after another */
+const unpack = b => { const n = new DataView(b).getUint32(0); return { d:JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), from:4 + n }; };
+/* The title and cover open with the end of the link itself, so nobody without the link can read them */
+async function peek(h, secret) {
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)), 'AES-GCM', false, ['decrypt']);
+  const b = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes(h.door.iv) }, key, bytes(h.door.data)), { d, from } = unpack(b);
+  return { title:d.title, cover:d.type ? new Blob([new Uint8Array(b, from)], { type:d.type }) : null };
+}
+async function unlock(h, word) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(word.trim().normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:bytes(h.salt), iterations:h.rounds }, raw, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  const b = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes(h.iv) }, key, bytes(h.data)), { d, from } = unpack(b);
+  let o = from; d.photos = d.photos.map(p => { const q = { ...p, blob:new Blob([new Uint8Array(b, o, p.size)], { type:p.type }) }; o += p.size; return q; });
+  return d;
+}
+const say = t => { $('#wrong').textContent = t; };
+$('form').onsubmit = async e => { e.preventDefault(); const go = $('form button'), pw = $('#pw');
+  if (window.PREVIEW) { open(true); return; }
+  if (!head || go.disabled || !pw.value.trim()) return;
+  go.disabled = true; go.textContent = 'Opening'; say('');
+  try { fill(await unlock(head, pw.value)); pw.blur(); open(true); }
+  catch (x) { say("That password isn't right. It's in the message I sent you."); pw.select(); }
+  go.disabled = false; go.textContent = 'Open'; };
+function closed(title, text) { $('#title').textContent = title; $('.swap').innerHTML = `<div><p class="say">${text}</p><div class="row"><a class="btn main" href="/#contact">Get in touch</a></div></div>`; }
+async function start() {
+  if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { location.replace('https:' + location.href.slice(5)); return; }
+  const link = /(?:^#|-)([a-z0-9]{8})([a-z0-9]{20})$/.exec(location.hash); let h, seen;
+  if (!link) { closed('Not found', "This link is missing its ending. Try copying the whole of it from the message I sent you."); return; }
+  try { const r = await fetch(link[1] + '.json', { cache:'no-cache' }); if (r.status === 404) { closed('Not found', "This gallery isn't here. The link may be mistyped, or the gallery may have been taken down."); return; } h = await r.json(); }
+  catch (e) { closed('One moment', "The gallery couldn't load. Check your connection and try again."); return; }
+  try { seen = await peek(h, link[2]); } catch (e) { closed('Not found', "This link isn't quite right. Try copying the whole of it from the message I sent you."); return; }
+  const d = day(h.until); if (d && Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()) { closed(seen.title || 'Closed', "This gallery has closed. If you still need the files, get in touch and I'll sort it out."); return; }
+  head = h; door({ until:h.until, ...seen }); if (matchMedia('(hover:hover)').matches) $('#pw').focus({ preventScroll:true });
+}
+if (window.PREVIEW) addEventListener('message', e => { if (e.source !== parent || !e.data) return; const m = e.data;
+  if (m.d) { const y = scrollY; urls.splice(0).forEach(u => URL.revokeObjectURL(u)); cover.hidden = true; door(m.h); fill(m.d); rows(); scrollTo({ top:y, behavior:'instant' }); }
+  if ('open' in m) open(m.open); });
+else { addEventListener('hashchange', () => location.reload()); start(); }
+
+function show(i) {
+  at = (i + PH.length) % PH.length; const img = new Image(); img.src = PH[at].f; img.alt = `Photo ${at + 1}`;
+  $('.at').textContent = `${at + 1} / ${PH.length}`; const old = [...frame.querySelectorAll('img')]; frame.prepend(img);
+  img.decode().catch(() => {}).then(() => { img.classList.add('on'); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 420); }); });
+}
+function shut() { view.classList.remove('open'); B.classList.remove('viewing'); from?.focus({ preventScroll:true }); }
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s); let b;
+  if (b = q('[data-i]')) { from = b; frame.querySelectorAll('img').forEach(x => x.remove()); show(+b.dataset.i); view.classList.add('open'); B.classList.add('viewing'); $('[data-close]').focus({ preventScroll:true }); }
+  else if (q('[data-down]')) $('#bar').scrollIntoView();
+  else if (b = q('[data-go]')) show(at + +b.dataset.go);
+  else if (q('[data-close]')) shut();
+});
+addEventListener('keydown', e => { if (!view.classList.contains('open')) return;
+  if (e.key === 'Escape') shut(); if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1);
+  if (e.key === 'Tab') { const f = [...view.querySelectorAll('.btn')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
+let sx = 0, sy = 0; frame.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+frame.addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - sx, y = e.changedTouches[0].clientY - sy; if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y)) { e.preventDefault(); show(at + (x < 0 ? 1 : -1)); } });
+function tilt(c) {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 3 + 'deg'); c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 3 + 'deg'); c.style.setProperty('--lift', 1.01); };
+  c.onpointerleave = () => ['--ry', '--rx', '--lift'].forEach(p => c.style.removeProperty(p));
+}
+addEventListener('resize', rows);
+</script></body></html>
