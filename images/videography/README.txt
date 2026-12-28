@@ -27,6 +27,7 @@ IN EACH FILM'S project.json
 "credits"       [ { "role": "Edited by", "name": "Matt Kirkham" } ]
 "gallery"       [ { "vimeo": "1248319971" } ]
 "cover"         your own picture. Without one, the picture from Vimeo is used.
+"coverTime"     only a note of which second of the film that picture was taken from
 "thumbPosition" which part stays in view, for example "50% 32%"
 "thumbZoom"     how far to zoom in, 1 is not at all
 "thumbPhonePosition" and "thumbPhoneZoom"  the same two, for phones

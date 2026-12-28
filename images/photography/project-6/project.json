@@ -4,5 +4,9 @@
   "year": "2026",
   "category": "Theatre",
   "description": "Production Photography for the Marlowe Society's production of Twelfth Night, at the Arts Theatre in Cambridge.",
+  "pagePosition": "50% 22.9%",
+  "pageZoom": 1,
+  "pagePhonePosition": "18.3% 50%",
+  "pagePhoneZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp", "006.webp", "007.webp", "008.webp"]
 }

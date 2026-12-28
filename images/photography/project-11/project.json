@@ -5,5 +5,10 @@
   "category": "Theatre",
   "cover": "cover.webp",
   "description": "Production photography for Brickhouse Theatre Company's 2026 production of 'Follies' at the Brickhouse Theatre in Robinson College, Cambridge",
+  "thumbPosition": "50% 0%",
+  "pagePosition": "50% 0%",
+  "pageZoom": 1,
+  "pagePhonePosition": "48.7% 0%",
+  "pagePhoneZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp", "006.webp", "007.webp", "008.webp"]
 }

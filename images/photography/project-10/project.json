@@ -4,7 +4,9 @@
   "year": "2025",
   "category": "Portraiture",
   "cover": "cover.webp",
-  "thumbPosition": "center 20%",
+  "thumbPosition": "50% 50%",
   "description": "Graduation portraits, Manchester, UK, 2025.",
+  "pagePosition": "50% 23.4%",
+  "pageZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp", "006.webp"]
 }

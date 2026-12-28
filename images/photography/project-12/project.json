@@ -5,5 +5,9 @@
   "category": "Theatre",
   "cover": "cover.webp",
   "description": "Production photography for Stagecoach Theatre Company's 2024 production of Les Miserables.",
+  "pagePosition": "50% 0%",
+  "pageZoom": 1,
+  "pagePhonePosition": "51.7% 50%",
+  "pagePhoneZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp"]
 }

@@ -30,6 +30,13 @@ OPTIONAL EXTRAS, for framing the hero. Put them inside the same { }:
     "zoom": 1.3                       crops in closer (1 is normal)
     "phoneZoom": 1.3                  the same, on phones
 
+FRAMING THE OPENING PHOTO INSIDE A PROJECT
+Optional lines for that project's own project.json. Without them it is framed
+the way it is on the main page. The Website Editor can set them for you.
+    "pagePosition": "50% 20%"         which part stays in view
+    "pageZoom": 1.2                   crops in closer (1 is normal)
+    "pagePhonePosition" and "pagePhoneZoom"   the same two, on phones
+
 RULES
 - Put a comma after every item in a list except the last one.
 - If the page shows one plain grid with no groups, there is a typo in the file.

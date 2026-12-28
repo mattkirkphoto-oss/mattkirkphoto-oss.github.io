@@ -4,5 +4,9 @@
   "year": "2026",
   "category": "Sports",
   "description": "Photography coverage for the training sessions of Cambridge Fight Night, as part of the Oddballs Foundation, a charity organization that raises funds for cancer research through boxing events.",
+  "pagePosition": "50% 19.1%",
+  "pageZoom": 1,
+  "pagePhonePosition": "29.4% 50%",
+  "pagePhoneZoom": 1,
   "gallery": ["000.webp", "001.webp", "002.webp", "003.webp", "004.webp", "005.webp", "006.webp", "007.webp"]
 }

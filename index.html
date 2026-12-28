@@ -147,6 +147,19 @@
     }
     #cur-ring.view #cur-label { opacity:1; }
     /* Black that comes up between two sections, see "From one section to the next" in the script */
+    /* At the end of a section: what comes next, with a line that fills as you keep scrolling */
+    #next-cue { position:fixed; z-index:40; left:50%; bottom:20px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:12px; padding:8px 18px 0; border:0; background:none; color:var(--text); font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:.32em; text-indent:.32em; text-transform:uppercase; white-space:nowrap; cursor:none; opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s .35s; }
+    #next-cue.on { opacity:.85; visibility:visible; transition:opacity .35s ease; }
+    #next-cue.on:hover { opacity:1; }
+    #next-cue i { position:relative; display:block; width:9px; height:38px; }
+    #next-cue i::before, #next-cue i::after { content:''; position:absolute; left:4px; top:0; height:100%; border-left:var(--line) solid var(--edge-hover); }
+    #next-cue i::after { border-color:var(--text); transform:scaleY(var(--fill, 0)); transform-origin:top; transition:transform .3s var(--ease); }
+    #next-cue b { position:absolute; left:1px; bottom:1px; width:7px; height:7px; border:solid var(--text); border-width:0 var(--line) var(--line) 0; transform:rotate(45deg); }
+    @media (max-width:900px) { #photography.over > .section-inner:last-child, #photography.over .ph-group:last-child { padding-bottom:60px; } }
+    /* The end of one section and the start of the next, going dark and coming up as you scroll between them */
+    .shade { position:absolute; z-index:30; left:0; right:0; height:100vh; background:var(--bg); opacity:0; pointer-events:none; will-change:opacity; }
+    .shade.low { bottom:0; } .shade.high { top:-2px; }   /* over the line between them too */
+    #videography, #film { position:relative; }
     #veil { position:fixed; inset:0; z-index:90; background:var(--bg); opacity:0; visibility:hidden; pointer-events:none; }
 
     #nav {
@@ -558,8 +571,9 @@
       position:fixed; top:26px; left:44px; z-index:10;
       font-size:9px; font-weight:300; letter-spacing:0.34em;
       text-transform:uppercase; color:var(--text);
-      opacity:0.7; pointer-events:none;
+      opacity:0.7; pointer-events:none; transition:opacity .3s ease;
     }
+    .past > #fd-eyebrow { opacity:0; }   /* out of the way once the words come up */
 
     /* Hero — cinematic full-viewport */
     #fd-hero {
@@ -923,6 +937,7 @@
       #fd-hero { height:80vh; min-height:520px; }
       #fd-hero-overlay { padding:0 22px 32px; gap:14px; }
       #fd-title { max-width:none; }
+
       #fd-title-mark { width:calc(min(84vw, 420px) * var(--tm-scale, 1)); }
       .fd-laurel { gap:10px; font-size:9px; letter-spacing:0.24em; flex-wrap:wrap; justify-content:center; }
       .fd-laurel > *:not(:last-child)::after { margin-left:10px; }
@@ -1071,6 +1086,30 @@
     #g-foot-right { display:flex; align-items:center; gap:22px; }
     #g-mute-btn  { background:none; border:none; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; display:none; }
     #g-mute-btn:hover  { opacity:1; }
+    #g-pause-btn { background:none; border:none; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; display:none; min-width:52px; text-align:right; }
+    #g-pause-btn:hover { opacity:1; }
+    /* Videos: the words and credits side by side at the top, then the film in its own shape */
+    .films #g-desc.show { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:14px 64px; padding:18px 44px; font-size:12px; font-weight:300; letter-spacing:.02em; line-height:1.7; color:var(--text); }
+    #gallery.films { background:#080808; } .films:not(.expanded) #g-media { padding-top:20px; padding-bottom:20px; }
+    .films #g-desc p { max-width:78ch; opacity:.85; }
+    .films #g-desc ul { list-style:none; margin:0; padding:0; font-size:11px; opacity:.75; } .films #g-desc li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
+    .films #g-desc li span { color:var(--mid); }
+    .films .g-video-wrap { width:min(100cqw, 100cqh * var(--ar, 1.7778)); height:auto; aspect-ratio:var(--ar, 1.7778); overflow:hidden; background:var(--bg2); }
+    .films .g-video-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover !important; object-position:center !important; scale:1 !important; }
+    .films .g-video-wrap iframe { position:relative; }
+    .films .g-thumb-video::after { content:''; position:absolute; inset:0; border:var(--line) solid var(--edge); transition:border-color .25s; } .films .g-thumb-video.active::after { border-color:var(--edge-on); }   /* over the picture, also when it is zoomed */
+    .films .g-thumb-video { position:relative; overflow:hidden; outline:0; } .g-thumb-video img { width:100%; height:100%; object-fit:cover; }
+    .g-video-wrap img, .g-video-wrap iframe { filter:brightness(1); } #gallery.paused .g-video-wrap img, #gallery.paused .g-video-wrap iframe { filter:brightness(.4); }
+    .set #g-thumbs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:20px; padding-top:14px; padding-bottom:14px; max-height:140px; }
+    .g-film { display:flex; align-items:center; gap:16px; min-width:0; padding:0; border:0; background:none; color:var(--text); text-align:left; cursor:none; }
+    .g-film .g-thumb-video, .g-soon { flex:none; width:auto; height:clamp(56px,10vh,96px); aspect-ratio:3/2; }
+    .g-soon { outline:var(--line) solid var(--edge); outline-offset:-1px; background:var(--bg2); opacity:.6; }
+    .g-film-name { display:flex; align-items:baseline; min-width:0; opacity:.6; transition:opacity .25s; } .g-film:has(.active) .g-film-name, .g-film:enabled:hover .g-film-name { opacity:1; }
+    .g-film:enabled:hover .g-thumb-video:not(.active) { opacity:.82; } .g-film:disabled .g-film-name { opacity:.4; }
+    .g-film:focus-visible { outline:var(--line) solid var(--edge-on); outline-offset:4px; }
+    @media (hover:none) { .g-film { cursor:pointer; } }
+    @media (max-width:900px) { .set #g-thumbs { gap:8px; padding-top:12px; padding-bottom:12px; } .g-film { flex-direction:column; align-items:stretch; justify-content:flex-start; gap:8px; } .g-film .g-thumb-video, .g-soon { width:100%; height:auto; } .g-film .p-title { font-size:8px; letter-spacing:.1em; } .g-film .v-num { margin-right:5px; } }
+    @media (max-width:900px) { .films #g-desc.show { display:block; padding:12px 16px; font-size:12px; } .films #g-desc ul { margin-top:12px; } }
     #g-expand-btn { background:none; border:none; cursor:pointer; font-family:var(--f); font-size:9px; font-weight:300; letter-spacing:0.22em; text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; }
     #g-expand-btn:hover { opacity:1; }
     #g-count { font-size:9px; font-weight:200; letter-spacing:0.14em; color:var(--mid); }
@@ -1105,134 +1144,6 @@
       0%,100% { opacity:.25; transform:translate(-50%,-50%) scaleX(.35); }
       50%      { opacity:.8;  transform:translate(-50%,-50%) scaleX(1); }
     }
-
-    /* ── COLOUR GRADING ────────────────────────────────────── */
-    #grading { border-top:var(--line) solid var(--rule); }
-    .grade-inner { max-width:1440px; margin:0 auto; padding:88px 44px; }
-    /* Colour grading — collapsible grid */
-    #grading-grid {
-      display:grid; grid-template-columns:repeat(2,1fr); gap:28px;
-      max-height:4000px; overflow:hidden;
-      transition:max-height .5s var(--ease), opacity .35s ease, margin-top .35s ease;
-      opacity:1; margin-top:0;
-    }
-    #grading-grid.closed { max-height:0; opacity:0; }
-    #grading-toggle-btn {
-      background:none; border:none; cursor:pointer;
-      font-family:var(--f); font-size:9px; font-weight:300;
-      letter-spacing:0.35em; text-transform:uppercase;
-      color:var(--mid); transition:color .25s; padding:0;
-      display:flex; align-items:center; gap:8px;
-    }
-    #grading-toggle-btn:hover { color:var(--text); }
-    #grading-toggle-btn::after {
-      content:'↓'; font-size:10px;
-      transition:transform .3s var(--ease); display:inline-block;
-    }
-    #grading-toggle-btn.closed::after { transform:rotate(180deg); }
-
-    .grade-slider {
-      position:relative; overflow:hidden; background:var(--bg2);
-      cursor:col-resize; user-select:none;
-      outline:var(--line) solid var(--edge);
-    }
-    .grade-slider::before { content:''; display:block; padding-top:56.25%; }
-    .grade-before-img,
-    .grade-after-img {
-      position:absolute; inset:0; width:100%; height:100%;
-      object-fit:cover; display:block; pointer-events:none;
-    }
-    .grade-after-img { clip-path:inset(0 50% 0 0); }
-    .grade-handle {
-      position:absolute; top:0; bottom:0; left:50%;
-      transform:translateX(-50%);
-      width:1px; background:rgba(242,237,229,0.9); z-index:3;
-    }
-    .grade-knob {
-      position:absolute; top:50%; left:50%;
-      transform:translate(-50%,-50%);
-      width:32px; height:32px; border-radius:50%;
-      background:rgba(242,237,229,0.95);
-      display:flex; align-items:center; justify-content:center;
-    }
-    .grade-label {
-      position:absolute; bottom:12px; z-index:2;
-      font-size:8px; font-weight:300; letter-spacing:0.22em;
-      text-transform:uppercase; color:rgba(242,237,229,0.6);
-      pointer-events:none;
-    }
-    .grade-label-l { left:14px; }
-    .grade-label-r { right:14px; }
-    .grade-caption {
-      padding-top:11px; border-top:var(--line) solid var(--rule);
-      font-size:9px; font-weight:300; letter-spacing:0.18em;
-      color:var(--mid);
-    }
-
-    /* Expand button inside each slider */
-    .grade-expand-btn {
-      position:absolute; top:10px; right:10px; z-index:4;
-      background:none; border:none; cursor:pointer; padding:4px;
-      opacity:0; transition:opacity .25s;
-      color:rgba(242,237,229,0.7); font-size:11px; line-height:1;
-    }
-    .grade-slider:hover .grade-expand-btn { opacity:1; }
-
-    /* Grading lightbox */
-    #grade-lightbox {
-      position:fixed; inset:0; z-index:600;
-      background:rgba(8,8,8,.97);
-      display:flex; flex-direction:column;
-      align-items:center; justify-content:center; gap:16px;
-      opacity:0; pointer-events:none; visibility:hidden;
-      transition:opacity .35s ease, visibility 0s linear .35s;
-    }
-    #grade-lightbox.open { opacity:1; pointer-events:all; visibility:visible; transition:opacity .35s ease; }
-    #grade-lightbox-slider {
-      width: min(90vw, 1200px, calc(75vh * 16 / 9));
-      position:relative; overflow:hidden; background:var(--bg2);
-      cursor:col-resize; user-select:none;
-      outline:var(--line) solid var(--edge);
-    }
-    #grade-lightbox-slider::before { content:''; display:block; padding-top:56.25%; }
-    #grade-lightbox-slider .grade-before-img,
-    #grade-lightbox-slider .grade-after-img {
-      position:absolute; inset:0; width:100%; height:100%;
-      object-fit:cover; display:block; pointer-events:none;
-    }
-    #grade-lightbox-slider .grade-after-img { clip-path:inset(0 50% 0 0); }
-    #grade-lightbox-slider .grade-handle {
-      position:absolute; top:0; bottom:0; left:50%;
-      transform:translateX(-50%);
-      width:1px; background:rgba(242,237,229,0.9); z-index:3;
-    }
-    #grade-lightbox-slider .grade-knob {
-      position:absolute; top:50%; left:50%;
-      transform:translate(-50%,-50%);
-      width:36px; height:36px; border-radius:50%;
-      background:rgba(242,237,229,0.95);
-      display:flex; align-items:center; justify-content:center;
-    }
-    #grade-lightbox-slider .grade-label {
-      position:absolute; bottom:14px; z-index:2;
-      font-size:9px; font-weight:300; letter-spacing:0.22em;
-      text-transform:uppercase; color:rgba(242,237,229,0.6);
-      pointer-events:none;
-    }
-    #grade-lightbox-slider .grade-label-l { left:16px; }
-    #grade-lightbox-slider .grade-label-r { right:16px; }
-    #grade-lightbox-caption {
-      font-size:9px; font-weight:300; letter-spacing:0.18em;
-      color:var(--mid); text-align:center;
-    }
-    #grade-lightbox-close {
-      position:absolute; top:20px; right:24px;
-      background:none; border:none; cursor:pointer;
-      font-family:var(--f); font-size:9px; font-weight:300;
-      letter-spacing:0.24em; text-transform:uppercase;
-      color:var(--text); opacity:.68; transition:opacity .25s; padding:8px;
-    }
-    #grade-lightbox-close:hover { opacity:1; }
 
     #about { border-top:var(--line) solid var(--rule); }
     .about-wrap { max-width:1440px; margin:0 auto; padding:88px 44px; display:grid; grid-template-columns:300px 1fr; gap:88px; align-items:start; }
@@ -1373,10 +1284,6 @@
          just the first entry; every entry after keeps full breathing
          room. */
       .film-entry:first-child { padding-top:20px; }
-
-      /* ── GRADING ── */
-      #grading-grid { grid-template-columns:1fr; }
-      .grade-inner { padding:56px 22px; }
 
       /* ── ABOUT ── */
       .about-wrap { grid-template-columns:1fr; gap:36px; padding:56px 22px; }
@@ -1532,7 +1439,7 @@
     .ph-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 2.4s cubic-bezier(.2,.6,.2,1); }
     .ph-hero img, .pv-lead .pv-frame img { object-position:var(--pos, center); transform-origin:var(--pos, center); scale:var(--zoom, 1); }
     @media (orientation:portrait) { .ph-hero img, .pv-lead .pv-frame img { object-position:var(--posm, center); transform-origin:var(--posm, center); scale:var(--zoomm, 1); } }
-    .ph-plain { max-width:1440px; margin:0 auto; padding:64px 44px 0; }
+    .ph-plain { padding:64px 44px 0; }
     .ph-hero:hover img { transform:scale(1.025); }
     .ph-hero::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, #0a0a0a 4px, rgba(10,10,10,.9) 7%, rgba(10,10,10,.62) 20%, rgba(10,10,10,.2) 42%, transparent 65%); }
     .ph-hero-text { position:absolute; z-index:1; left:44px; right:44px; bottom:40px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
@@ -1540,7 +1447,7 @@
     .ph-hero-by { font-size:10px; font-weight:300; letter-spacing:.2em; text-transform:uppercase; line-height:2; flex-shrink:0; }
     .ph-hero-by small { display:block; font-size:9px; opacity:.72; }
     .ph-group { scroll-margin-top:56px; }
-    .ph-cards { max-width:1440px; margin:0 auto; padding:48px 44px 110px; }
+    .ph-cards { padding:48px 44px 110px; }   /* edge to edge with the hero above, however wide the screen is */
     .ph-cards.three { grid-template-columns:repeat(3,1fr); }
 
     #g-sheet { display:none; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#3a3632 transparent; }
@@ -1711,7 +1618,7 @@
     /* ── VIDEOGRAPHY: the set of films, and the page each video opens ──
        Every line and outline uses the shared settings at the top (--line, --rule, --edge). */
     #videography.has-set, #film { scroll-margin-top:56px; }
-    #videography.has-set > .section-inner { padding-top:76px; }
+    #videography.has-set > .section-inner { max-width:none; padding-top:76px; padding-bottom:128px; }
     #videography:not(.has-set) #v-set { display:none; }
     #v-stage { position:relative; height:calc(100vh - 56px); height:calc(100svh - 56px); min-height:460px; overflow:hidden; background:var(--bg2); }
     .v-pic { position:absolute; inset:0; overflow:hidden; opacity:0; transition:opacity 1.1s ease, transform .45s var(--ease); container-type:size;
@@ -1725,18 +1632,18 @@
     .project-thumb .v-pic { z-index:3; transform:none; transition-duration:.7s; pointer-events:none; }
     /* Upright screens use the phone framing, where one is set */
     @media (orientation:portrait) {
-      #videography img[style*="--posm"], #vp-frame img[style*="--posm"] { object-position:var(--posm) !important; transform-origin:var(--posm) !important; scale:var(--zoomm) !important; }
+      #videography img[style*="--posm"] { object-position:var(--posm) !important; transform-origin:var(--posm) !important; scale:var(--zoomm) !important; }
       .v-pic.framed iframe { left:var(--fxm); top:var(--fym); transform:translate(calc(var(--fxm) * -1), calc(var(--fym) * -1)) scale(var(--fzm)); }
     }
-    #v-stage::after, #vp-frame::after { content:''; position:absolute; inset:0; pointer-events:none;
+    #v-stage::after { content:''; position:absolute; inset:0; pointer-events:none;
       background:linear-gradient(rgba(10,10,10,.6), transparent 26%, transparent 40%, rgba(10,10,10,.5) 66%, rgba(10,10,10,.93)); }
-    #vp-frame::after { background:linear-gradient(transparent 55%, rgba(10,10,10,.8)); transition:opacity .4s ease; }
     #v-open { position:absolute; inset:0; z-index:1; width:100%; background:none; border:0; cursor:none; }
     #v-open:focus-visible { outline-offset:-5px; }
-    .v-top { position:absolute; z-index:2; left:44px; right:44px; top:36px; display:flex; justify-content:space-between; align-items:baseline; gap:20px; pointer-events:none; }
+    .v-top { position:absolute; z-index:2; left:44px; right:44px; top:36px; display:flex; justify-content:space-between; align-items:flex-start; gap:20px; pointer-events:none; }
+    .v-top .section-idx { margin-top:calc(clamp(26px,3.5vw,46px) * .347 - 3px); }   /* level with the top of the big letters */
     .v-low { position:absolute; z-index:2; left:44px; right:44px; bottom:22px; pointer-events:none; }
     .v-now { display:grid; grid-template-columns:1fr minmax(0,46ch); gap:12px 40px; align-items:end; padding-bottom:26px; transition:opacity .35s ease; }
-    .v-now.off, #vp-words.off { opacity:0; }
+    .v-now.off { opacity:0; }
     .v-big { font-size:clamp(30px,5vw,68px); font-weight:200; letter-spacing:.28em; line-height:1.1; text-transform:uppercase; }
     .v-say { font-size:14px; font-weight:200; letter-spacing:.01em; line-height:1.9; }
     .v-now .v-say { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; line-clamp:4; overflow:hidden; line-height:1.7; }
@@ -1755,7 +1662,7 @@
     .v-names .on i { transform:scaleX(var(--p, 1)); transition:transform .3s linear; }
     .v-names.run .on i { animation:v-fill var(--len, 10s) linear both; }
     @keyframes v-fill { from { transform:scaleX(0); } to { transform:none; } }
-    .v-about { max-width:1440px; margin:0 auto; padding:64px 44px 0; display:grid; grid-template-columns:5fr 7fr; gap:20px 40px; align-items:start; }
+    .v-about { padding:64px 44px 0; display:grid; grid-template-columns:5fr 7fr; gap:20px 40px; align-items:start; }
     .v-about .section-title { font-size:clamp(18px,2.2vw,30px); line-height:1.3; }
     /* Pointing at the heading makes its lines bolder one after the other */
     .v-about .section-title { justify-self:start; }
@@ -1764,59 +1671,11 @@
     .v-about .section-title span { font-weight:300; }
     .v-about .section-title span + span { font-weight:200; font-size:.86em; }
     @media (hover:hover) { .v-about .section-title:hover span, .v-about .section-title:hover span + span { font-weight:600; } }
-    .v-about .fd-label, #vp-words .fd-label { margin-bottom:20px; }
-    .v-about .v-say, #vp-words .v-say { max-width:640px; }
+    .v-about .fd-label { margin-bottom:20px; }
+    .v-about .v-say { max-width:640px; }
 
-    #video-page { position:fixed; inset:0; z-index:500; background:var(--bg); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .4s ease, visibility 0s linear .4s; }
-    #video-page.open { opacity:1; visibility:visible; pointer-events:all; transition:opacity .4s ease; }
-    #vp-scroll { height:100%; overflow-y:auto; --fh:calc(100vh - 132px); }
-    #vp-scroll:focus { outline:none; }
-    #video-page.playing #vp-scroll { --fh:calc(100vh - 52px); }
-    @supports (height:1svh) { #vp-scroll { --fh:calc(100svh - 132px); } #video-page.playing #vp-scroll { --fh:calc(100svh - 52px); } }
-    .vp-head { position:sticky; top:0; z-index:3; height:52px; padding:0 44px; display:flex; justify-content:space-between; align-items:center; gap:20px; background:var(--bg); border-bottom:var(--line) solid var(--rule); }
-    .vp-head div { display:flex; gap:28px; }
-    @media (max-width:600px) { #vp-set { display:none; } .vp-head div { margin-left:auto; } }   /* no room beside the buttons */
-    #vp-mute { display:none; } #video-page.sound #vp-mute { display:block; }
-    .vp-hero { position:relative; }
-    #vp-frame { position:relative; height:var(--fh); min-height:300px; overflow:hidden; transition:height .5s var(--ease); }
-    #vp-frame .v-pic { transition-duration:.6s, .45s; }
-    #video-page.playing #vp-frame .v-pic img { object-fit:contain; object-position:center !important; scale:1 !important; }
-    #video-page.playing #vp-frame .v-pic iframe { width:min(100cqw, 100cqh * var(--ar)); height:min(100cqh, 100cqw / var(--ar)); left:50%; top:50%; transform:translate(-50%,-50%); }
-    .v-edge { position:absolute; inset:0; margin:auto; z-index:2; width:min(100cqw, 100cqh * var(--ar)); aspect-ratio:var(--ar); border:var(--line) solid var(--edge); opacity:0; pointer-events:none; transition:opacity .4s ease; }
-    #video-page.playing .v-edge { opacity:1; }
-    #vp-frame .g-sound-prompt { bottom:auto; top:18px; }
-    #video-page.playing #vp-frame::after, #video-page.playing .vp-bar { opacity:0; }
-    #vp-hit { position:absolute; inset:0; z-index:1; width:100%; background:none; border:0; cursor:none; }
-    #vp-hit:focus-visible { outline-offset:-5px; }
-    /* A click sends a ring out from the mouse, and a paused video goes darker */
-    #vp-hit i { position:absolute; width:150px; height:150px; margin:-75px 0 0 -75px; border:1px solid var(--text); border-radius:50%; opacity:0; pointer-events:none; }
-    #vp-frame .v-pic img, #vp-frame .v-pic iframe { filter:brightness(1); }
-    #vp-frame .v-pic img { transition:filter .4s ease; } #vp-frame .v-pic iframe { transition:opacity .9s ease, filter .4s ease; }
-    #video-page.paused #vp-frame .v-pic img, #video-page.paused #vp-frame .v-pic iframe { filter:brightness(.5); }
-    .vp-bar { position:absolute; z-index:2; left:44px; right:44px; bottom:26px; pointer-events:none; transition:opacity .4s ease; }
-    #vp-title { font-size:clamp(18px,2.2vw,30px); line-height:1.3; margin-top:6px; }
-    .vp-strip { display:flex; align-items:center; gap:20px; height:80px; padding:0 44px; border-top:var(--line) solid var(--rule); border-bottom:var(--line) solid var(--rule); }
-    #vp-thumbs { display:flex; gap:8px; flex:none; }
-    .vp-thumb { position:relative; flex:none; width:78px; aspect-ratio:3/2; padding:0; border:0; background:var(--bg2); overflow:hidden; display:grid; place-items:center; color:var(--text); opacity:.5; transition:opacity .3s ease, transform .45s var(--ease); }
-    button.vp-thumb { cursor:none; transform:perspective(260px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)) scale(var(--lift, 1)); }
-    .vp-thumb .v-pic { transform:none; }
-    .vp-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-    .vp-thumb .v-num { margin:0; }
-    .vp-thumb::after { content:''; position:absolute; inset:0; border:var(--line) solid var(--edge); pointer-events:none; transition:border-color .3s ease; }
-    button.vp-thumb:hover { opacity:.85; } button.vp-thumb:hover::after { border-color:var(--edge-hover); }
-    .vp-thumb.on, button.vp-thumb.on:hover { opacity:1; } .vp-thumb.on::after, button.vp-thumb.on:hover::after { border-color:var(--edge-on); }
-    #vp-words { padding:56px 44px 0; transition:opacity .35s ease; }
-    #vp-words .fd-label { display:block; }
-    /* Who did what: one small quiet line under the words */
-    .vp-by { display:flex; flex-wrap:wrap; gap:8px 32px; margin:28px 0 0; font-size:12px; font-weight:200; letter-spacing:.02em; line-height:1.6; color:var(--mid); }
-    .vp-by:first-child { margin-top:0; }
-    .vp-nav { position:relative; display:flex; justify-content:space-between; gap:24px; margin-top:72px; padding:32px 44px 64px; }
-    .vp-nav::before { content:''; position:absolute; top:0; left:44px; right:44px; border-top:var(--line) solid var(--rule); }
-    .vp-nav.alone { height:64px; margin:0; padding:0; } .vp-nav.alone::before, .vp-nav.alone * { display:none; }
-    .vp-nav .fd-nav-btn { cursor:none; }
-    .vp-nav .fd-nav-btn.off { visibility:hidden; }
-    #vp-next { text-align:right; align-items:flex-end; margin-left:auto; }
-    #vp-prev:hover { transform:translateX(-4px); } #vp-next:hover { transform:translateX(4px); }
+    /* A picture that is still loading stays invisible, then fades in whole */
+    img.hold { opacity:0 !important; }
     @media (max-width:900px) {
       #videography.has-set > .section-inner { padding-top:56px; }
       #back-top.held { opacity:0; visibility:hidden; pointer-events:none; }   /* it would cover the last number */
@@ -1825,19 +1684,16 @@
       .v-now { grid-template-columns:1fr; padding-bottom:18px; } .v-big { font-size:34px; letter-spacing:.18em; } .v-now .v-say { font-size:13px; -webkit-line-clamp:5; line-clamp:5; }
       .v-names { gap:6px; } .v-names button { padding:10px 0; min-height:38px; } .v-names .p-title { display:none; } .v-num { font-size:12px; }
       .v-about { grid-template-columns:1fr; } .v-about { padding:44px 22px 0; }
-      #vp-scroll, #video-page.playing #vp-scroll { --fh:66vh; }
-      .vp-head, .vp-strip { padding:0 22px; } .vp-strip { height:64px; gap:12px; } .vp-bar { left:22px; right:22px; bottom:20px; }
-      #vp-thumbs { gap:5px; } .vp-thumb { width:38px; }
-      #vp-words { padding:36px 22px 0; } .vp-by { flex-direction:column; gap:4px; margin-top:22px; }
-      .vp-nav { margin-top:44px; padding:32px 22px 44px; } .vp-nav::before { left:22px; right:22px; }
+
     }
-    @media (hover:none), (pointer:coarse) { .v-names button, .v-btn, button.vp-thumb, #v-open, #vp-hit, .vp-nav .fd-nav-btn { cursor:pointer; } }
+    @media (hover:none), (pointer:coarse) { .v-names button, .v-btn, #v-open { cursor:pointer; } }
 </style>
 </head>
 <body>
 
   <div id="grain" aria-hidden="true"></div>
   <div id="veil" aria-hidden="true"></div>
+  <button type="button" id="next-cue" tabindex="-1"><span></span><i><b></b></i></button>
 
   <div id="loader">
     <span id="loader-name"><span id="loader-cur">|</span></span>
@@ -1885,7 +1741,7 @@
   </button>
 
   <nav id="nav">
-    <a href="#hero" class="nav-logo">Matt Kirkham</a>
+    <a href="#contact" class="nav-logo" aria-label="Matt Kirkham, contact">Matt Kirkham</a>
     <button class="nav-toggle" id="navToggle" aria-expanded="false">Menu</button>
   </nav>
 
@@ -1999,35 +1855,6 @@
     </div>
   </div>
 
-  <!-- ── COLOUR GRADING ──────────────────────────────────── -->
-  <!-- ── COLOUR GRADING LIGHTBOX ─────────────────────────── -->
-  <div id="grade-lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="Colour grading comparison">
-    <button id="grade-lightbox-close">Close</button>
-    <div id="grade-lightbox-slider">
-      <img class="grade-before-img" src="" alt="Before">
-      <img class="grade-after-img"  src="" alt="After">
-      <div class="grade-handle"><div class="grade-knob">
-        <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-          <path d="M4 1L1 5L4 9M10 1L13 5L10 9" stroke="#1c1814" stroke-width="1.2"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div></div>
-      <span class="grade-label grade-label-l">Before</span>
-      <span class="grade-label grade-label-r">After</span>
-    </div>
-    <p id="grade-lightbox-caption"></p>
-  </div>
-
-  <section id="grading">
-    <div class="grade-inner">
-      <div class="section-header fi" id="hdr-grading">
-        <h2 class="section-title">Colour Grading</h2>
-        <button id="grading-toggle-btn">Hide work</button>
-      </div>
-      <div id="grading-grid"></div>
-    </div>
-  </section>
-
   <section id="about">
     <div class="about-wrap">
       <div class="about-l fi">
@@ -2084,16 +1911,6 @@
     </div>
   </footer>
 
-  <!-- ── VIDEO PAGE ── one video, edge to edge, with the words and credits under it -->
-  <div id="video-page" role="dialog" aria-modal="true" aria-labelledby="vp-title">
-    <div id="vp-scroll" tabindex="-1">
-      <div class="vp-head"><span class="section-idx" id="vp-set"></span><div><button type="button" class="v-btn" id="vp-pause">Pause</button><button type="button" class="v-btn" id="vp-mute">Mute</button><button type="button" class="v-btn" id="vp-close">Close</button></div></div>
-      <div class="vp-hero"><div id="vp-frame"></div><div class="vp-bar"><p class="section-idx" id="vp-which"></p><h2 class="section-title" id="vp-title"></h2></div></div>
-      <div class="vp-strip"><div id="vp-thumbs"></div></div>
-      <div id="vp-words" aria-live="polite"></div>
-      <div class="vp-nav"><button type="button" class="fd-nav-btn" id="vp-prev"><span class="fd-nav-btn-label">Previous</span><span class="fd-nav-btn-title"></span></button><button type="button" class="fd-nav-btn" id="vp-next"><span class="fd-nav-btn-label">Next</span><span class="fd-nav-btn-title"></span></button></div>
-    </div>
-  </div>
   <div id="gallery" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="g-title">
     <div id="g-head">
       <span id="g-title"></span>
@@ -2113,6 +1930,7 @@
     <div id="g-foot">
       <span id="g-caption"></span>
       <div id="g-foot-right">
+        <button id="g-pause-btn" type="button">Pause</button>
         <button id="g-mute-btn">Mute</button>
         <button id="g-expand-btn">Expand</button>
         <span id="g-count"></span>
@@ -2330,6 +2148,8 @@
           /* Videos only: the framing on phones, and the part that plays as a preview (in seconds) */
           phonePosition: meta.thumbPhonePosition || '',
           phoneZoom:     Math.min(3, Math.max(1, +meta.thumbPhoneZoom || +meta.thumbZoom || 1)),
+          /* The framing on the project's own page. Left out, it is framed as on the main page */
+          page: { pos:meta.pagePosition || '', zoom:Math.min(3, +meta.pageZoom || 0), posm:meta.pagePhonePosition || '', zoomm:Math.min(3, +meta.pagePhoneZoom || 0) },
           previewStart:  Math.max(0, +meta.previewStart || 0),
           previewLength: Math.min(30, Math.max(3, +meta.previewLength || 10)),
           gallery,
@@ -2367,6 +2187,9 @@
     }
 
     /* How a cover is framed: thumbPosition and thumbZoom in the project.json */
+    /* A project's own page settings, on top of the framing it has on the main page */
+
+
     const coverStyle = p => `object-position:${p.thumbPosition}` + (p.thumbZoom > 1 ? `;transform-origin:${p.thumbPosition};scale:${p.thumbZoom}` : '')
       + (p.phonePosition || p.phoneZoom !== p.thumbZoom ? `;--posm:${p.phonePosition || p.thumbPosition};--zoomm:${p.phoneZoom}` : '');
 
@@ -2389,6 +2212,41 @@
         document.hidden ? 'paused' : 'running';
     });
 
+    /* PICTURES FADE IN
+       A picture put on the page before it has loaded stays invisible, then fades in
+       once it is whole, so nothing pops up or draws itself in strips. Pictures that
+       are already loaded show at once. This covers every section and project page. */
+    const fadeSpots = 'section, #g-sheet, #film-detail';
+    const holdPic = img => {
+      if (img.complete || !img.closest(fadeSpots)) return;
+      img.heldAt = performance.now(); img.classList.add('hold');
+    };
+    new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1) return;
+      if (n.matches('img')) holdPic(n); else n.querySelectorAll('img').forEach(holdPic);
+    }))).observe(document.body, { childList:true, subtree:true });
+    document.addEventListener('load', e => {
+      const img = e.target;
+      if (!img.classList || !img.classList.contains('hold')) return;
+      const show = () => {
+        if (!img.classList.contains('hold')) return;
+        img.classList.remove('hold');
+        if (performance.now() - img.heldAt > 80 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) img.animate([{ opacity:0, offset:0 }], { duration:600, easing:'ease' });
+      };
+      img.decode().then(show, show);
+    }, true);
+    /* Pointing at a project (or touching it) starts loading the pictures its page opens
+       with, so they are usually there by the time it opens */
+    const primed = new Set();
+    function prime(e) {
+      const card = e.target.closest && e.target.closest('[data-section="photography"][data-idx], .film-entry[data-idx]');
+      if (!card || primed.has(card) || (navigator.connection && navigator.connection.saveData)) return;
+      primed.add(card);
+      const film = card.classList.contains('film-entry'), p = (resolvedProjects[film ? 'film' : 'photography'] || [])[+card.dataset.idx];
+      if (!p) return;
+      [film ? p.cover : titlePhoto(p), ...p.gallery.slice(0, 2).map(g => g.src)].filter(Boolean).forEach(src => { new Image().src = src; });
+    }
+    ['pointerover', 'touchstart', 'focusin'].forEach(n => document.addEventListener(n, prime, { passive:true }));
     /* ── TYPEWRITER PRELOADER ── */
     const loaderEl   = document.getElementById('loader');
     const loaderName = document.getElementById('loader-name');
@@ -2571,22 +2429,6 @@
       skillsBtn.classList.toggle('open', open);
       skillsBtn.setAttribute('aria-expanded', open);
     });
-
-    /* ── GRADING TOGGLE ── */
-    const gradingToggleBtn = document.getElementById('grading-toggle-btn');
-    const gradingGridEl    = document.getElementById('grading-grid');
-    if (gradingToggleBtn && gradingGridEl) {
-      /* Starts open — button says Hide work */
-      gradingToggleBtn.textContent = 'Hide work';
-      gradingToggleBtn.addEventListener('click', () => {
-        const closed = gradingGridEl.classList.toggle('closed');
-        gradingToggleBtn.classList.toggle('closed', closed);
-        gradingToggleBtn.textContent = closed ? 'Show work' : 'Hide work';
-        if (!closed) requestAnimationFrame(() =>
-          gradingGridEl.querySelectorAll('.grade-slider').forEach(initGradeSlider)
-        );
-      });
-    }
 
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
@@ -2841,83 +2683,10 @@
       });
     }
 
-    /* ── COLOUR GRADING ── */
-    async function loadGrading() {
-      const grid = document.getElementById('grading-grid');
-      if (!grid) return;
-      try {
-        const r = await fetch('colourgrading/manifest.json');
-        if (!r.ok) return;
-        const examples = await r.json();
-        if (!examples.length) return;
-
-        grid.innerHTML = examples.map(entry => {
-          const name    = typeof entry === 'string' ? entry : entry.name;
-          const ext     = typeof entry === 'object' && entry.ext     ? entry.ext     : 'jpg';
-          const caption = typeof entry === 'object' && entry.caption ? entry.caption : '';
-          return `
-            <div class="grade-item fi">
-              <div class="grade-slider" data-name="${name}">
-                <img class="grade-before-img" src="colourgrading/${name}/before.${ext}" alt="Before">
-                <img class="grade-after-img"  src="colourgrading/${name}/after.${ext}"  alt="After">
-                <div class="grade-handle">
-                  <div class="grade-knob">
-                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-                      <path d="M4 1L1 5L4 9M10 1L13 5L10 9" stroke="#1c1814" stroke-width="1.2"
-                            stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                  </div>
-                </div>
-                <span class="grade-label grade-label-l">Before</span>
-                <span class="grade-label grade-label-r">After</span>
-                <button class="grade-expand-btn" aria-label="Expand" title="Expand">⤢</button>
-              </div>
-              ${caption ? `<p class="grade-caption">${caption}</p>` : ''}
-            </div>`;
-        }).join('');
-
-        grid.querySelectorAll('.grade-item').forEach(el => io.observe(el));
-        grid.querySelectorAll('.grade-slider').forEach(el => initGradeSlider(el));
-      } catch(_) {}
-    }
-
-    function initGradeSlider(slider) {
-      if (slider.dataset.ready) return;   /* already set up */
-      slider.dataset.ready = '1';
-      const afterImg = slider.querySelector('.grade-after-img');
-      const handle   = slider.querySelector('.grade-handle');
-      let dragging = false;
-
-      function setPos(clientX) {
-        const r   = slider.getBoundingClientRect();
-        const pct = Math.min(Math.max((clientX - r.left) / r.width * 100, 0), 100);
-        /* Drag right = reveal more of the graded (after) image */
-        afterImg.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-        handle.style.left       = pct + '%';
-      }
-
-      /* Mouse */
-      slider.addEventListener('mousedown', e => { dragging = true; setPos(e.clientX); e.preventDefault(); });
-      document.addEventListener('mousemove', e => { if (dragging) setPos(e.clientX); });
-      document.addEventListener('mouseup',   () => { dragging = false; });
-
-      /* Touch */
-      slider.addEventListener('touchstart', e => { dragging = true; setPos(e.touches[0].clientX); }, { passive:true });
-      document.addEventListener('touchmove', e => { if (dragging) setPos(e.touches[0].clientX); }, { passive:true });
-      document.addEventListener('touchend',  () => { dragging = false; });
-
-      /* Sync JS state with CSS initial state — prevents jump on first click */
-      requestAnimationFrame(() => {
-        const r = slider.getBoundingClientRect();
-        setPos(r.left + r.width * 0.5);
-      });
-    }
-
     /* ── VIDEOGRAPHY: THE SET AND THE VIDEO PAGE ──
        images/videography/videography.json says which films belong to the set, its
        heading, its statement and how many there will be in the end. Places that are
        not filled yet say "Soon". Everything about one film is in its project.json. */
-    const videoPage = document.getElementById('video-page');
     const vEl = id => document.getElementById(id);
     const vCalm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const inVideoSet = p => !!videoSet && videoSet.projects.includes(p.folder.split('/').slice(-2)[0]);
@@ -2945,29 +2714,17 @@
       });
       area.addEventListener('mouseleave', () => ['--ry', '--rx', '--lift'].forEach(n => area.style.removeProperty(n)));
     }
-    /* Pointing at a small picture sets it in motion, like the project cards */
-    function moveOnHover(el, p) {
-      if (!hasPointer || vCalm.matches || !vimeoOf(p)) return;
-      let box = null, wait = 0;
-      el.addEventListener('mouseenter', () => {
-        if (el.classList.contains('on')) return;
-        wait = setTimeout(() => { box = videoPic(p); box.classList.add('on'); el.append(box); startVideo(box); }, 150);
-      });
-      el.addEventListener('mouseleave', () => {
-        clearTimeout(wait);
-        const old = box; box = null;
-        if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 1100); }
-      });
-    }
     /* The cover from the project folder, or the still from Vimeo if there is none */
     function videoStill(p) {
       const img = document.createElement('img');
       img.alt = ''; img.decoding = 'async'; img.style.cssText = coverStyle(p);
-      img.addEventListener('error', () => videoInfo(p).then(i => { if (i.still) img.src = i.still; }), { once:true });
+      const vimeoStill = () => { p.noCover = true; videoInfo(p).then(i => { if (i.still) img.src = i.still; }); };   /* no picture of its own: remembered, so it is only looked for once */
+      if (p.noCover) { vimeoStill(); return img; }
+      img.addEventListener('error', vimeoStill, { once:true });
       img.src = p.cover;
       return img;
     }
-    function videoPic(p, bare) {
+    function videoPic(p) {
       const box = document.createElement('div');
       box.className = 'v-pic'; box.film = p;
       const word = { left:'0%', top:'0%', center:'50%', right:'100%', bottom:'100%' };
@@ -2981,7 +2738,7 @@
       box.classList.add('framed');
       box.style.setProperty('--ar', 16 / 9);
       videoInfo(p).then(i => box.style.setProperty('--ar', i.ar));
-      if (!bare) box.append(videoStill(p));
+      box.append(videoStill(p));
       return box;
     }
     /* Silent moving picture over the still. It only fades in once it is really playing.
@@ -3079,7 +2836,7 @@
       [...names.children].forEach((b, i) => {
         if (b.disabled) return;
         hoverRing(b);
-        b.addEventListener('click', () => { if (vNow === i) openVideoPage(vFilms, i, videoSet.title); else showSetFilm(i); });
+        b.addEventListener('click', () => { if (vNow === i) openFilms(vFilms, i); else showSetFilm(i); });
       });
       const heading = (videoSet.heading || '').replace(/\. /g, '.\n').split('\n').map((line, i) => `<span style="--i:${i}">${line}</span>`).join(' ');
       vEl('v-about').innerHTML = videoSet.statement ? `<h3 class="section-title">${heading}</h3><div><p class="fd-label">Director\u2019s statement</p><p class="v-say">${videoSet.statement}</p></div>` : '';
@@ -3093,7 +2850,7 @@
         vNow = i;
         boxes.forEach((b, k) => b.classList.toggle('on', k === i));
         [...vEl('v-names').children].forEach((b, k) => b.classList.toggle('on', k === i));
-        swapWords(vEl('v-now'), `<div><p class="section-idx">Film ${i + 1} of ${vTotal()}</p><p class="v-big">${p.shortTitle}</p></div><div>${p.text ? `<p class="v-say">${p.text}</p>` : ''}<button type="button" class="v-btn">&#9654;&ensp;${p.text ? 'Watch and read more' : 'Watch the film'}</button></div>`, first);
+        swapWords(vEl('v-now'), `<div><p class="section-idx">Film ${i + 1} of ${vTotal()}</p><p class="v-big">${p.shortTitle}</p></div><div>${p.text ? `<p class="v-say">${p.text}</p>` : ''}<button type="button" class="v-btn">&#9654;&ensp;Watch the film</button></div>`, first);
       }
       runSet();
     }
@@ -3102,7 +2859,7 @@
     function runSet() {
       clearTimeout(vTimer);
       const boxes = vBoxes(), n = boxes.length, box = boxes[vNow], names = vEl('v-names');
-      const on = vSeen && !videoPage.classList.contains('open') && !document.hidden && !vCalm.matches;
+      const on = vSeen && !gallery.classList.contains('open') && !document.hidden && !vCalm.matches;
       names.classList.remove('run');
       if (!box) return;
       if (!on) { stopVideo(box); return; }
@@ -3128,10 +2885,10 @@
     if (!vCalm.matches) whenNear(vStage, () => { const box = vBoxes()[vNow]; if (box && !vSeen) startVideo(box, { hold:true }); });
     new IntersectionObserver(e => { vSeen = e[e.length - 1].isIntersecting; backTop.classList.toggle('held', vSeen); runSet(); }, { threshold:.25 }).observe(vStage);
     document.addEventListener('visibilitychange', runSet);
-    vEl('v-open').addEventListener('click', () => openVideoPage(vFilms, vNow, videoSet.title));
-    vEl('v-now').addEventListener('click', e => { if (e.target.closest('button')) openVideoPage(vFilms, vNow, videoSet.title); });
+    vEl('v-open').addEventListener('click', () => openFilms(vFilms, vNow));
+    vEl('v-now').addEventListener('click', e => { if (e.target.closest('button')) openFilms(vFilms, vNow); });
     tiltCard(vStage, () => 2.4, () => 1.04);
-    hoverRing(vEl('v-now')); vEl('v-open').addEventListener('mouseenter', curView);
+    hoverRing(vEl('v-now')); vEl('v-open').addEventListener('mouseenter', () => curView('Watch'));
     let vX = 0, vY = 0;
     vStage.addEventListener('touchstart', e => { vX = e.touches[0].clientX; vY = e.touches[0].clientY; }, { passive:true });
     vStage.addEventListener('touchend', e => {
@@ -3139,176 +2896,52 @@
       if (n > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showSetFilm((vNow + (dx < 0 ? 1 : n - 1)) % n);
     }, { passive:true });
 
-    /* The page of one video */
-    let vpList = [], vpAt = 0, vpSet = false, vpQuiet = false;
-    let vpPaused = false;
-    let vpWhole = false;   /* showing the whole frame rather than edge to edge */
-    const vpFrame = vEl('vp-frame'), vpScroll = vEl('vp-scroll');
-    const vpBox = () => vpFrame.querySelector('.v-pic.on');
-    tiltCard(vpFrame, () => vpWhole ? 4 : 2.4, () => vpWhole ? 1 : 1.04);
+    /* A click opens the film in the viewer: the words at the top, the film under them,
+       playing. The arrows and the small pictures go to the other films in the list. */
     function openVideoCard(e) {
       e.preventDefault();
       const list = resolvedProjects.videography.filter(p => !inVideoSet(p));
-      openVideoPage(list, list.indexOf(resolvedProjects.videography[+e.currentTarget.dataset.idx]), videoSet ? videoHeading : 'Videography');
+      openFilms(list, list.indexOf(resolvedProjects.videography[+e.currentTarget.dataset.idx]));
     }
-    function openVideoPage(list, i, name) {
-      if (!list[i]) return;
-      vpList = list; vpSet = inVideoSet(list[i]);
-      vEl('vp-set').textContent = name || '';
-      vpFrame.innerHTML = '<button type="button" id="vp-hit" aria-label="Pause"></button><button type="button" class="g-sound-prompt">Tap for sound</button>';
-      vpFrame.querySelector('.g-sound-prompt').addEventListener('click', () => { const pl = vpBox().player; if (pl) { vpQuiet = false; vpSound(pl, true); } });
-      vpFrame.prepend(...list.map(p => { const b = videoPic(p), edge = document.createElement('span'); edge.className = 'v-edge'; b.append(edge); return b; }));
-      vEl('vp-hit').addEventListener('click', e => { clickRing(e); if (vpWhole) pausePlay(); else wholeFrame(); });
-      vEl('vp-hit').addEventListener('mouseenter', hitCursor);
-      vEl('vp-hit').addEventListener('mouseleave', curOff);
-      const thumbs = vEl('vp-thumbs'), total = vpSet ? vTotal() : list.length;
-      thumbs.replaceChildren(...Array.from({ length:total }, (_, k) => {
-        const p = list[k], t = document.createElement(p ? 'button' : 'span');
-        t.className = 'vp-thumb';
-        if (p) { t.type = 'button'; t.setAttribute('aria-label', p.shortTitle); t.append(videoStill(p)); t.addEventListener('click', () => showVideo(k)); hoverRing(t); moveOnHover(t, p); tiltCard(t, () => 16, () => 1.06); }
-        else { t.setAttribute('role', 'img'); t.setAttribute('aria-label', `Film ${k + 1}, coming soon`); t.innerHTML = `<span class="v-num">${k + 1}</span>`; }
-        return t;
-      }));
-      thumbs.style.display = total > 1 ? '' : 'none';
-      videoPage.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      showVideo(i, true);
-      openLayer('video', vpScroll);
-      runSet();
-    }
-    function showVideo(i, first) {
-      const p = vpList[i];
+    function openFilms(list, i) {
+      const p = list[i];
       if (!p) return;
-      edgeToEdge();
-      stopVideo(vpBox());
-      vpAt = i;
-      [...vpFrame.querySelectorAll('.v-pic')].forEach((b, k) => b.classList.toggle('on', k === i));
-      [...vEl('vp-thumbs').children].forEach((t, k) => t.classList.toggle('on', k === i));
-      vpScroll.scrollTo({ top:0, behavior:first || vCalm.matches ? 'instant' : 'smooth' });
-      setPaused(vCalm.matches);
-      if (!vCalm.matches) startFilm(vpBox());
-      vEl('vp-title').textContent = vpSet ? p.shortTitle : p.title;
-      vEl('vp-which').textContent = vpSet ? `Film ${i + 1} of ${vTotal()}` : [p.year, p.category].filter(Boolean).join(' \u00b7 ');
-      document.querySelector('.vp-nav').classList.toggle('alone', vpList.length < 2);
-      const word = vpSet ? 'film' : 'video';
-      vEl('vp-pause').style.display = vimeoOf(p) ? '' : 'none';
-      swapWords(vEl('vp-words'), `${p.text ? `<p class="fd-label">About this ${word}</p><p class="v-say">${p.text}</p>` : ''}${p.credits.length ? `<p class="vp-by">${p.credits.map(c => `<span>${[c.role, c.name].filter(Boolean).join(': ')}</span>`).join('')}</p>` : ''}`, first);
-      [['vp-prev', i - 1], ['vp-next', i + 1]].forEach(([id, k]) => {
-        const b = vEl(id), q = vpList[k];
-        b.classList.toggle('off', !q);
-        b.lastElementChild.textContent = q ? (vpSet ? q.shortTitle : q.title) : '';
-        b.onclick = q ? () => showVideo(k) : null;
-      });
-    }
-    /* A film starts by itself, from the beginning and with sound. Phones may refuse the
-       sound: then "Tap for sound" shows. */
-    function vpSound(player, on) {
-      const set = on ? player.setVolume(1).then(() => player.setMuted(false)) : player.setMuted(true);
-      return set.catch(() => {}).then(() => player.getMuted()).then(m => {
-        if (!vpBox() || player !== vpBox().player) return;
-        videoPage.classList.add('sound');
-        vEl('vp-mute').textContent = m ? 'Unmute' : 'Mute';
-        vpFrame.querySelector('.g-sound-prompt').classList.toggle('show', m && !vpQuiet);
-      }).catch(() => {});
-    }
-    function startFilm(box) {
-      videoPage.classList.remove('sound');
-      vpFrame.querySelector('.g-sound-prompt').classList.remove('show');
-      const again = box.player;
-      const begin = player => {
-        if (box !== vpBox()) { player.pause().catch(() => {}); return; }
-        vpSound(player, !vpQuiet);
-      };
-      startVideo(box, { whole:true, ready:player => {
-        /* Vimeo mutes again when playing starts, so the sound is also turned on at the first play */
-        player.on('play', function started() { player.off('play', started); begin(player); });
-        begin(player);
-      } });
-      if (again) again.setCurrentTime(0).catch(() => {}).then(() => begin(again));
-    }
-    /* A click opens the video to its full frame; there, a click pauses it and starts it
-       again. The space bar and the button at the top pause it at any time. */
-    const hitCursor = () => vpWhole ? curOn() : curView();
-    function hitChanged() {
-      const hit = vEl('vp-hit');
-      if (!hit) return;
-      setPaused(vpPaused);
-      if (hit.matches(':hover')) hitCursor();
-    }
-    function setPaused(on) {
-      vpPaused = on;
-      videoPage.classList.toggle('paused', on);
-      const hit = vEl('vp-hit');
-      if (!hit) return;
-      hit.setAttribute('aria-label', !vpWhole ? 'Show the full frame' : on ? 'Play' : 'Pause');
-      vEl('vp-pause').textContent = on ? 'Play' : 'Pause';
-    }
-    function clickRing(e) {
-      if (vCalm.matches) return;
-      const hit = vEl('vp-hit'), r = hit.getBoundingClientRect(), dot = document.createElement('i'), mouse = e.detail > 0;
-      dot.style.left = (mouse ? e.clientX - r.left : r.width / 2) + 'px'; dot.style.top = (mouse ? e.clientY - r.top : r.height / 2) + 'px';
-      hit.append(dot);
-      dot.animate([{ transform:'scale(.12)', opacity:.9 }, { transform:'scale(1)', opacity:0 }], { duration:650, easing:'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => dot.remove();
-    }
-    function pausePlay() {
-      const box = vpBox();
-      if (!box || !vimeoOf(box.film)) return;
-      if (!box.querySelector('iframe')) { setPaused(false); startFilm(box); return; }
-      if (!box.player) return;
-      setPaused(!vpPaused);
-      if (vpPaused) box.player.pause().catch(() => {}); else box.player.play().catch(() => {});
-    }
-    function wholeFrame() {
-      const box = vpBox();
-      if (!box || !vimeoOf(box.film) || vpWhole) return;
-      vpWhole = true;
-      videoPage.classList.add('playing');
-      vEl('vp-close').textContent = 'Back';
-      vpScroll.scrollTo({ top:0, behavior:vCalm.matches ? 'instant' : 'smooth' });
-      if (vpPaused) pausePlay();
-      hitChanged();
-    }
-    function edgeToEdge() {
-      vpWhole = false;
-      videoPage.classList.remove('playing');
-      vEl('vp-close').textContent = 'Close';
-      hitChanged();
-    }
-    const videoBack = () => vpWhole ? edgeToEdge() : layerBack();
-    function closeVideoPage() {
-      edgeToEdge();
-      videoPage.classList.remove('sound');
-      videoPage.classList.remove('open');
-      curOff();
-      document.body.style.overflow = '';
-      vpFrame.innerHTML = '';
-      syncLayers();
+      gItems = list.flatMap(q => (q.gallery || []).map(g => ({ ...g, film:q })));
+      gIdx = Math.max(0, gItems.findIndex(g => g.film === p));
+      if (!gItems.length) return;
+      gallery.classList.remove('sheet', 'has-sheet');
+      gallery.classList.add('films');
+      setExpanded(false);
+      gClose.textContent = 'Close';
+      fillThumbs();
+      renderGalleryItem(gIdx, true);
+      gallery.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      openLayer('gallery', gallery);
       runSet();
     }
-    vEl('vp-close').addEventListener('click', videoBack);
-    vEl('vp-pause').addEventListener('click', pausePlay);
-    vEl('vp-mute').addEventListener('click', () => { const pl = vpBox()?.player; if (pl) pl.getMuted().then(m => { vpQuiet = !m; return vpSound(pl, m); }).catch(() => {}); });
-    document.addEventListener('keydown', e => {
-      if (!videoPage.classList.contains('open') || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'Escape') videoBack();
-      if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); pausePlay(); }
-      if (e.key === 'ArrowRight') showVideo(vpAt + 1);
-      if (e.key === 'ArrowLeft')  showVideo(vpAt - 1);
-    });
-    loadGrading();
+    function filmWords(p) {
+      gTitle.textContent = p.title;
+      gMeta.textContent = [p.year, p.category].filter(Boolean).join(' \u00b7 ');
+      gDesc.innerHTML = (p.text ? `<p>${p.text}</p>` : '') + (p.credits.length ? `<ul>${p.credits.map(c => `<li><span>${c.role || ''}</span>${c.name || ''}</li>`).join('')}</ul>` : '');
+      gDesc.classList.toggle('show', !!gDesc.innerHTML);
+      gDesc.classList.remove('mob-expanded');
+      gDescMore.textContent = 'Read more';
+      gDescMore.classList.toggle('show', !!gDesc.innerHTML);
+      return inVideoSet(p) ? `Film ${vFilms.indexOf(p) + 1} of ${vTotal()}` : '';
+    }
+    { const s = document.getElementById('fd-scroll'); s.addEventListener('scroll', () => s.parentElement.classList.toggle('past', s.scrollTop > s.clientHeight * .5), { passive:true }); }
     const siteReady = init();
 
     /* ── SCREENS THAT OPEN OVER THE SITE ──
-       Film pages, the video and stills viewer, and the grading comparison.
+       Film pages, and the viewer for videos and stills.
        Close, Esc and the browser's Back button all close the top one only, and
        the keyboard stays inside it. The photography pages do the same with
        their own history steps, see PROJECT PAGE. */
     const layerFrom = [];   /* what was in use before each one opened */
     let layerBusy = false;
     const layerList = () => [
-      [gradeLightbox, closeGradeLightbox],
       [gallery, closeGallery],
-      [videoPage, closeVideoPage],
       [filmDetail, closeFilmDetail]
     ].filter(([el]) => el.classList.contains('open'));
     /* Everything behind the top screen is out of reach of the keyboard */
@@ -3347,53 +2980,6 @@
       }
     });
 
-    /* ── GRADING LIGHTBOX ── */
-    const gradeLightbox      = document.getElementById('grade-lightbox');
-    const gradeLightboxSlider = document.getElementById('grade-lightbox-slider');
-    const gradeLightboxCaption = document.getElementById('grade-lightbox-caption');
-    const gradeLightboxClose  = document.getElementById('grade-lightbox-close');
-
-    function openGradeLightbox(beforeSrc, afterSrc, caption) {
-      const beforeImg = gradeLightboxSlider.querySelector('.grade-before-img');
-      const afterImg  = gradeLightboxSlider.querySelector('.grade-after-img');
-      beforeImg.src = beforeSrc;
-      afterImg.src  = afterSrc;
-      afterImg.style.clipPath = 'inset(0 50% 0 0)';
-      gradeLightboxSlider.querySelector('.grade-handle').style.left = '50%';
-      gradeLightboxCaption.textContent = caption || '';
-      gradeLightboxCaption.style.display = caption ? '' : 'none';
-      gradeLightbox.classList.add('open');
-      document.body.style.overflow = 'hidden';
-      initGradeSlider(gradeLightboxSlider);
-      openLayer('grade', gradeLightbox);
-    }
-
-    function closeGradeLightbox() {
-      gradeLightbox.classList.remove('open');
-      document.body.style.overflow = '';
-      syncLayers();
-    }
-
-    gradeLightboxClose.addEventListener('click', layerBack);
-    gradeLightbox.addEventListener('click', e => {
-      if (e.target === gradeLightbox) layerBack();
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && gradeLightbox.classList.contains('open')) layerBack();
-    });
-
-    /* Delegate expand button clicks from grading grid */
-    document.getElementById('grading-grid').addEventListener('click', e => {
-      const btn = e.target.closest('.grade-expand-btn');
-      if (!btn) return;
-      e.stopPropagation();
-      const slider  = btn.closest('.grade-slider');
-      const item    = btn.closest('.grade-item');
-      const before  = slider.querySelector('.grade-before-img').src;
-      const after   = slider.querySelector('.grade-after-img').src;
-      const caption = item.querySelector('.grade-caption')?.textContent || '';
-      openGradeLightbox(before, after, caption);
-    });
     let filmDragging = false; /* kept for cycling code compatibility */
     /* ── FILM INDEX — alternating editorial spreads ──────── */
     function renderFilmList() {
@@ -3680,6 +3266,21 @@
     /* Collapse button — always reachable in expanded mode */
     gCollapseBtn.addEventListener('click', () => setExpanded(false));
 
+    /* The button and the space bar pause a video and start it again */
+    const gPauseBtn = document.getElementById('g-pause-btn');
+    function showPaused(on) {
+      gallery.classList.toggle('paused', on);
+      gPauseBtn.textContent = on ? 'Play' : 'Pause';
+      if (!currentPlayer) gPauseBtn.style.display = 'none';
+    }
+    function pausePlay() {
+      if (!currentPlayer) return;
+      const on = !gallery.classList.contains('paused');
+      showPaused(on);
+      (on ? currentPlayer.pause() : currentPlayer.play()).catch(() => {});
+    }
+    gPauseBtn.addEventListener('click', pausePlay);
+
     /* Mute / unmute toggle */
     gMuteBtn.addEventListener('click', () => {
       if (!currentPlayer) return;
@@ -3701,7 +3302,17 @@
       const p = on
         ? player.setVolume(1).then(() => player.setMuted(false))
         : player.setMuted(true);
+      if (on) setTimeout(() => keepPlaying(player), 1200);
       return p.catch(() => {}).then(() => syncSoundUI(player));
+    }
+    /* A browser that refuses the sound can stop the video too: then it plays without sound
+       and "Tap for sound" shows */
+    function keepPlaying(player) {
+      const wanted = () => player === currentPlayer && !gallery.classList.contains('paused');
+      if (!wanted()) return;
+      player.getPaused().then(stopped => {
+        if (stopped && wanted()) return player.setMuted(true).then(() => player.play()).then(() => syncSoundUI(player));
+      }).catch(() => {});
     }
 
     /* Mobile description toggle */
@@ -4318,137 +3929,198 @@
        of the wheel, trackpad, finger or keys glides it to the reel or to the photo.
        FLICK_MS is how long the whole glide takes. */
     const FLICK_MS = 750;
-    let glide = 0, glideTo = 0, glideEnd = 0, glideDark = false, glideShort = false, wheelAt = 0, wheelSize = 0, wheelHeld = false, aim = 0, aimAt = 0, coast = 0, lastY = 0, headed = 1, finger = null;
+    /* Between photography, videography and film the page scrolls as normal. The section
+       that is leaving darkens, the one arriving lightens, and a scroll that ends near the
+       top of a section is drawn gently onto it. The next scroll always takes over.
+       How near, in screens: PULL on the way there, PAST after running over it.
+       TURN is how hard to push back to turn a jump (a click on the label) round. */
+    const PULL = .5, PAST = .22, DIM = .82, TURN = 80;
+    const cue = document.getElementById('next-cue');
+    function paintCue() {
+      const y = window.scrollY, j = !trip && flickOn() && joins().find(j => j.dark && y >= j.a - 3 && y <= j.b);
+      const p = j ? Math.max(0, (y - j.a) / (j.b - j.a)) : 1;
+      cue.classList.toggle('on', p < .4);
+      if (!j) return;
+      cue.firstElementChild.textContent = j.next + ' below';
+      cue.style.setProperty('--fill', Math.min(1, p / .4));
+      cue.onclick = () => flickTo(j.b, true);
+    }
+    let push = 0, pushDir = 0;   /* how hard the current scroll is, added up */
+    let glide = 0, glideTo = 0, glideEnd = 0, glideDark = false, pulling = false, wheelAt = 0, wheelSize = 0, wheelHeld = false, startY = 0, movedAt = 0, aim = 0, aimAt = 0, lastY = 0, headed = 1, finger = null;
     const flickOn = () => document.body.style.overflow !== 'hidden' && !document.getElementById('landing').classList.contains('open');
 
-    /* From one section to the next: photography, videography and film are parted by the
-       same fade to black as the reel and the first photo. The page never rests between
-       a (the end of one section) and b (the start of the next). */
+    /* a is where the next section starts to show, b is where it fills the screen */
     const veil = document.getElementById('veil');
     const parted = ['videography', 'film'].map(id => document.getElementById(id));
     let joins = () => {
       const list = photoSection.classList.contains('over') ? [{ a:0, b:photoTop() }] : [];
-      parted.forEach(el => { const a = el.offsetTop - window.innerHeight; if (a > 0) list.push({ a, b:el.offsetTop - 56, dark:true }); });
+      parted.forEach((el, i) => { const a = el.offsetTop - window.innerHeight; if (a > 0) list.push({ el, a, b:el.offsetTop - 56, dark:true, prev:['Photography', 'Videography'][i], next:['Videography', 'Film'][i] }); });
       return list;
     };
+    const shades = parted.map((el, i) => [['low', [photoSection, parted[0]][i]], ['high', el]].map(([n, box]) => {
+      const d = document.createElement('div'); d.className = 'shade ' + n; box.append(d); return d;
+    }));
     function paintVeil() {
-      const y = window.scrollY, j = joins().find(j => j.dark && y > j.a && y < j.b), p = j ? (y - j.a) / (j.b - j.a) : 0;
-      const o = p < .42 ? p / .42 : p < .55 ? 1 : (1 - p) / .45;
-      veil.style.opacity = o; veil.style.visibility = o > 0 ? 'visible' : 'hidden';
+      const y = window.scrollY, list = joins();
+      parted.forEach((el, i) => {
+        const j = list.find(j => j.dark && j.el === el), p = j ? Math.max(0, Math.min(1, (y - j.a) / (j.b - j.a))) : -1;
+        shades[i][0].style.opacity = p < 0 ? 0 : p * DIM;
+        shades[i][1].style.opacity = p < 0 ? 0 : (1 - p) * DIM;
+      });
+      paintCue();
     }
     window.addEventListener('scroll', paintVeil, { passive:true });
     window.addEventListener('resize', paintVeil);
+    new ResizeObserver(paintVeil).observe(document.body);
 
     /* The page changes while everything is black, so nothing slides past. The fades run
-       on their own, away from the page, so loading pictures cannot make them stutter. */
+       on their own, away from the page, so loading pictures cannot make them stutter.
+       Pushing the other way during the fade turns it round instead of being ignored. */
+    let trip = null;
     async function goDark(to) {
-      glide = -1; glideTo = to; glideDark = true;
+      const run = trip = { from:window.scrollY, to, goal:to, dir:Math.sign(to - window.scrollY) || 1, out:true };
+      cancelAnimationFrame(glide); glide = -1; glideTo = to; glideDark = true; pulling = false;
       const calm = gCalm.matches, from = +getComputedStyle(veil).opacity;
-      const fade = (a, b, ms) => { const f = veil.animate([{ opacity:a, visibility:'visible' }, { opacity:b, visibility:'visible' }], { duration:calm ? 1 : ms, easing:'ease-in-out', fill:'forwards' }); return f; };
+      const fade = (a, b, ms) => veil.animate([{ opacity:a, visibility:'visible' }, { opacity:b, visibility:'visible' }], { duration:calm ? 1 : ms, easing:'ease-in-out', fill:'forwards' });
       const pause = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => Promise.race([new Promise(requestAnimationFrame), pause(60)]);   /* never waits on a page that is not being drawn */
-      const out = fade(from, 1, 300);
-      await Promise.race([out.finished, pause(400)]);
-      window.scrollTo({ top:to, behavior:'instant' });
-      /* what is left of the push is used up here, still in the dark */
-      for (const t0 = performance.now(); performance.now() - t0 < (calm ? 0 : 90);) { await frame(); if (Math.abs(window.scrollY - to) > 1) window.scrollTo({ top:to, behavior:'instant' }); }
-      await frame();
+      const old = veil.getAnimations(), outMs = Math.max(120, 300 * (1 - from));
+      const out = fade(from, 1, outMs); old.forEach(a => a.cancel());
+      await Promise.race([out.finished.catch(() => {}), pause(outMs + 100)]);
+      run.out = false;
+      const goal = run.goal, put = () => { if (Math.abs(window.scrollY - goal) > 1) window.scrollTo({ top:goal, behavior:'instant' }); };
+      put(); await frame();
+      /* The pictures there are loaded before it fades up, for up to a second. What is
+         left of the push is used up here too, still in the dark. */
+      const seen = [...document.querySelectorAll('section img[src]')].filter(img => { const r = img.getBoundingClientRect(); return img.getAttribute('src') && r.width && r.bottom > 0 && r.top < window.innerHeight; });
+      let ready = false; Promise.race([drawn(seen), pause(1000)]).then(() => { ready = true; });
+      for (const t0 = performance.now(); !ready || performance.now() - t0 < (calm ? 0 : 90);) { put(); await frame(); }
+      put();
       const back = fade(1, 0, 420); out.cancel();
-      await Promise.race([back.finished, pause(520)]);
-      paintVeil(); back.cancel();
-      glide = 0; glideDark = false; glideEnd = performance.now();
+      await Promise.race([back.finished.catch(() => {}), pause(520)]);
+      if (trip !== run) return;   /* turned round on the way up */
+      paintVeil(); veil.getAnimations().forEach(a => a.cancel());
+      trip = null; glide = 0; glideDark = false; glideEnd = performance.now(); push = 0; wheelHeld = true;
+      paintCue();
     }
-    function flickTo(to, dark, short) {
+    function turnBack(dir) {
+      if (!trip) return;
+      if (trip.out) { trip.goal = dir === trip.dir ? trip.to : trip.from; return; }
+      const now = trip.goal, other = now === trip.to ? trip.from : trip.to;
+      if (Math.sign(other - now) === dir) goDark(other);
+    }
+    function flickTo(to, dark, pull) {
       if (glide && (glideDark || glideTo === to)) return;
       cancelAnimationFrame(glide);
       if (dark) { goDark(to); return; }
       const from = window.scrollY, dist = to - from, t0 = performance.now();
       const ms = gCalm.matches ? 1 : Math.max(260, FLICK_MS * Math.sqrt(Math.min(1, Math.abs(dist) / photoTop())));
-      glideTo = to; glideShort = !!short;
+      glideTo = to; pulling = !!pull;
       const step = now => {
         const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = t < .4 ? t * t / .4 : 1 - (1 - t) * (1 - t) / .6;
         window.scrollTo({ top: t < 1 ? from + dist * e : to, behavior: 'instant' });
-        if (t < 1) glide = requestAnimationFrame(step); else { glide = 0; glideEnd = now; }
+        if (t < 1) glide = requestAnimationFrame(step); else { glide = 0; glideEnd = now; startY = to; paintCue(); }
       };
       glide = requestAnimationFrame(step);
     }
-    /* Where a push in this direction ends up: across a join, or stopping at the near
-       side of one that is still ahead. Null leaves the page to scroll as normal. */
+    /* The reel and the first photo, in this direction. stop: the page scrolls as normal but not past "to" */
     function flickGoal(dir) {
-      const y = window.scrollY, list = joins();
-      if (dir > 0) {
-        const j = list.find(j => y < j.b - 2);
-        return j ? (y >= j.a - 2 ? { to:j.b, dark:j.dark } : { to:j.a, stop:true, dark:j.dark, on:j.b }) : null;
-      }
-      const j = list.reverse().find(j => y > j.a + 2);
-      return j ? (y <= j.b + 2 ? { to:j.a, dark:j.dark } : { to:j.b, stop:true }) : null;
+      const y = window.scrollY, j = joins().find(j => !j.dark);
+      if (!j) return null;
+      if (dir > 0) return y >= j.b - 2 ? null : y >= j.a - 2 ? { to:j.b } : { to:j.a, stop:true };
+      return y <= j.a + 2 ? null : y <= j.b + 2 ? { to:j.a } : { to:j.b, stop:true };
     }
+    /* Draws the page onto the top of a section when a scroll towards it, or just over it, is ending */
+    function drawIn() {
+      if (glide || finger || !flickOn()) return;
+      const y = window.scrollY, tall = window.innerHeight;
+      const j = joins().find(j => {
+        if (!j.dark) return false;
+        const off = (y - j.b) * headed;   /* less than 0: not there yet, more: run over it */
+        return off < -1 ? off > -(headed > 0 ? PULL : PAST) * tall : off > 1 && off < PAST * tall && (startY - j.b) * headed < -3;
+      });
+      if (j) flickTo(j.b, false, true);
+    }
+    function letGo() { cancelAnimationFrame(glide); glide = 0; pulling = false; startY = window.scrollY; }   /* the visitor takes over */
     window.addEventListener('wheel', e => {
       if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !flickOn()) return;
-      const now = performance.now(), dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1);
-      const fresh = now - wheelAt > 160, fading = size <= wheelSize && size < 60;
+      const now = performance.now(), dir = Math.sign(e.deltaY), size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1), was = wheelSize;
+      const fresh = now - wheelAt > 160, fading = !fresh && (size < was || (size === was && size < 60));
+      push = fresh || dir !== pushDir ? size : push + size; pushDir = dir;
       wheelAt = now; wheelSize = size;
       if (glide) {
-        e.preventDefault();
-        if (!glideDark && !glideShort && dir !== Math.sign(glideTo - window.scrollY) && !fading) flickTo(dir > 0 ? photoTop() : 0);
-        return;
+        if (glideDark) { e.preventDefault(); if (push >= TURN) turnBack(dir); return; }
+        if (pulling) {
+          if (fresh || !fading && (size > was * 1.3 + 4 || dir !== Math.sign(glideTo - window.scrollY))) letGo();
+          else { if (e.cancelable) e.preventDefault(); return; }   /* the last of a trackpad flick */
+        } else {
+          e.preventDefault(); push = 0;
+          if (dir !== Math.sign(glideTo - window.scrollY) && !fading) flickTo(dir > 0 ? photoTop() : 0);
+          return;
+        }
       }
       const g = flickGoal(dir);
       if (fresh) wheelHeld = !!(g && g.stop);
       /* the tail of a trackpad flick shouldn't carry the page on past the photo */
       if (!fresh && fading && now - glideEnd < 900) { e.preventDefault(); return; }
+      if (!fresh && fading && size <= 6) drawIn();   /* a trackpad flick that is running out */
       if (!g) return;
       if (g.stop) {
         /* aim is where the browser's own smooth scrolling is heading, which the page may not have reached yet */
         aim = (now - aimAt < 220 ? aim : window.scrollY) + dir * size; aimAt = now;
-        if (dir > 0 ? aim < g.to : aim > g.to) return;
-        /* down goes straight on into the next section; up stops at the top of this one first */
-        if (dir > 0) { if (g.to - window.scrollY <= 160) { e.preventDefault(); flickTo(g.on, true); } return; }
-        e.preventDefault(); wheelHeld = true; flickTo(g.to, false, true); return;
+        if ((g.to - aim) * dir > 0) return;
+        e.preventDefault(); wheelHeld = true; push = 0; flickTo(g.to); return;
       }
       e.preventDefault();
-      if (wheelHeld && (fading || now - glideEnd < 600)) return;
-      flickTo(g.to, g.dark);
-    }, { passive:false });    window.addEventListener('touchstart', e => { finger = e.touches.length === 1 && !e.target.closest('#navLinks') ? { x:e.touches[0].clientX, y:e.touches[0].clientY, took:!!glide } : null; }, { passive:true });
+      if (wheelHeld && (fading || now - glideEnd < 300)) { push = 0; return; }
+      if (push >= 24) flickTo(g.to);   /* a brush of the trackpad is not enough */
+    }, { passive:false });
+    window.addEventListener('touchstart', e => {
+      if (pulling && glide) letGo();
+      finger = e.touches.length === 1 && !e.target.closest('#navLinks') ? { x:e.touches[0].clientX, y:e.touches[0].clientY, took:!!glide } : null;
+    }, { passive:true });
     window.addEventListener('touchmove', e => {
       if (!finger || e.touches.length > 1 || !e.cancelable || !flickOn()) return;
       if (finger.took) { e.preventDefault(); return; }
+      const at = e.touches[0].clientY;
       if (finger.free) return;
-      const dx = e.touches[0].clientX - finger.x, dy = finger.y - e.touches[0].clientY;
+      const dx = e.touches[0].clientX - finger.x, dy = finger.y - at;
       if (!dx && !dy) return;
       const g = Math.abs(dx) > Math.abs(dy) ? null : flickGoal(Math.sign(dy));
       if (!g || g.stop) { finger.free = true; return; }
-      e.preventDefault(); finger.took = true; flickTo(g.to, g.dark);
+      e.preventDefault(); finger.took = true; flickTo(g.to);
     }, { passive:false });
-    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { if (finger && finger.free) coast = performance.now(); finger = null; }, { passive:true }));
+    ['touchend', 'touchcancel'].forEach(n => window.addEventListener(n, () => { finger = null; }, { passive:true }));
     window.addEventListener('keydown', e => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !flickOn() || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
       if (e.key === ' ' && e.target.closest?.('button, a, [role="button"]')) return;
       const dir = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1, ' ':e.shiftKey ? -1 : 1 }[e.key], g = dir ? flickGoal(dir) : null;
-      if (g && !g.stop) { e.preventDefault(); flickTo(g.to, g.dark); }
+      if (!g) return;
+      if (g.stop) {   /* a key that would run past the photo stops there */
+        if (Math.abs(g.to - window.scrollY) <= (e.key.startsWith('Arrow') ? 60 : window.innerHeight)) { e.preventDefault(); flickTo(g.to); }
+        return;
+      }
+      e.preventDefault();
+      flickTo(g.to);
     });
-    /* anything else that leaves the page part way (the scroll bar, a long swipe up) settles the way it was going */
+    /* When the page comes to rest: never half way between the reel and the photo, and near
+       the top of a section it is drawn onto it */
     const settle = () => {
-      const y = window.scrollY;
       if (glide || finger || !flickOn()) return;
-      const j = joins().find(j => y > j.a + 2 && y < j.b - 2);
-      if (!j) return;
-      const far = (y - j.a) / (j.b - j.a), to = headed > 0 ? (far > .1 ? j.b : j.a) : (far < .9 ? j.a : j.b);
-      flickTo(to, j.dark && (to === j.b) === (headed > 0));
+      const y = window.scrollY, j = joins().find(j => !j.dark && y > j.a + 2 && y < j.b - 2);
+      if (!j) { drawIn(); return; }
+      const far = (y - j.a) / (j.b - j.a);
+      flickTo(headed > 0 ? (far > .1 ? j.b : j.a) : (far < .9 ? j.a : j.b));
     };
     let settling = 0;
     window.addEventListener('scroll', () => {
-      const y = window.scrollY; if (y !== lastY) headed = Math.sign(y - lastY); lastY = y;
-      /* a push that carries the page over the edge goes at once, instead of drifting there and settling later */
-      const now = performance.now(), wheel = headed > 0 && now - wheelAt < 400, swipe = !finger && now - coast < 2500;
-      if ((wheel || swipe) && !glide && flickOn()) {
-        const j = joins().find(j => j.dark && y > j.a + 2 && y < j.b - 2);
-        if (j) { coast = 0; flickTo(headed > 0 ? j.b : j.a, true); }
-      }
+      const y = window.scrollY, now = performance.now();
+      if (!glide && now - movedAt > 160) startY = lastY;   /* where this scroll set off */
+      if (y !== lastY) headed = Math.sign(y - lastY);
+      lastY = y; movedAt = now;
       if (!('onscrollend' in window)) { clearTimeout(settling); settling = setTimeout(settle, 160); }
     }, { passive:true });
     if ('onscrollend' in window) window.addEventListener('scrollend', settle);
-    window.addEventListener('click', () => { coast = 0; }, true);
     /* the first pictures of each section are ready before the page gets to it */
     siteReady.then(() => parted.forEach(el => whenNear(el, () => drawn([...el.querySelectorAll('img[src]')].filter(i => i.getAttribute('src')).slice(0, 2)))));
     const photoFolder = p => p.folder.split('/').slice(-2)[0];
@@ -4464,6 +4136,8 @@
       const hero = g ? g.hero : {}, pos = hero.position || p.thumbPosition || 'center';
       return `--pos:${pos};--posm:${hero.phonePosition || pos};--zoom:${+hero.zoom || 1};--zoomm:${+hero.phoneZoom || 1}`;
     }
+    /* The opening photo of its page. Only the variables: phones have their own framing */
+    const leadStyle = p => titlePhotoStyle(p) + [['--pos', p.page.pos], ['--zoom', p.page.zoom], ['--posm', p.page.posm], ['--zoomm', p.page.zoomm]].map(([n, v]) => v ? `;${n}:${v}` : '').join('');
     function titlePhotoFallback(img, p) {
       const tries = [p.cover, p.folder + 'cover.webp', p.folder + 'cover.jpg'].filter(s => s !== img.getAttribute('src'));
       img.addEventListener('error', () => { if (tries.length) img.src = tries.shift(); });
@@ -4500,10 +4174,10 @@
     function drawSheet(p, at) {
       const n = p.gallery.length;
       const lead = titlePhoto(p);
-      sheetIdx = Math.min(at ?? (p.gallery[0].src === lead ? 1 : 0), n - 1);
+      sheetIdx = Math.min(at ?? 0, n - 1);
       const frame = (i, label) => `<button type="button" class="pv-frame" data-gi="${i}" aria-label="${label}"><img src="${p.gallery[i].src}" alt="" decoding="async"></button>`;
       gSheet.innerHTML = `<div class="pv-in">
-        <div class="pv-lead"><button type="button" class="pv-frame" aria-label="See all ${n} photos"><img src="${lead}" alt="" decoding="async" style="${titlePhotoStyle(p)}"></button>
+        <div class="pv-lead"><button type="button" class="pv-frame" aria-label="See all ${n} photos"><img src="${lead}" alt="" decoding="async" style="${leadStyle(p)}"></button>
           <div class="pv-lead-text"><h3 class="pv-title">${p.title}</h3>
             <div class="pv-lead-row"><span class="pv-meta">${p.category} &middot; ${p.year}</span><span class="pv-meta pv-see">See all ${n} photos <i>&darr;</i></span></div></div></div>
         <div class="pv-split">
@@ -4516,7 +4190,6 @@
       learnShapes(p);
 
       titlePhotoFallback(gSheet.querySelector('.pv-lead img'), p);
-      if (at === undefined) skipRepeat(p);
       gSheet.querySelector('.pv-lead .pv-frame').addEventListener('click', toSheetPhotos);
       const big = gSheet.querySelector('.pv-big .pv-frame');
       big.addEventListener('click', e => { const im = e.target.closest('img'); if (im) sheetIdx = +im.dataset.gi; openViewer(big); });
@@ -4578,17 +4251,6 @@
           drawSheet(p, sheetIdx);
         });
       });
-    }
-
-    /* The first photo is often a copy of the cover. If so, start on the second
-       one, so the opening photo is not followed by itself. */
-    async function skipRepeat(p) {
-      const lead = gSheet.querySelector('.pv-lead img');
-      try {
-        if (!lead.complete) await new Promise((ok, no) => { lead.onload = ok; setTimeout(no, 8000); });
-        const [a, b] = await Promise.all([lead.currentSrc, p.gallery[0].src].map(s => fetch(s, { cache:'force-cache' }).then(r => r.blob())));
-        if (a.size === b.size && sheetIdx === 0 && gItems === p.gallery && gSheet.contains(lead) && gSheet.scrollTop < 40) showSheetPhoto(1, true);
-      } catch (_) {}
     }
 
     /* Upright photos are shown two at a time, side by side, so they fill the same space
@@ -4826,6 +4488,35 @@
         if (gSheet.scrollTop < sheetPhotosTop() / 2) toSheetPhotos(); else openViewer(gSheet.querySelector('.pv-big .pv-frame'));
       }
     }
+    function fillThumbs() {
+      gThumbs.innerHTML = gItems.map((item, i) => item.src
+        ? `<img class="g-thumb" src="${item.src}" alt="" data-gi="${i}">`
+        : `<div class="g-thumb-video" data-gi="${i}">${item.film ? '' : '&#9654;'}</div>`).join('');
+      [...gThumbs.children].forEach((el, i) => {
+        if (gItems[i].film && !gItems[i].src) { el.append(videoStill(gItems[i].film)); el.title = gItems[i].film.shortTitle; }
+        el.addEventListener('click', () => { if (i !== gIdx) { gIdx = i; renderGalleryItem(i); } });
+        el.addEventListener('mouseenter', curOn);
+        el.addEventListener('mouseleave', curOff);
+      });
+      /* A set shows all its films in a row, numbered, with a place for the ones still to come */
+      const row = gItems.length > 0 && gItems.every(g => g.film && inVideoSet(g.film));
+      gallery.classList.toggle('set', row);
+      if (!row) return;
+      const boxes = [...gThumbs.children];
+      gThumbs.innerHTML = '';
+      for (let i = 0; i < Math.max(vTotal(), boxes.length); i++) {
+        const b = document.createElement('button'), box = boxes[i];
+        b.type = 'button'; b.className = 'g-film'; b.disabled = !box;
+        b.append(box || Object.assign(document.createElement('div'), { className:'g-soon' }));
+        b.insertAdjacentHTML('beforeend', `<span class="g-film-name"><span class="v-num">${i + 1}</span><span class="p-title">${box ? gItems[i].film.shortTitle : 'Soon'}</span></span>`);
+        if (box) {
+          b.addEventListener('click', e => { if (!box.contains(e.target)) box.click(); });
+          b.addEventListener('mouseenter', curOn);
+          b.addEventListener('mouseleave', curOff);
+        }
+        gThumbs.append(b);
+      }
+    }
     function openGallery(e) {
       e.preventDefault();
       const el = e.currentTarget;
@@ -4846,21 +4537,12 @@
         gDesc.classList.remove('show', 'mob-expanded');
         gDescMore.classList.remove('show');
       }
-      gThumbs.innerHTML = gItems.map((item,i) =>
-        item.src
-          ? `<img class="g-thumb${i===0?' active':''}" src="${item.src}" alt="" data-gi="${i}">`
-          : `<div class="g-thumb-video${i===0?' active':''}" data-gi="${i}">&#9654;</div>`
-      ).join('');
-      gThumbs.querySelectorAll('.g-thumb,.g-thumb-video').forEach(el => {
-        el.addEventListener('click', () => { gIdx = parseInt(el.dataset.gi); renderGalleryItem(gIdx); });
-        el.addEventListener('mouseenter', curOn);
-        el.addEventListener('mouseleave', curOff);
-      });
+      fillThumbs();
       gallery.classList.remove('expanded');
       gExpandBtn.textContent = 'Expand';
       gIdx = 0;
       renderGalleryItem(0, true);
-      gallery.classList.remove('sheet', 'has-sheet');
+      gallery.classList.remove('sheet', 'has-sheet', 'films', 'set');
       gClose.textContent = 'Close';
       gallery.classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -4890,9 +4572,15 @@
         gMedia.innerHTML = '';
         currentPlayer = null;
         gMuteBtn.style.display = 'none';
+        showPaused(false);
+        const which = item.film ? filmWords(item.film) : '';
         if (item.vimeo && item.vimeo !== 'YOUR_VIMEO_ID') {
           const wrap = document.createElement('div');
           wrap.className = 'g-video-wrap';
+          if (item.film) {   /* its own shape, with its picture there until it plays */
+            wrap.append(videoStill(item.film));
+            videoInfo({ gallery:[item] }).then(v => wrap.style.setProperty('--ar', v.ar));
+          }
 
           /* background=1 removes ALL Vimeo UI (controls, logo, title — everything).
              The Player API then unmutes it so audio still works.
@@ -4924,9 +4612,12 @@
                 setSound(player, true);
               });
               gMuteBtn.style.display = 'inline';
-              iframe.style.opacity = '1';
-              /* Keep loader until fade completes */
-              setTimeout(() => loader.remove(), 550);
+              gPauseBtn.style.display = 'inline';
+              /* Its picture stays until the video is really moving, then fades into it */
+              let shown = false;
+              const show = () => { if (shown) return; shown = true; iframe.style.opacity = '1'; setTimeout(() => loader.remove(), 550); };
+              player.on('timeupdate', d => { if (d.seconds > 0) show(); });
+              setTimeout(show, 5000);
             }).catch(() => { iframe.style.opacity = '1'; setTimeout(() => loader.remove(), 550); });
           });
 
@@ -4996,8 +4687,8 @@
           note.textContent = 'Add your Vimeo ID to preview video here.';
           gMedia.appendChild(note);
         }
-        gCaption.textContent = item.caption || '';
-        gCount.textContent   = (i+1) + ' / ' + gItems.length;
+        gCaption.textContent = item.caption || which;
+        gCount.textContent   = which ? '' : (i+1) + ' / ' + gItems.length;
         gPrev.classList.toggle('off', i===0);
         gNext.classList.toggle('off', i===gItems.length-1);
         gThumbs.querySelectorAll('.g-thumb,.g-thumb-video').forEach((el,idx) => el.classList.toggle('active', idx===i));
@@ -5031,6 +4722,7 @@
         if (gallery.classList.contains('expanded')) setExpanded(false);
         else galleryBack();
       }
+      if (e.key===' ' && currentPlayer && !e.target.closest?.('button')) { e.preventDefault(); pausePlay(); }
       if (e.key==='ArrowRight'&&gIdx<gItems.length-1) renderGalleryItem(++gIdx);
       if (e.key==='ArrowLeft'&&gIdx>0) renderGalleryItem(--gIdx);
     });
@@ -5043,11 +4735,13 @@
       currentPlayer = null;
       isMuted = false;
       gMuteBtn.style.display = 'none';
+      showPaused(false);
       /* If the film detail is still visible underneath, keep body locked */
       if (!filmDetail.classList.contains('open')) {
         document.body.style.overflow = '';
       }
       syncLayers();
+      runSet();
     }
     gClose.addEventListener('click', galleryBack);
     gallery.addEventListener('click', e => { if (e.target===gallery) galleryBack(); });
@@ -5220,7 +4914,6 @@
       if (landing.classList.contains('open')) return;
       if (gallery.classList.contains('open')) closeGallery();
       if (filmDetail.classList.contains('open')) closeFilmDetail();
-      if (gradeLightbox.classList.contains('open')) closeGradeLightbox();
       closeNav();
       landingChosen = false;
       landingNext = landingSide;
@@ -5329,10 +5022,18 @@
     });
     if (!location.hash) { showLanding(); loadBehind(); }
     else {
-      /* A link straight to a section: go there again once the projects above it have loaded */
-      let moved = false;
-      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(n => window.addEventListener(n, () => { moved = true; }, { once:true, passive:true }));
-      siteReady.then(() => { if (!moved && /^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView({ behavior:'instant' }); });
+      /* A link straight to a section: the page stays on it while whatever is above it is
+         still loading and pushing it down, until the visitor scrolls, or five seconds
+         after everything is in */
+      const section = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash);
+      if (section) {
+        const there = () => section.scrollIntoView({ behavior:'instant' }), watch = new ResizeObserver(there);
+        const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+        const stop = () => { watch.disconnect(); inputs.forEach(n => window.removeEventListener(n, stop, true)); };
+        inputs.forEach(n => window.addEventListener(n, stop, { passive:true, capture:true }));
+        watch.observe(document.body);
+        siteReady.then(() => setTimeout(stop, 5000));
+      }
     }
 
   </script>

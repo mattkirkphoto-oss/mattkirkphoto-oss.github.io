@@ -5,5 +5,9 @@
   "category": "Event",
   "description": "Photography and videography coverage for the Cambridge University Techno Society's x Found Sounds event, shot at Kiki's nightclub, Cambridge",
   "cover": "cover.webp",
+  "pagePosition": "50% 33.9%",
+  "pageZoom": 1,
+  "pagePhonePosition": "27.5% 50%",
+  "pagePhoneZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp", "006.webp", "007.webp", "008.webp"]
 }

@@ -7,14 +7,14 @@
       "projects": ["project-8", "project-10"]
     },
     {
-      "title": "Theatre",
-      "hero": { "project": "project-1", "position": "50% 0%", "phonePosition": "25% 50%" },
-      "projects": ["project-6", "project-11", "project-12"]
-    },
-    {
       "title": "Events",
       "hero": "project-3",
       "projects": ["project-2", "project-7", "project-5", "project-9"]
+    },
+    {
+      "title": "Theatre",
+      "hero": { "project": "project-1", "position": "50% 0%", "phonePosition": "25% 50%" },
+      "projects": ["project-6", "project-11", "project-12"]
     }
   ]
 }

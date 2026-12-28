@@ -5,5 +5,9 @@
   "category": "Events",
   "description": "Highlights from the first-year marriage Formal at Churchill College, Cambridge.",
   "cover": "cover.webp",
+  "pagePosition": "50% 16.2%",
+  "pageZoom": 1,
+  "pagePhonePosition": "54.9% 50%",
+  "pagePhoneZoom": 1,
   "gallery": ["001.webp", "002.webp", "003.webp", "004.webp", "005.webp","006.webp","007.webp","008.webp","009.webp"]
 }
