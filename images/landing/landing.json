@@ -11,7 +11,7 @@
   ],
   "film": [
     { "photo": "images/film/project-2/cover.webp", "phonePosition": "60.4% 50%" },
-    { "photo": "images/film/project-2/004.webp", "position": "31.9% 100%", "zoom": 1.06, "phonePosition": "49.1% 44.1%" },
+    { "photo": "images/film/project-2/004.webp", "position": "39.9% 35.6%", "zoom": 1.15, "phonePosition": "49.1% 44.1%", "phoneZoom": 1.06 },
     { "photo": "images/film/project-4/010.webp", "position": "82.5% 20%", "phonePosition": "65.4% 50%" },
     { "photo": "images/film/project-4/001.webp", "phonePosition": "78.2% 50%" },
     { "photo": "images/film/project-1/cover.webp", "position": "50% 21.9%", "phonePosition": "49.2% 50%" }
