@@ -552,12 +552,46 @@
     .fp #player.open { opacity:1;visibility:visible;transition:opacity .4s ease }
     .fp #player .frame { position:absolute;inset:52px 0;display:grid;place-items:center;text-align:center }
     .fp iframe { color-scheme:light }
-    .fp #player iframe { width:min(100vw,calc((100svh - 104px)*1.778));aspect-ratio:16/9;border:0;opacity:0;transition:opacity .5s ease }
-    .fp #player iframe.on { opacity:1 }
+    /* a film: its own shape with the site's outline, the name above and one line of controls below */
+    .fp #player.vid { background:var(--bg) }
+    .fp #player.vid .frame { inset:52px 0 64px;container-type:size }
+    .fp .vp { position:relative;width:min(100cqw - 2*var(--g),100cqh*var(--ar,1.7778));aspect-ratio:var(--ar,1.7778);overflow:hidden;background:var(--bg2);outline:var(--line) solid var(--edge) }
+    .fp .vp img, .fp .vp iframe { position:absolute;inset:0;width:100%;height:100%;border:0;transition:opacity var(--melt),filter .3s ease }
+    .fp .vp img { object-fit:cover;filter:brightness(.55) }
+    .fp .vp iframe { opacity:0 }
+    .fp .vp iframe.on { opacity:1 }
+    .fp #player.paused .vp iframe { filter:brightness(.4) }
+    .fp .vp .cover { position:absolute;inset:0 }
+    .fp .ttl { position:absolute;top:0;left:var(--g);line-height:52px;font-size:var(--small);font-weight:300;letter-spacing:var(--track-tight);text-transform:uppercase;transition:opacity .25s }
+    .fp .ttl small { font-size:inherit;color:var(--mid);margin-left:14px }
+    .fp .ctl { position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:22px;height:calc(64px + env(safe-area-inset-bottom));padding:0 var(--g) env(safe-area-inset-bottom);transition:opacity .25s }
+    .fp #player:not(.vid) :is(.ttl,.ctl) { display:none }
+    .fp .ctl .btn { line-height:44px;letter-spacing:var(--track-tight) }
+    .fp .ctl [data-do=pause] { min-width:46px }
+    .fp .ctl time { font-size:max(11px,var(--small));font-weight:300;letter-spacing:var(--track-cap);color:var(--mid);font-variant-numeric:tabular-nums }
+    .fp .seek { flex:1;height:44px;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--text),var(--text)) 0 50%/calc(var(--at,0)*100%) var(--line) no-repeat,linear-gradient(var(--edge-hover),var(--edge-hover)) 0 50%/100% var(--line) no-repeat;border-radius:0;touch-action:none }
+    .fp .seek::-webkit-slider-thumb { -webkit-appearance:none;width:var(--line);height:13px;background:var(--text) }
+    .fp .seek::-moz-range-thumb { width:var(--line);height:13px;border:0;border-radius:0;background:var(--text) }
+    /* while it plays and the mouse is still, the words step back */
+    .fp #player.vid.quiet :is(.ttl,.ctl,[data-stop]) { opacity:.14;transition:opacity .9s ease }
+    .fp #player.wide { background:#000 }
+    .fp #player.wide .frame { inset:0 }
+    .fp #player.wide .vp { width:min(100cqw,100cqh*var(--ar,1.7778));outline:0 }
+    .fp #player.wide .ttl { display:none }
+    .fp #player.wide .ctl { background:linear-gradient(transparent,rgba(10,10,10,.8)) }
+    .fp #player.wide.quiet :is(.ctl,[data-stop]) { opacity:0 }
     .fp #player .say { max-width:34ch;font-size:var(--words) }
     .fp #player>.btn { position:absolute;top:4px;right:var(--g);line-height:44px }
     @media(max-width:900px) {
       .fp { --g:22px }
+      .fp #player.vid .frame { inset:52px 0 108px }
+      .fp #player.vid:not(.wide) .vp { width:min(100cqw - 16px,100cqh*var(--ar,1.7778)) }
+      .fp .ctl { flex-wrap:wrap;gap:0 14px;height:auto;padding-bottom:calc(8px + env(safe-area-inset-bottom)) }
+      .fp .ctl .seek { order:-1;flex:1 0 calc(100% - 120px) }
+      .fp .ctl time { order:-1 }
+      .fp .ctl time:first-of-type { order:-2 }
+      .fp .ctl .btn { margin-right:8px }
+      .fp .ctl [data-do=wide] { margin:0 0 0 auto }
       .fp .top { display:block;inset:26px var(--g) auto }
       .fp .top .idx { margin-top:8px }
       .fp .now { grid-template-columns:1fr;padding-bottom:18px }
@@ -1432,7 +1466,9 @@
       <div id="parts"></div>
       <div id="extra"></div>
     </div>
-    <div id="player" role="dialog" aria-modal="true" aria-label="Video"><div class="frame"></div><button type="button" class="btn" data-stop>Close</button></div>
+    <div id="player" role="dialog" aria-modal="true" aria-label="Video"><p class="ttl"></p><div class="frame"></div>
+      <div class="ctl"><button type="button" class="btn" data-do="pause">Pause</button><time>0:00</time><input class="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Skip through the film"><time>0:00</time><button type="button" class="btn" data-do="sound">Mute</button><button type="button" class="btn" data-do="wide">Expand</button></div>
+      <button type="button" class="btn" data-stop>Close</button></div>
   </div>
   <section id="about">
     <div class="about-wrap">
@@ -2529,7 +2565,7 @@
     function goFilm(i) { i = (i + FILMS.length) % FILMS.length; if ($('#extra.open')) layerBack(); if (i === film) return page.scrollTo({ top:0, behavior:calm ? 'auto' : 'smooth' }); ready(i); page.classList.add('swap');
       clearTimeout(swap); swap = setTimeout(() => { page.classList.remove('swap'); if (!page.classList.contains('open')) return; show(i); build(i); page.scrollTop = 0; follow(true); history.replaceState({ layer:'film' }, '', link(i)); }, 450); }
     let swap = 0;
-    /* Vimeo: a silent loop on video slides, only while that slide is showing; the full player with sound on request */
+    /* Vimeo: a silent loop on video slides, only while that slide is showing; the full player (see watch) with sound on request */
     const vimeo = (id, silent) => { const e = document.createElement('iframe'); e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = 'Video'; e.onload = () => setTimeout(() => e.classList.add('on'), silent ? 700 : 100);
       e.src = `https://player.vimeo.com/video/${id.split('/')[0]}?${id.includes('/') ? `h=${id.split('/')[1]}&` : ''}dnt=1&autoplay=1&` + (silent ? 'background=1&loop=1&muted=1' : 'title=0&byline=0&portrait=0&color=f2ede5'); return e; };
     const movie = (id, silent) => { const v = document.createElement('video'); v.src = id.slice(5); v.playsInline = true; v.loop = v.muted = silent; v.controls = !silent; v.oncanplay = () => v.classList.add('on'); v.play().catch(() => {}); return v; };
@@ -2541,14 +2577,82 @@
       const still = $('img', q.pic); if (still && !still.complete) { ['load', 'error'].forEach(n => still.addEventListener(n, () => setTimeout(backs), { once:true })); return; }   /* the still comes first, then its video */
       if (file && near() && !v) { v = movie(file, true); v.dataset.f = file; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); q.pic.append(v); } if (!v) return;
       if (k === part && near() && !$('#player.open')) v.play().catch(() => {}); else v.pause(); if (!near()) setTimeout(() => { if (!near()) v.remove(); }, 1200); }); }
-    function play(id) { $('#player .frame').replaceChildren(...(id.startsWith('file:') ? [movie(id)] : [vimeo(id)])); upPlayer(); }
-    /* the custom cursor steps aside over Vimeo's player, which shows its own */
-    function upPlayer() { if ($('#player.open')) return; $('#player').classList.add('open'); page.inert = true; document.body.style.overflow = 'hidden'; loops(); openLayer('player', $('#player [data-stop]')); }
-    ['pointerover', 'pointerout'].forEach(n => $('#player').addEventListener(n, e => { if (e.target.tagName === 'IFRAME') [cur, ring].forEach(c => { c.style.opacity = n === 'pointerover' ? 0 : ''; }); }));
+    function play(id) { if (!id.startsWith('file:')) return watch(id); $('#player .frame').replaceChildren(movie(id)); upPlayer(); }
+    function upPlayer() { if ($('#player.open')) return; $('#player').classList.add('open'); page.inert = true; document.body.style.overflow = 'hidden'; loops(); openLayer('player', $(box.classList.contains('vid') ? '[data-do=pause]' : '[data-stop]', box)); }
+
+    /* A film or trailer with sound. As in the videography viewer, Vimeo's own buttons are hidden
+       and the site's are used: pause, a line to skip along, sound, expand */
+    const box = $('#player'), doing = n => $(`[data-do=${n}]`, box), seek = $('.seek', box), times = $$('time', box);
+    let vp = null, long = 0, muted = true, sound = true, drag = false, over = false, calmIn = 0;
+    const clockOf = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const showAt = s => { const a = long ? Math.min(1, s / long) : 0; seek.value = a; seek.style.setProperty('--at', a); times[0].textContent = clockOf(s); seek.setAttribute('aria-valuetext', `${clockOf(s)} of ${clockOf(long)}`); };
+    function wake() { clearTimeout(calmIn); box.classList.remove('quiet'); calmIn = setTimeout(() => { if (vp && !box.classList.contains('paused') && !drag && !box.querySelector('.ctl:hover') && !box.querySelector('.ctl :focus-visible')) box.classList.add('quiet'); }, 2600); }
+    function held(on, word = 'Play') { box.classList.toggle('paused', on); doing('pause').textContent = on ? word : 'Pause'; wake(); }
+    function hold() { if (!vp) return; const on = !box.classList.contains('paused'); held(on); if (over && !on) { over = false; vp.setCurrentTime(0).catch(() => {}); } (on ? vp.pause() : vp.play()).catch(() => {}); }
+    const heard = p => p.getMuted().then(m => { if (p !== vp) return; muted = m; doing('sound').textContent = m ? 'Unmute' : 'Mute'; $('.g-sound-prompt', box)?.classList.toggle('show', m && sound); }).catch(() => {});
+    function hear(p, on) {
+      const q = on ? p.setVolume(1).then(() => p.setMuted(false)) : p.setMuted(true);
+      /* a browser that refuses the sound can stop the film too: then it plays without, and "Tap for sound" shows */
+      if (on) setTimeout(() => { if (p === vp && !box.classList.contains('paused')) p.getPaused().then(s => s && p === vp && !box.classList.contains('paused') && p.setMuted(true).then(() => p.play()).then(() => heard(p))).catch(() => {}); }, 1200);
+      return q.catch(() => {}).then(() => heard(p));
+    }
+    function jump(s) { if (!vp || !long) return; s = Math.max(0, Math.min(long - .3, s)); showAt(s); vp.setCurrentTime(s).catch(() => {}); if (over) { over = false; held(false); vp.play().catch(() => {}); } wake(); }
+    /* the whole screen where the browser allows it, otherwise the whole window */
+    function wide(on) {
+      box.classList.toggle('wide', on); doing('wide').textContent = on ? 'Collapse' : 'Expand'; wake();
+      if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && box.classList.contains('wide')) wide(false); });
+    function watch(id) {
+      const f = FILMS[page.classList.contains('open') ? film : at], [n, h] = id.split('/'), w = document.createElement('div'), e = document.createElement('iframe'), here = () => e.isConnected && box.classList.contains('open');
+      vp = null; long = 0; over = false; sound = true; held(false); showAt(0); times[1].textContent = '0:00';
+      $('.ttl', box).innerHTML = `${f.name}<small>${id === f.film ? 'Film' : id === f.trailer ? 'Trailer' : ''}</small>`;
+      w.className = 'vp'; w.innerHTML = `<img src="${f.hero.src}" alt="" style="object-position:${f.hero.p}"><div class="g-video-loader"></div><div class="cover"></div><button type="button" class="g-sound-prompt">Tap for sound</button>`;
+      e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = f.name; e.tabIndex = -1;
+      e.src = `https://player.vimeo.com/video/${n}?${h ? `h=${h}&` : ''}dnt=1&background=1&autoplay=1&loop=0&muted=1`;
+      $('.cover', w).before(e); box.classList.add('vid'); $('#player .frame').replaceChildren(w); upPlayer();
+      const failed = () => { if (!here() || $('.g-fail', w)) return; $('.g-video-loader', w)?.remove(); w.insertAdjacentHTML('beforeend', `<p class="g-fail">This film can\u2019t load here. <a href="https://vimeo.com/${id}" target="_blank" rel="noopener noreferrer">Watch it on Vimeo</a></p>`); };
+      const slow = setTimeout(failed, 15000);
+      loadVimeoAPI().then(() => {
+        if (!here()) return clearTimeout(slow);
+        if (!window.Vimeo) return failed();
+        const p = new Vimeo.Player(e);
+        p.ready().then(() => {
+          clearTimeout(slow); if (!here()) return; $('.g-fail', w)?.remove(); vp = p;
+          p.setLoop(false).catch(() => {});
+          p.on('volumechange', () => heard(p)); hear(p, sound);
+          const first = () => { p.off('play', first); hear(p, sound); }; p.on('play', first);
+          Promise.all([p.getVideoWidth(), p.getVideoHeight()]).then(([x, y]) => { if (x && y) w.style.setProperty('--ar', x / y); }).catch(() => {});
+          p.getDuration().then(d => { if (p === vp) { long = d; times[1].textContent = clockOf(d); } }).catch(() => {});
+          /* its picture stays until the film is really moving, then fades into it */
+          const show = () => { if (e.classList.contains('on')) return; e.classList.add('on'); setTimeout(() => $('.g-video-loader', w)?.remove(), 550); };
+          p.on('timeupdate', d => { if (p !== vp) return; if (d.seconds > .2) show(); if (!drag && !over) showAt(d.seconds); }); setTimeout(show, 5000);
+          p.on('ended', () => { if (p !== vp) return; over = true; showAt(long); held(true, 'Replay'); if (box.classList.contains('wide')) wide(false); });
+        }).catch(() => { clearTimeout(slow); failed(); });
+      });
+    }
+    let tap = 0;
+    box.addEventListener('click', e => {
+      if (e.target.closest('.g-sound-prompt')) { sound = true; if (vp) hear(vp, true); return; }
+      if (e.target.closest('.cover')) { clearTimeout(tap); if (e.detail > 1) return wide(!box.classList.contains('wide')); const was = box.classList.contains('quiet') || !hasMouse && performance.now() - box.woke < 600 && box.slept; tap = setTimeout(() => { if (!was || hasMouse) hold(); }, 220); return; }
+      const b = e.target.closest('[data-do]'), a = b && b.dataset.do; if (!a) return;
+      if (a === 'pause') hold();
+      if (a === 'sound' && vp) { sound = muted; hear(vp, sound); }
+      if (a === 'wide') wide(!box.classList.contains('wide'));
+    });
+    seek.addEventListener('input', () => { drag = true; showAt(seek.value * long); wake(); });
+    seek.addEventListener('change', () => { drag = false; jump(seek.value * long); });
+    /* on a phone the first tap brings the words back, the next one pauses */
+    ['pointerdown', 'mousemove', 'keydown', 'focusin'].forEach(n => box.addEventListener(n, e => { if (n === 'pointerdown') { box.slept = box.classList.contains('quiet'); box.woke = performance.now(); } if (box.classList.contains('vid')) wake(); }, { passive:true }));
+    addEventListener('keydown', e => {
+      if (!box.matches('.vid.open')) return; wake(); const d = { ArrowLeft:-5, ArrowRight:5 }[e.key];
+      if (d) { e.preventDefault(); jump(seek.value * long + d); }
+      if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); hold(); }
+    });
     /* a still, large, with the arrow keys or a click to move on */
     let big = -1;
     function enlarge(k) { const l = FILMS[film].all; big = (k + l.length) % l.length; const im = new Image(); im.className = 'large'; im.alt = ''; im.src = l[big]; im.onclick = () => enlarge(big + 1); $('#player .frame').replaceChildren(im); upPlayer(); }
-    function stop() { big = -1; $('#player').classList.remove('open'); page.inert = false; [cur, ring].forEach(c => { c.style.opacity = ''; }); if (!page.classList.contains('open')) document.body.style.overflow = ''; syncLayers(); loops(); setTimeout(() => { if (!$('#player.open')) $('#player .frame').replaceChildren(); }, 400); }
+    function stop() { big = -1; if (box.classList.contains('wide')) wide(false); if (vp) vp.pause().catch(() => {}); vp = null; clearTimeout(calmIn); clearTimeout(tap); $('#player').classList.remove('open', 'quiet'); page.inert = false; if (!page.classList.contains('open')) document.body.style.overflow = ''; syncLayers(); loops(); setTimeout(() => { if (!$('#player.open')) { $('#player .frame').replaceChildren(); box.classList.remove('vid', 'paused'); } }, 400); }
     const go = k => { page.scrollTop = parts[k].el.offsetTop + $('#parts').offsetTop; follow(true); };
     let part = -1;
     /* the line under the bar glides after the scroll and settles softly, at the same speed on every screen */
@@ -2596,10 +2700,10 @@
       wSum += d; if (Math.abs(wSum) < 24) return; wDone = true; wLock = t + 700; step(Math.sign(wSum));
     }, { passive:false });
     addEventListener('keydown', e => { if ($('#player.open')) { const m = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (m && big >= 0) enlarge(big + m); return; } const w = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (w && !$('#extra.open')) { if (page.classList.contains('open')) goFilm(film + w); else if ($('#stage').contains(document.activeElement)) show((at + w + FILMS.length) % FILMS.length); } const d = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1 }[e.key]; if (d && page.classList.contains('open') && !$('#extra').classList.contains('open')) { e.preventDefault(); step(d); } });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && ($('#player.open') || page.classList.contains('open'))) layerBack(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('wide')) return wide(false); if (e.key === 'Escape' && ($('#player.open') || page.classList.contains('open'))) layerBack(); });
     onSwipe($('#stage'), d => { if (FILMS.length > 1) show((at + d + FILMS.length) % FILMS.length); });
     /* the site's cursor: a ring on buttons, a word over the pictures that open */
-    BOX.forEach(b => { b.addEventListener('mouseover', e => { const x = e.target.closest('button,.large'); !x ? curOff() : x.matches('.shot,[data-big]') ? curView(x.dataset.big ? 'View' : 'Watch') : curOn(); }); b.addEventListener('mouseleave', curOff); });
+    BOX.forEach(b => { b.addEventListener('mouseover', e => { const x = e.target.closest('button,input,.cover,.large,.g-fail a'); !x ? curOff() : x.matches('.shot,[data-big]') ? curView(x.dataset.big ? 'View' : 'Watch') : curOn(); }); b.addEventListener('mouseleave', curOff); });
     $('#open').addEventListener('mouseenter', () => curView());
     return { load, page, player:$('#player'), extra:$('#extra'), open:openFilm, shut, stop, back };
     })();
