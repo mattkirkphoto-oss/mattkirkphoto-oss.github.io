@@ -1979,7 +1979,7 @@
             thumb.append(box);
             el.addEventListener('mouseenter', () => { clearTimeout(rest); box.classList.add('on'); startVideo(box); });
             el.addEventListener('mouseleave', () => { box.classList.remove('on'); rest = setTimeout(() => stopVideo(box), 750); });
-            whenNear(el, () => { if (!box.classList.contains('on')) startVideo(box, { hold:true }); });
+            whenNear(el, () => afterSet(() => { if (!box.classList.contains('on')) startVideo(box, { hold:true }); }));
           }
           const photos = (p.gallery || []).filter(g => g.src).map(g => g.src);
           if (!isMobile && !vimeoItem && photos.length > 1) cycleOnHover(el, el.querySelector('.project-img'), el.querySelector('.project-img-next'), photos, { grow:1.032, rest:'.93', position:p.thumbPosition });
@@ -2119,14 +2119,14 @@
       box.hold = !!hold; clearTimeout(box.rewind);
       if (box.player) {
         if (hold) return;
-        if (!whole && Math.abs(box.at - from) > .8) box.player.setCurrentTime(from).catch(() => {});
+        if (!whole && box.querySelector('iframe.play') && Math.abs(box.at - from) > .8) box.player.setCurrentTime(from).catch(() => {});
         box.player.play().catch(() => {});
         return;
       }
       if (box.querySelector('iframe')) return;
       const frame = document.createElement('iframe');
-      frame.src = `https://player.vimeo.com/video/${id}?dnt=1&background=1&autoplay=1&loop=1&muted=1${from ? `#t=${from}s` : ''}`;
-      frame.allow = 'autoplay; fullscreen'; frame.tabIndex = -1; frame.title = p.shortTitle;
+      frame.src = `https://player.vimeo.com/video/${id}?dnt=1&background=1&autoplay=1&loop=1&muted=1`;   /* no start time here: on a slow connection Vimeo gets stuck on it. It starts at 0 and jumps, behind the still */
+      frame.allow = 'autoplay; fullscreen'; frame.tabIndex = -1; frame.title = p.shortTitle; frame.since = performance.now();
       box.append(frame);
       loadVimeoAPI().then(() => {
         if (!frame.isConnected || !window.Vimeo) return;
@@ -2156,7 +2156,7 @@
     function stopVideo(box) {
       if (!box) return;
       box.hold = true;
-      if (!box.player) return;
+      if (!box.player || !box.querySelector('iframe.play')) return;   /* still loading: let it finish, it then waits on its first picture */
       box.player.pause().catch(() => {});
       clearTimeout(box.rewind);
       if (!box.whole) box.rewind = setTimeout(() => { if (box.hold && box.player) box.player.setCurrentTime(box.film.previewStart).then(() => { box.at = box.film.previewStart; }).catch(() => {}); }, 1300);
@@ -2194,6 +2194,8 @@
       const near = new IntersectionObserver(e => { if (e[e.length - 1].isIntersecting) { near.disconnect(); whenStill(run); } }, { rootMargin:'250% 0px' });
       near.observe(el);
     }
+    /* The smaller videos wait until the large ones above them have loaded, or for 45 seconds */
+    function afterSet(run, from = performance.now()) { if (vBoxes().every(b => b.querySelector('iframe.play')) || performance.now() - from > 45000) run(); else setTimeout(() => afterSet(run, from), 500); }
     /* Nothing starts loading or playing while the page is gliding or being scrolled fast, so it stays smooth */
     function whenStill(run) { if (glide || rushing() || (Math.abs(speed) > 2.4 && performance.now() - movedAt < 150)) setTimeout(() => whenStill(run), 80); else run(); }
     function swapWords(el, html, now) {
@@ -2263,7 +2265,12 @@
       box.extra = turns ? 2 : 0;
       box.tick = turns ? null : p => names.style.setProperty('--p', p);
       box.moving = null;
-      startVideo(box);
+      const begin = () => {   /* one at a time: a film still loading finishes first, for up to 30 seconds */
+        if (box !== vBoxes()[vNow] || box.hold) return;
+        const busy = !box.querySelector('iframe') && boxes.some(b => { const f = b.querySelector('iframe:not(.play)'); return f && performance.now() - f.since < 30000; });
+        if (busy) setTimeout(begin, 500); else startVideo(box);
+      };
+      box.hold = false; begin();
       if (!turns) return;
       const go = () => {
         clearTimeout(vTimer); box.moving = null;
@@ -2272,10 +2279,10 @@
         names.classList.remove('run'); void names.offsetWidth;   /* the line always starts again with the clock */
         names.classList.add('run');
         vTimer = setTimeout(() => showSetFilm(next), len * 1000);
-        startVideo(boxes[next], { hold:true });
+        if (box.querySelector('iframe.play')) startVideo(boxes[next], { hold:true });   /* on a slow connection, one at a time */
         if (n > 3) boxes.forEach((b, k) => { if (k !== vNow && k !== next && !b.classList.contains('on')) setTimeout(() => { if (!b.classList.contains('on') && b !== vBoxes()[(vNow + 1) % n]) dropVideo(b); }, 1500); });
       };
-      if (box.querySelector('iframe.play')) go(); else { box.moving = go; vTimer = setTimeout(go, 3000); }
+      if (box.querySelector('iframe.play')) go(); else { box.moving = go; vTimer = setTimeout(() => { go(); box.moving = go; }, 3000); }   /* a late one still gets its full time */
     }
     if (!vCalm.matches) whenNear(vStage, () => { const box = vBoxes()[vNow]; if (box && !vSeen) startVideo(box, { hold:true }); });
     new IntersectionObserver(e => { vSeen = e[e.length - 1].isIntersecting; backTop.classList.toggle('held', vSeen); whenStill(runSet); }, { threshold:.25 }).observe(vStage);
