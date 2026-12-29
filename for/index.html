@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scrollbar-width:thin;scrollbar-color:rgba(242,237,229,.25) transparent;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:200 14px/1.8 Manrope,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body.shut,body.viewing{overflow:hidden}
+body.viewing{overflow:hidden}
 button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0}button{cursor:pointer;text-align:left}img{display:block}a{color:inherit;text-decoration:none}
 :focus{outline:none}:focus-visible{outline:var(--line) solid var(--edge-on);outline-offset:3px}
 .idx{font-size:var(--small);font-weight:300;letter-spacing:var(--track-wide);text-transform:uppercase;color:var(--mid)}
@@ -22,7 +22,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0
 .btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;flex:none}
 
 /* one opening screen: the password sits on it, then gives way to the message */
-#cover{position:relative;height:100svh;min-height:480px;overflow:hidden;background:var(--bg2)}
+#cover{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;background:var(--bg2)}
 #cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(1);scale:1;transition:filter 1.4s ease,scale 1.8s var(--ease)}
 .shut #cover>img{filter:brightness(.42);scale:1.05}
 #cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,10,10,.6),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93))}
@@ -47,7 +47,7 @@ form label{display:block;margin-bottom:6px}
 .ph:hover{z-index:1}.ph>button:first-child{display:block;width:100%;height:100%;overflow:hidden;cursor:zoom-in}.ph img{width:100%;height:100%;object-fit:cover;background:var(--bg2)}
 .ph::after{content:'';position:absolute;inset:0;pointer-events:none;border:var(--line) solid var(--edge);transition:border-color .3s}.ph:hover::after{border-color:var(--edge-hover)}
 
-#thanks{min-height:78svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:90px var(--g) 60px;gap:22px}
+#thanks{min-height:78vh;min-height:78svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:90px var(--g) 60px;gap:22px}
 #thanks .say{max-width:44ch}#thanks .row{justify-content:center;margin-top:10px}.top .left{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--text)}#thanks .row+.row{margin-top:-8px}#thanks .left{margin-top:14px}
 footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bottom:26px}footer>*{flex:1;border-top:var(--line) solid var(--rule);padding-top:14px}footer>:last-child{text-align:right}
 
@@ -65,6 +65,8 @@ footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bott
  #view .vb{padding:0 16px;gap:18px}#frame{margin:0 8px}
  footer{flex-direction:column}footer>:last-child{text-align:left;border:0;padding-top:4px}
 }
+/* a phone on its side: the password and its button stay on the screen */
+@media(max-height:480px){#cover{min-height:320px}.top{top:18px}.low{bottom:16px;gap:10px 40px}.low .idx{margin-bottom:4px}.row{margin-top:10px}#cover .big{font-size:clamp(24px,4vw,34px)}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}
 #more{padding:22px var(--g) 0;text-align:center}
@@ -99,9 +101,12 @@ const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
 const bytes = t => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t); const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
 const day = t => { const [y, m, d] = String(t || '').split('-').map(Number); return y && m && d ? new Date(y, m - 1, d) : null; };
 
+/* A long word in the title gets smaller instead of running off the screen */
+function fitTitle() { const t = $('#title'); t.style.fontSize = t.style.overflowWrap = ''; let s = parseFloat(getComputedStyle(t).fontSize); while (t.scrollWidth > t.clientWidth + 1 && s > 16) { s -= 1; t.style.fontSize = s + 'px'; } if (t.scrollWidth > t.clientWidth + 1) t.style.overflowWrap = 'anywhere'; }
+document.fonts?.ready.then(fitTitle);
 /* What shows before the password */
 function door(h) {
-  B.classList.remove('off'); const d = day(h.until); $('#title').textContent = $('#bar b').textContent = h.title || '';
+  B.classList.remove('off'); const d = day(h.until); $('#title').textContent = $('#bar b').textContent = h.title || ''; fitTitle();
   all('.until').forEach(e => { e.textContent = d ? 'Available until ' + d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : ''; });
   const n = d && Math.round((d - new Date().setHours(0, 0, 0, 0)) / 864e5); all('.left').forEach(e => { e.textContent = !d || n < 0 ? '' : n === 0 ? 'Last day' : n === 1 ? '1 day left' : n + ' days left'; });
   if (!('cover' in h)) return;   /* only the words changed */
@@ -161,7 +166,7 @@ $('form').onsubmit = async e => { e.preventDefault(); const go = $('form button'
     if (d) { fill(d); say(''); pw.blur(); open(true); } else { say("That password isn't right. It's in the message I sent you."); pw.select(); }
   } catch (x) { say("This browser couldn't open the photos. Try another one, or a computer."); }
   go.disabled = false; go.textContent = 'Open'; };
-function closed(title, text, again) { B.classList.remove('off'); $('#title').textContent = title; $('.swap').innerHTML = `<div><p class="say">${text}</p><div class="row">${again ? '<button class="btn main" onclick="location.reload()">Try again</button>' : ''}<a class="btn${again ? '' : ' main'}" href="/#contact">Get in touch</a></div></div>`; }
+function closed(title, text, again) { B.classList.remove('off'); $('#title').textContent = title; fitTitle(); $('.swap').innerHTML = `<div><p class="say">${text}</p><div class="row">${again ? '<button class="btn main" onclick="location.reload()">Try again</button>' : ''}<a class="btn${again ? '' : ' main'}" href="/#contact">Get in touch</a></div></div>`; }
 /* Reads the delivery. The title and cover are at the front of the file, so `early` can show them while the photos are still coming */
 async function get(early) {
   const r = await fetch(file, { cache:'no-cache' }); if (!r.ok) throw { status:r.status };
@@ -203,18 +208,20 @@ function show(i) {
   $('.at').textContent = `${at + 1} / ${PH.length}`; const old = [...frame.querySelectorAll('img')]; frame.prepend(img);
   img.decode().catch(() => {}).then(() => { if (mine !== at) return; img.classList.add('on'); old.forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 420); }); });
 }
+/* Behind an open photo the page is out of reach of the keyboard and of screen readers */
+const behind = on => all('#cover,main').forEach(e => { e.inert = on; });
 /* Back closes the photo first, then leaves the page */
-function hide() { if (!view.classList.contains('open')) return; view.classList.remove('open'); B.classList.remove('viewing'); from?.focus({ preventScroll:true }); }
+function hide() { if (!view.classList.contains('open')) return; view.classList.remove('open'); B.classList.remove('viewing'); behind(false); from?.focus({ preventScroll:true }); }
 function shut() { if (!view.classList.contains('open')) return; hide(); if (!window.PREVIEW && history.state?.photo) history.back(); }
 addEventListener('popstate', hide);
 document.addEventListener('click', e => {
   const q = s => e.target.closest(s); let b;
-  if (b = q('[data-i]')) { from = b; frame.querySelectorAll('img').forEach(x => x.remove()); show(+b.dataset.i); view.classList.add('open'); B.classList.add('viewing'); if (!window.PREVIEW) history.pushState({ photo:1 }, ''); $('[data-close]').focus({ preventScroll:true }); }
+  if (b = q('[data-i]')) { from = b; frame.querySelectorAll('img').forEach(x => x.remove()); show(+b.dataset.i); view.classList.add('open'); B.classList.add('viewing'); behind(true); if (!window.PREVIEW) history.pushState({ photo:1 }, ''); $('[data-close]').focus({ preventScroll:true }); }
   else if (q('[data-down]')) $('#bar').scrollIntoView();
   else if (b = q('[data-go]')) show(at + +b.dataset.go);
   else if (q('[data-close]')) shut();
 });
-addEventListener('keydown', e => { if (!view.classList.contains('open')) return;
+addEventListener('keydown', e => { if (!view.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape') shut(); if (e.key === 'ArrowRight') show(at + 1); if (e.key === 'ArrowLeft') show(at - 1);
   if (e.key === 'Tab') { const f = [...view.querySelectorAll('.btn')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
 let sx = 0, sy = 0, pinch = false; frame.addEventListener('touchstart', e => { pinch = e.touches.length > 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
@@ -224,5 +231,5 @@ function tilt(c) {
   c.onpointermove = e => { const r = c.getBoundingClientRect(); c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 3 + 'deg'); c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 2.25 + 'deg'); c.style.setProperty('--lift', 1.01); };
   c.onpointerleave = () => ['--ry', '--rx', '--lift'].forEach(p => c.style.removeProperty(p));
 }
-let wide = innerWidth; addEventListener('resize', () => { if (innerWidth <= 900 && innerWidth === wide) return; wide = innerWidth; rows(); });   /* a phone's own bars sliding away is not a new size */
+let wide = innerWidth; addEventListener('resize', () => { fitTitle(); if (innerWidth <= 900 && innerWidth === wide) return; wide = innerWidth; rows(); });   /* a phone's own bars sliding away is not a new size */
 </script></body></html>

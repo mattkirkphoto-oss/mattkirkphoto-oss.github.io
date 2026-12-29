@@ -23,7 +23,9 @@
   <meta property="og:type"        content="website">
   <meta property="og:title"       content="Matt Kirkham — Photographer &amp; Filmmaker">
   <meta property="og:description" content="Photography, videography and film, based in Cambridge.">
-  <meta property="og:image"       content="https://mattkirkham.com/images/og-cover.webp">
+  <meta property="og:image"       content="https://mattkirkham.com/images/og-cover.jpg">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="800">
   <meta property="og:url"         content="https://mattkirkham.com">
   <link rel="canonical" href="https://mattkirkham.com/">
   <meta name="twitter:card"       content="summary_large_image">
@@ -222,7 +224,7 @@
     #menu a { padding:12px 20px; font-size:12px; font-weight:300; letter-spacing:var(--track); text-transform:uppercase; color:var(--text); text-decoration:none; opacity:.85; }
     #menu .nav-toggle { display:block; position:absolute; top:0; right:max(12px, env(safe-area-inset-right)); height:56px; padding:0 14px; opacity:.85; }
 
-    #hero { height:100svh; position:relative; overflow:hidden; }
+    #hero { height:100vh; height:100svh; position:relative; overflow:hidden; }
     .hero-bg {
       position:absolute; inset:0; overflow:hidden;
       opacity:0; transition:opacity 1s ease 0.2s;
@@ -358,7 +360,7 @@
     @media(orientation:portrait) {
       .fp .pic, .fp .shot { --P:var(--pm,var(--p));--S:var(--sm,var(--s,1)) }
     }
-    .fp #stage { position:relative;height:calc(100svh - 56px);min-height:460px;overflow:hidden;background:var(--bg2) }
+    .fp #stage { position:relative;height:calc(100vh - 56px); height:calc(100svh - 56px);min-height:460px;overflow:hidden;background:var(--bg2) }
     .fp #stage .pics { position:absolute;inset:0;transition:transform .45s var(--ease);transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--lift,1)) }
     .fp #stage::after { content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,10,10,.6),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93)) }
     .fp #open { position:absolute;inset:0;z-index:1;width:100% }
@@ -391,7 +393,7 @@
     .fp #bar .nm, .fp #bar .arrow { display:none }
     .fp #bar .btn { margin-left:auto;padding-left:28px }
     .fp #bar i { bottom:calc(var(--line)*-1);transform:scaleX(var(--at,0)) }
-    .fp #hold { position:sticky;top:0;height:100svh;overflow:hidden }
+    .fp #hold { position:sticky;top:0;height:100vh; height:100svh;overflow:hidden }
     .fp #hold, .fp #parts { transition:opacity .45s ease }
     .fp #page.swap #hold, .fp #page.swap #parts { opacity:0 }
     /* each still carries its own shade, so the shade fades with it; the still eases back slowly while you read */
@@ -409,8 +411,8 @@
     .fp #hold .pic video { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--P);transform-origin:var(--P);transform:scale(var(--Z));pointer-events:none;opacity:0;transition:opacity .8s ease }
     .fp #hold .pic video.on { opacity:1 }
     .fp #hold .beside video { inset:-12%;width:124%;height:124%;filter:blur(50px) }
-    .fp #parts { position:relative;margin-top:-100svh }
-    .fp .part { min-height:100svh;padding:88px var(--g) 60px;display:flex;align-items:center;opacity:0;transition:opacity .8s ease }
+    .fp #parts { position:relative;margin-top:-100vh; margin-top:-100svh }
+    .fp .part { min-height:100vh; min-height:100svh;padding:88px var(--g) 60px;display:flex;align-items:center;opacity:0;transition:opacity .8s ease }
     .fp .part.on { opacity:1 }
     .fp .part { scroll-snap-align:start;scroll-snap-stop:always }
     .fp .foot { scroll-snap-align:end }
@@ -432,13 +434,14 @@
     .fp .part.words:not(.free)>div { width:min(100%,34em);font-size:clamp(17px,1.4vw,22px) }
     .fp .part.words.right { justify-content:flex-end }
     .fp .part .idx { margin-bottom:20px }
-    .fp .part.clear { align-items:end;min-height:120svh;padding-bottom:36px }
+    .fp .part.clear { align-items:end;min-height:120vh; min-height:120svh;padding-bottom:36px }
     .fp .part.clear:not(.free) p { font-size:var(--words);letter-spacing:var(--track-text);line-height:1.7;max-width:46ch }
     .fp .part.clear p { text-shadow:0 0 18px #000,0 0 4px rgba(0,0,0,.6) }
     .fp .part.beside { display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(32px,5vw,88px) }
     .fp .part.beside.flip { grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) }
     .fp .part.beside.flip .shot { order:2 }
     .fp .shot { position:relative;justify-self:center;width:min(100%,calc((100svh - 150px)*var(--r)));aspect-ratio:var(--r);overflow:hidden;transition:transform .45s var(--ease);transform:perspective(1400px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--lift,1)) }
+    @supports not (height:1svh) { .fp .shot { width:min(100%,calc((100vh - 150px)*var(--r))) } }
     .fp .shot img { width:100%;height:100%;object-fit:cover;object-position:var(--P);transform-origin:var(--P);transform:scale(var(--S,1)) }
     .fp .shot::after { content:'';position:absolute;inset:0;border:var(--line) solid var(--edge);transition:border-color .3s }
     .fp .shot:hover::after { border-color:var(--edge-hover) }
@@ -493,9 +496,11 @@
     .fp .groups section { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);gap:14px 28px;padding:26px 0 30px;border-top:var(--line) solid var(--rule) }
     .fp #page:has(#extra.open) #parts { opacity:0 }
     /* a slide: its words, stills and clips sit where they were put */
-    .fp .part.free { position:relative;display:block;height:100svh;min-height:460px;padding:0 }
+    .fp .part.free { position:relative;display:block;height:100vh; height:100svh;min-height:460px;padding:0 }
+    @media (min-width:901px) and (max-height:460px) { .fp .part.free { min-height:0 } }
     .fp .thing { position:absolute;width:var(--w);transform:translateY(-50%) }
     .fp .thing:not(.text,.wide) { width:min(var(--w),calc((100svh - 130px)*var(--r))) }
+    @supports not (height:1svh) { .fp .thing:not(.text,.wide) { width:min(var(--w),calc((100vh - 130px)*var(--r))) } }
     .fp .thing .shot { display:block;width:100%;padding:0 }
     .fp .thing.text { z-index:1;font-size:calc(clamp(17px,1.4vw,32px)*var(--fs,1)) }
     .fp .thing.small { font-size:calc(var(--words)*var(--fs,1)) }
@@ -522,7 +527,7 @@
     .fp .thing.credits .cr { font-size:1em }
     .fp .thing.credits .cr li { text-align:left }
     /* every still, at the foot of the last page */
-    .fp .end .fin { min-height:calc(100svh - 110px);align-content:end }
+    .fp .end .fin { min-height:calc(100vh - 110px); min-height:calc(100svh - 110px);align-content:end }
     .fp .gallery { margin:0 calc(-1*var(--g));padding:44px var(--g) 34px;background:var(--bg);border-top:var(--line) solid var(--rule) }
     .fp .all, .fp .row { display:grid;gap:10px }
     .fp .row { display:flex;align-items:flex-start }
@@ -534,15 +539,16 @@
       .fp .all button:hover::after { border-color:var(--edge-hover) }
     }
     .fp .end .foot { margin:0 calc(-1*var(--g)) -22px;padding:8px var(--g) 22px;background:var(--bg) }
-    .fp #player video { max-width:100%;max-height:calc(100svh - 104px);width:100% }
-    .fp #player .large { max-width:min(94vw,100%);max-height:calc(100svh - 120px); }
+    .fp #player video { max-width:100%;max-height:calc(100vh - 104px); max-height:calc(100svh - 104px);width:100% }
+    .fp #player .large { max-width:min(94vw,100%);max-height:calc(100vh - 120px); max-height:calc(100svh - 120px); }
     .fp .laurels { display:flex;flex-wrap:wrap;gap:0 28px }
     /* video */
     .fp .part.video { flex-direction:column;justify-content:center;gap:20px }
     .fp .part.video .shot { flex:none;width:min(100%,calc((100svh - 250px)*var(--r)));padding:0 }
+    @supports not (height:1svh) { .fp .part.video .shot { width:min(100%,calc((100vh - 250px)*var(--r))) } }
     .fp .shot :is(iframe,video) { object-fit:cover;position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .8s ease }
     .fp .shot :is(iframe,video).on { opacity:1 }
-    .fp .cap { display:flex;justify-content:space-between;align-items:start;gap:40px;width:min(100%,calc((100svh - 250px)*1.778)) }
+    .fp .cap { display:flex;justify-content:space-between;align-items:start;gap:40px;width:min(100%,calc((100vh - 250px)*1.778)); width:min(100%,calc((100svh - 250px)*1.778)) }
     .fp .cap .idx { margin:0;line-height:44px }
     .fp .cap .body { font-size:var(--words);line-height:1.7;max-width:56ch }
     .fp .cap .btn { line-height:44px;flex:none }
@@ -631,8 +637,8 @@
       .fp #extra { padding:46px var(--g) 40px }
       .fp .head { padding:18px 0 12px }
       .fp .row { display:contents }
-      .fp .end .fin { min-height:calc(100svh - 92px) }
-      .fp .part.free { display:flex;flex-direction:column;justify-content:center;gap:26px;height:auto;min-height:100svh;padding:70px var(--g) 40px }
+      .fp .end .fin { min-height:calc(100vh - 92px); min-height:calc(100svh - 92px) }
+      .fp .part.free { display:flex;flex-direction:column;justify-content:center;gap:26px;height:auto;min-height:100vh; min-height:100svh;padding:70px var(--g) 40px }
       .fp .part.free.words, .fp .part.free.clear { justify-content:flex-end }
       .fp .thing .shot { margin:0 }
       .fp .thing, .fp .thing:not(.text,.wide) { position:static;width:100%;transform:none }
@@ -818,6 +824,9 @@
     .g-video-wrap img, .g-video-wrap iframe { filter:brightness(1); transition:filter .3s ease; } #gallery.paused .g-video-wrap img, #gallery.paused .g-video-wrap iframe { filter:brightness(.4); }
 
     @media (max-width:900px) { .films #g-desc { display:block; padding:0 16px; } .films #g-desc.show { max-height:min(var(--dh, 500px), 55svh); overflow-y:auto; padding:14px 16px; } .films #g-desc ul { margin-top:14px; } .films #g-desc .g-kind { display:grid; } #g-details { gap:8px; } }
+    @supports not (height:1svh) { @media (max-width:900px) { .films #g-desc.show { max-height:min(var(--dh, 500px), 55vh); } } }
+    /* a very long word in a title goes on to a second line instead of off the screen */
+    .p-title, .pv-title, .v-big, .fp .big { overflow-wrap:break-word; }
     #g-expand-btn { background:none; border:none; font-family:var(--f); font-size:var(--small); font-weight:300; letter-spacing:var(--track-tight); text-transform:uppercase; color:var(--text); opacity:.68; transition:opacity .25s; padding:4px 0; }
     #g-expand-btn:hover { opacity:1; }
     #g-count { font-size:var(--small); font-weight:300; letter-spacing:var(--track-cap); color:var(--mid); }
@@ -1153,11 +1162,11 @@
     @media (max-width:900px) {
       .ph-intro { grid-template-columns:1fr; gap:18px; }
       .ph-jump { margin-top:28px; gap:12px 26px; }
-      .ph-hero { height:78svh; }
+      .ph-hero { height:78vh; height:78svh; }
       .ph-hero-text { left:20px; right:20px; bottom:26px; flex-direction:column; align-items:flex-start; gap:12px; }
       .ph-hero-by { text-align:left; }
       .ph-cards, .ph-cards.three { grid-template-columns:1fr; padding:32px 20px 72px; }
-      .pv-lead { height:78svh; }
+      .pv-lead { height:78vh; height:78svh; }
       .pv-lead-text { left:20px; right:20px; bottom:26px; }
       .pv-split { display:flex; flex-direction:column; gap:22px; height:auto; padding:0 0 40px; }
       .pv-big { position:sticky; top:0; z-index:1; width:100%; aspect-ratio:3/2; background:var(--bg); }
@@ -1570,6 +1579,7 @@
 
       film: [
         'images/film/project-6/',
+        'images/film/project-3/',
         'images/film/project-1/',
       ],
 
@@ -1620,19 +1630,27 @@
     /* Resolved project data — populated on load from project.json files */
     const resolvedProjects = { photography: [], videography: [], film: [] };
 
+    /* The JSON files: always the newest, so a change shows straight after a push. If the connection
+       drops for a moment it is tried once more, so a project is not left out because of it */
+    async function fetchAgain(url) {
+      const go = async () => { const r = await fetch(url, { cache:'no-cache' }); if (r.status >= 500) throw Error(url); await r.clone().arrayBuffer(); return r; };
+      try { return await go(); } catch (_) { await new Promise(ok => setTimeout(ok, 900)); return go(); }
+    }
+    /* A space, a # or a quote mark in a file name can't break its address */
+    const fileUrl = n => String(n).replace(/[\s"'<>#?&()\\]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
     async function fetchProject(folder) {
       try {
-        const r = await fetch(folder + 'project.json', { cache:'no-cache' });   /* so a change shows straight after a push */
+        const r = await fetchAgain(folder + 'project.json');
         if (!r.ok) { console.warn(folder + 'project.json was not found, so this project is left out'); return null; }
         const meta = await r.json();
         const gallery = (meta.gallery || []).map(item => {
-          if (typeof item === 'string') return { src: folder + item, caption: '' };
+          if (typeof item === 'string') return { src: folder + fileUrl(item), caption: '' };
           if (item.vimeo) return { vimeo: item.vimeo, caption: item.caption || '' };
           return item;
         });
         return {
           folder,
-          cover:         folder + (meta.cover || 'cover.webp'),
+          cover:         folder + fileUrl(meta.cover || 'cover.webp'),
           title:         meta.title       || '',
           shortTitle:    meta.shortTitle  || meta.title || '',   /* used inside a set of films */
           titleMark:     meta.titleMark ? folder + meta.titleMark : '',
@@ -1695,7 +1713,7 @@
     let videoSet = null, videoHeading = 'Videography';
     async function readOrder(section) {
       try {
-        const r = await fetch(`images/${section}/${section}.json`, { cache:'no-cache' });
+        const r = await fetchAgain(`images/${section}/${section}.json`);
         const file  = r.ok ? await r.json() : {};
         const names = Array.isArray(file.projects) ? file.projects : [];
         if (section === 'videography') {
@@ -1721,7 +1739,9 @@
         if (section === 'film') { const list = await readOrder('film'); resolvedProjects.film = await films.load(list); return; }
         const folders  = section === 'photography' ? await readPhotoList() : await readOrder(section);
         const projects = await Promise.all(folders.map(fetchProject));
-        resolvedProjects[section] = projects.filter(Boolean);
+        /* a project with no photos or video yet stays off the page until it has some */
+        if (section === 'photography') projects.forEach(p => { if (p) p.gallery = p.gallery.filter(g => g.src); });
+        resolvedProjects[section] = projects.filter(p => p && (p.gallery.length || window.__edit));
         renderGrid(section);
       }));
     }
@@ -2411,8 +2431,9 @@
        Opening a project puts its own address in the bar, made from its title, such as
        mattkirkham.com/#photography/twelfth-night. The folder name works in a link as well
        (#photography/project-6), and keeps working if the title is changed. */
-    const linkName = p => (p.shortTitle || photoFolder(p)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const linkTo = (section, p) => `#${section}/${linkName(p)}`;
+    const linkName = p => (p.shortTitle || photoFolder(p)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || photoFolder(p);
+    /* two with the same title: the second one's link uses its folder name */
+    const linkTo = (section, p) => { const name = linkName(p), first = resolvedProjects[section].find(q => linkName(q) === name); return `#${section}/${first && first !== p ? photoFolder(p) : name}`; };
     function openLink(link) {
       const [section, name] = link.slice(1).split('/'), list = resolvedProjects[section] || [];
       const i = list.findIndex(p => linkName(p) === name || photoFolder(p) === name), p = list[i];
@@ -2442,7 +2463,7 @@
     let FILMS = [], SLIDES = [];
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const clean = v => typeof v === 'string' ? esc(v) : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)])) : v;
-    const get = async path => { const r = await fetch(path, { cache:'no-cache' }); if (!r.ok) throw Error(path); return r; }, read = async path => (await get(path)).json();
+    const get = async path => { const r = await fetchAgain(path); if (!r.ok) throw Error(path); return r; }, read = async path => (await get(path)).json();
     const place = v => /^[\w.% -]+$/.test(v || '') ? v : '', vid = v => /^\d+(\/\w+)?$/.test(v || '') ? v : '';
     const framed = (id, file, o) => ({ src:ROOT + id + '/' + file, p:place(o.position) || '50% 50%', s:+o.zoom || 1, pm:place(o.phonePosition), sm:+o.phoneZoom || 0 });
     /* a film without slides opens on its synopsis and the director's note, if it has them */
@@ -2454,8 +2475,8 @@
         /* the title size and position the Website Editor saves, for laptop and phone */
         const sz = v => Math.min(2, Math.max(.5, +v || 1)), pos = v => /^-?[\d.]+% -?[\d.]+%$/.test(v || '') ? v : '';
         const title = [`--tm:${sz(j.titleMarkScale)}`, +j.titleMarkPhoneScale && `--tmp:${sz(j.titleMarkPhoneScale)}`, pos(j.titleMarkPosition) && `--tmove:${j.titleMarkPosition}`, pos(j.titleMarkPhonePosition) && `--tmovep:${j.titleMarkPhonePosition}`].filter(Boolean).join(';');
-        const mark = !j.titleMark ? '' : !/\.svg$/i.test(j.titleMark) ? `${ROOT}${id}/${j.titleMark}` : 'data:image/svg+xml,' + encodeURIComponent(await (await get(`${ROOT}${id}/${j.titleMark}`)).text()).replace(/'/g, '%27');
-        return { id, title, mark, words:raw.title || '', hero:framed(id, m.still || j.cover || 'cover.webp', m),
+        const mark = !j.titleMark ? '' : !/\.svg$/i.test(j.titleMark) ? `${ROOT}${id}/${j.titleMark}` : 'data:image/svg+xml,' + encodeURIComponent(await get(`${ROOT}${id}/${j.titleMark}`).then(r => r.text()).catch(() => '')).replace(/'/g, '%27');
+        return { id, title, mark:mark === 'data:image/svg+xml,' ? '' : mark, words:raw.title || '', hero:framed(id, m.still || j.cover || 'cover.webp', m),
           name:(j.title || '').replace(/&#39;/g, '\u2019'), year:j.year, caption:j.caption, kind:j.category, role:j.role || '', line:j.logline || j.description || '', trailer:vid(j.trailer), film:vid(j.film), slides:j.slides,
           credits:j.credits || [], cast:j.cast || [], crew:j.fullCredits || [], laurels:(j.laurels || []).map(l => ({ ...l, type:l.type || 'Official Selection' })), runtime:j.runtime || '', about:[['Synopsis', j.synopsis], ['Director\u2019s note', j.directorNote]].filter(([, t]) => t && !j.slides.some(s => (s.items || []).some(x => (x.text || '').includes(t)))), all:(j.gallery || []).filter(x => typeof x === 'string').map(x => ROOT + id + '/' + x) }; } catch (e) { console.warn(folder + 'project.json could not be read, so this film is left out. Check it for a missing comma or quote'); return null; } }))).filter(Boolean);
       SLIDES = FILMS.map(f => f.slides.map(s => slide(f, s))); stage(); show(0);
@@ -2488,6 +2509,7 @@
       $('#extra').scrollTop = 0; $('#extra').classList.add('open'); $('#parts').inert = true; openLayer('credits', $('#extra [data-back]')); }
     const back = () => { $('#extra').classList.remove('open'); $('#parts').inert = false; syncLayers(); };
     const hasMouse = matchMedia('(hover:hover) and (pointer:fine)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const light = calm || !!navigator.connection?.saveData;   /* less movement, or less data: the stills stay still */
     function tilt(area, on, deg, lift) {
       if (!hasMouse || calm) return;
       area.addEventListener('mousemove', e => { const r = area.getBoundingClientRect(); on.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * deg + 'deg'); on.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * deg * -.75 + 'deg'); on.style.setProperty('--lift', lift); });
@@ -2496,7 +2518,7 @@
     /* main screen */
     const now = $('#stage .now'), page = $('#page'); let at = -1, turn = 0;
     /* a picture that isn't there yet leaves a plain dark space */
-    BOX.forEach(b => { b.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true); b.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = ''; }, true); });
+    BOX.forEach(b => { b.addEventListener('error', e => { if (e.target.tagName !== 'IMG') return; if (e.target.closest('.big')) e.target.replaceWith(e.target.alt); else e.target.style.visibility = 'hidden'; }, true); b.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = ''; }, true); });
     function stage() {
     $('#stage .pics').innerHTML = FILMS.map(f => `<div class="pic" style="${vars(f.hero)}">${img(f.hero)}</div>`).join('');
     $('.names').style.gridTemplateColumns = `repeat(${FILMS.length},1fr)`;
@@ -2552,7 +2574,7 @@
         if (p.kind !== 'end') return `<div class="part free ${p.kind}">${p.items.map(thing).join('')}</div>`;
         const watch = f.film ? `<button class="btn main" data-play="${f.film}">Watch the film</button>` : f.trailer ? `<button class="btn main" data-play="${f.trailer}">Watch the trailer</button>` : '';
         return `<div class="part end"><div class="fin"><div class="ft">${name(f)}<div class="more">${watch}${f.all.length ? `<button class="btn ${watch ? '' : 'main'}" data-stills>All stills</button>` : ''}<button class="btn" data-extra="credits">${f.credits.length ? 'Full credits' : 'Details'}</button></div></div><div class="roll">${f.credits.length || f.cast.length ? grid(f.cast, true) + grid(f.credits) : `<p class="say">${f.line}</p>`}</div></div>
-          ${f.all.length ? `<div class="gallery"><p class="idx">Stills \u00b7 ${f.all.length}</p><div class="all">${rowsOf(f.all.map((x, k) => `<button data-big="${k}" aria-label="Still ${k + 1}"><img src="${x}" alt="" decoding="async"></button>`)).map(r => `<div class="row">${r.join('')}</div>`).join('')}</div></div>` : ''}
+          ${f.all.length ? `<div class="gallery"><p class="idx">Stills \u00b7 ${f.all.length}</p><div class="all">${rowsOf(f.all.map((x, k) => `<button data-big="${k}" aria-label="Still ${k + 1}"><img src="${x}" alt="" loading="lazy" decoding="async"></button>`)).map(r => `<div class="row">${r.join('')}</div>`).join('')}</div></div>` : ''}
           <div class="foot"><button class="btn" data-all>All films</button><button class="btn next" data-next><small>Next</small>${n.name}</button></div></div>`;
       }).join('');
       parts = P.map((p, k) => ({ p, el:$$('.part')[k], pic:$$('#hold .pic')[k] }));
@@ -2576,15 +2598,15 @@
     const vimeo = (id, silent) => { const e = document.createElement('iframe'); e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = 'Video'; e.onload = () => setTimeout(() => e.classList.add('on'), silent ? 700 : 100);
       e.src = `https://player.vimeo.com/video/${id.split('/')[0]}?${id.includes('/') ? `h=${id.split('/')[1]}&` : ''}dnt=1&autoplay=1&` + (silent ? 'background=1&loop=1&muted=1' : 'title=0&byline=0&portrait=0&color=f2ede5'); return e; };
     const movie = (id, silent) => { const v = document.createElement('video'); v.src = id.slice(5); v.playsInline = true; v.loop = v.muted = silent; v.controls = !silent; v.oncanplay = () => v.classList.add('on'); v.play().catch(() => {}); return v; };
-    function loops() { parts.forEach((q, k) => $$('.clip', q.el).forEach(e => { const box = $('.shot', e), id = q.p.items[+e.dataset.it].vimeo, file = id.startsWith('file:'), has = $('iframe,video', box), want = id && k === part && !calm && page.classList.contains('open') && !$('#player.open'); if (want && !has) box.append((file ? movie : vimeo)(id, true)); if (!want && has) has.remove(); })); backs(); }
+    function loops() { parts.forEach((q, k) => $$('.clip', q.el).forEach(e => { const box = $('.shot', e), id = q.p.items[+e.dataset.it].vimeo, file = id.startsWith('file:'), has = $('iframe,video', box), want = id && k === part && !light && page.classList.contains('open') && !$('#player.open'); if (want && !has) box.append((file ? movie : vimeo)(id, true)); if (!want && has) has.remove(); })); backs(); }
     /* moving backgrounds: the next slide's one loads ahead and waits, only the one on screen plays. A slide can have its own clip for phones */
     const tallNow = matchMedia('(orientation:portrait)'); tallNow.addEventListener('change', () => { if (parts.length) backs(); });
     const clipOf = (f, s, v) => s.background && place(v) ? 'file:' + ROOT + f.id + '/' + v : '';
-    function backs() { parts.forEach((q, k) => { const file = tallNow.matches && q.p.tallLoop || q.p.loop; if (!file && !q.p.tallLoop) return; const near = () => !calm && page.classList.contains('open') && Math.abs(k - part) <= 1; let v = $('video', q.pic); if (v && v.dataset.f !== file) { v.remove(); v = null; }
+    function backs() { parts.forEach((q, k) => { const file = tallNow.matches && q.p.tallLoop || q.p.loop; if (!file && !q.p.tallLoop) return; const near = () => !light && page.classList.contains('open') && Math.abs(k - part) <= 1; let v = $('video', q.pic); if (v && v.dataset.f !== file) { v.remove(); v = null; }
       const still = $('img', q.pic); if (still && !still.complete) { ['load', 'error'].forEach(n => still.addEventListener(n, () => setTimeout(backs), { once:true })); return; }   /* the still comes first, then its video */
       if (file && near() && !v) { v = movie(file, true); v.dataset.f = file; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); q.pic.append(v); } if (!v) return;
       if (k === part && near() && !$('#player.open')) v.play().catch(() => {}); else v.pause(); if (!near()) setTimeout(() => { if (!near()) v.remove(); }, 1200); }); }
-    function play(id) { if (!id.startsWith('file:')) return watch(id); $('#player .frame').replaceChildren(movie(id)); upPlayer(); }
+    function play(id) { if (!id.startsWith('file:')) return watch(id); box.classList.remove('vid', 'paused'); $('#player .frame').replaceChildren(movie(id)); upPlayer(); }
     function upPlayer() { if ($('#player.open')) return; $('#player').classList.add('open'); page.inert = true; document.body.style.overflow = 'hidden'; loops(); openLayer('player', $(box.classList.contains('vid') ? '[data-do=pause]' : '[data-stop]', box)); }
 
     /* A film or trailer with sound. As in the videography viewer, Vimeo's own buttons are hidden
@@ -2598,7 +2620,7 @@
     function hold() { if (!vp) return; const on = !box.classList.contains('paused'); held(on); if (over && !on) { over = false; vp.setCurrentTime(0).catch(() => {}); } (on ? vp.pause() : vp.play()).catch(() => {}); }
     const heard = p => p.getMuted().then(m => { if (p !== vp) return; muted = m; doing('sound').textContent = m ? 'Unmute' : 'Mute'; $('.g-sound-prompt', box)?.classList.toggle('show', m && sound); }).catch(() => {});
     function hear(p, on) {
-      const q = on ? p.setVolume(1).then(() => p.setMuted(false)) : p.setMuted(true);
+      const q = on ? p.setVolume(1).catch(() => {}).then(() => p.setMuted(false)) : p.setMuted(true);
       /* a browser that refuses the sound can stop the film too: then it plays without, and "Tap for sound" shows */
       if (on) setTimeout(() => { if (p === vp && !box.classList.contains('paused')) p.getPaused().then(s => s && p === vp && !box.classList.contains('paused') && p.setMuted(true).then(() => p.play()).then(() => heard(p))).catch(() => {}); }, 1200);
       return q.catch(() => {}).then(() => heard(p));
@@ -2615,7 +2637,7 @@
       vp = null; long = 0; over = false; sound = true; held(false); showAt(0); times[1].textContent = '0:00';
       $('.ttl', box).innerHTML = `${f.name}<small>${id === f.film ? 'Film' : id === f.trailer ? 'Trailer' : ''}</small>`;
       w.className = 'vp'; w.innerHTML = `<img src="${f.hero.src}" alt="" style="object-position:${f.hero.p}"><div class="g-video-loader"></div><div class="cover"></div><button type="button" class="g-sound-prompt">Tap for sound</button>`;
-      e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = f.name; e.tabIndex = -1;
+      e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = f.words; e.tabIndex = -1;
       e.src = `https://player.vimeo.com/video/${n}?${h ? `h=${h}&` : ''}dnt=1&background=1&autoplay=1&loop=0&muted=1`;
       $('.cover', w).before(e); box.classList.add('vid'); $('#player .frame').replaceChildren(w); upPlayer();
       const failed = () => { if (!here() || $('.g-fail', w)) return; $('.g-video-loader', w)?.remove(); w.insertAdjacentHTML('beforeend', `<p class="g-fail">This film can\u2019t load here. <a href="https://vimeo.com/${id}" target="_blank" rel="noopener noreferrer">Watch it on Vimeo</a></p>`); };
@@ -2633,7 +2655,9 @@
           p.getDuration().then(d => { if (p === vp) { long = d; times[1].textContent = clockOf(d); } }).catch(() => {});
           /* its picture stays until the film is really moving, then fades into it */
           const show = () => { if (e.classList.contains('on')) return; e.classList.add('on'); setTimeout(() => $('.g-video-loader', w)?.remove(), 550); };
-          p.on('timeupdate', d => { if (p !== vp) return; if (d.seconds > .2) show(); if (!drag && !over) showAt(d.seconds); }); setTimeout(show, 5000);
+          p.on('timeupdate', d => { if (p !== vp) return; if (d.seconds > .2) show(); if (!drag && !over) showAt(d.seconds); });
+          /* a phone that will not start it by itself shows the film's first frame. One that is only slow keeps the picture */
+          const look = setInterval(() => { if (!here() || e.classList.contains('on')) return clearInterval(look); if (!box.classList.contains('paused')) p.getPaused().then(s => s && show()).catch(() => {}); }, 5000);
           p.on('ended', () => { if (p !== vp) return; over = true; showAt(long); held(true, 'Replay'); if (box.classList.contains('wide')) wide(false); });
         }).catch(() => { clearTimeout(slow); failed(); });
       });
@@ -2649,16 +2673,18 @@
     });
     seek.addEventListener('input', () => { drag = true; showAt(seek.value * long); wake(); });
     seek.addEventListener('change', () => { drag = false; jump(seek.value * long); });
+    ['pointercancel', 'touchcancel', 'blur'].forEach(n => seek.addEventListener(n, () => { drag = false; }));
     /* on a phone the first tap brings the words back, the next one pauses */
     ['pointerdown', 'mousemove', 'keydown', 'focusin'].forEach(n => box.addEventListener(n, e => { if (n === 'pointerdown') { box.slept = box.classList.contains('quiet'); box.woke = performance.now(); } if (box.classList.contains('vid')) wake(); }, { passive:true }));
     addEventListener('keydown', e => {
-      if (!box.matches('.vid.open')) return; wake(); const d = { ArrowLeft:-5, ArrowRight:5 }[e.key];
+      if (!box.matches('.vid.open') || e.ctrlKey || e.metaKey || e.altKey) return; wake(); const d = { ArrowLeft:-5, ArrowRight:5 }[e.key];
       if (d) { e.preventDefault(); jump(seek.value * long + d); }
       if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); hold(); }
     });
     /* a still, large, with the arrow keys or a click to move on */
     let big = -1;
-    function enlarge(k) { const l = FILMS[film].all; big = (k + l.length) % l.length; const im = new Image(); im.className = 'large'; im.alt = ''; im.src = l[big]; im.onclick = () => enlarge(big + 1); $('#player .frame').replaceChildren(im); upPlayer(); }
+    function enlarge(k) { const l = FILMS[film].all; big = (k + l.length) % l.length; const im = new Image(); im.className = 'large'; im.alt = ''; im.src = l[big]; im.onclick = () => enlarge(big + 1); box.classList.remove('vid', 'paused'); $('#player .frame').replaceChildren(im); upPlayer(); }
+    onSwipe(box, d => { if (big >= 0) enlarge(big + d); });
     function stop() { big = -1; if (box.classList.contains('wide')) wide(false); if (vp) vp.pause().catch(() => {}); vp = null; clearTimeout(calmIn); clearTimeout(tap); $('#player').classList.remove('open', 'quiet'); page.inert = false; if (!page.classList.contains('open')) document.body.style.overflow = ''; syncLayers(); loops(); setTimeout(() => { if (!$('#player.open')) { $('#player .frame').replaceChildren(); box.classList.remove('vid', 'paused'); } }, 400); }
     const go = k => { page.scrollTop = parts[k].el.offsetTop + $('#parts').offsetTop; follow(true); };
     let part = -1;
@@ -2706,7 +2732,7 @@
       wAt = t; wWas = a; if (wDone || t < wLock) return;
       wSum += d; if (Math.abs(wSum) < 24) return; wDone = true; wLock = t + 700; step(Math.sign(wSum));
     }, { passive:false });
-    addEventListener('keydown', e => { if ($('#player.open')) { const m = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (m && big >= 0) enlarge(big + m); return; } const w = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (w && !$('#extra.open')) { if (page.classList.contains('open')) goFilm(film + w); else if ($('#stage').contains(document.activeElement)) show((at + w + FILMS.length) % FILMS.length); } const d = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1 }[e.key]; if (d && page.classList.contains('open') && !$('#extra').classList.contains('open')) { e.preventDefault(); step(d); } });
+    addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if ($('#player.open')) { const m = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (m && big >= 0) enlarge(big + m); return; } const w = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (w && !$('#extra.open')) { if (page.classList.contains('open')) goFilm(film + w); else if ($('#stage').contains(document.activeElement)) show((at + w + FILMS.length) % FILMS.length); } const d = { ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1 }[e.key]; if (d && page.classList.contains('open') && !$('#extra').classList.contains('open')) { e.preventDefault(); step(d); } });
     addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('wide')) return wide(false); if (e.key === 'Escape' && ($('#player.open') || page.classList.contains('open'))) layerBack(); });
     onSwipe($('#stage'), d => { if (FILMS.length > 1) show((at + d + FILMS.length) % FILMS.length); });
     /* the site's cursor: a ring on buttons, a word over the pictures that open */
@@ -2781,7 +2807,7 @@
     }
     function setSound(player, on) {
       const p = on
-        ? player.setVolume(1).then(() => player.setMuted(false))
+        ? player.setVolume(1).catch(() => {}).then(() => player.setMuted(false))
         : player.setMuted(true);
       if (on) setTimeout(() => keepPlaying(player), 1200);
       return p.catch(() => {}).then(() => syncSoundUI(player));
@@ -2811,7 +2837,7 @@
     async function readPhotoList() {
       let list = {};
       try {
-        const r = await fetch('images/photography/photography.json', { cache:'no-cache' });
+        const r = await fetchAgain('images/photography/photography.json');
         if (r.ok) list = await r.json();
       } catch (_) { console.warn('photography.json could not be read, check it for a missing comma or quote'); }
       const statement = document.getElementById('ph-statement');
@@ -3053,7 +3079,7 @@
     /* The project's own cover, unless the group picks another photo for its hero */
     function titlePhoto(p) {
       const g = PHOTO_GROUPS.find(g => g.hero.project === photoFolder(p));
-      return g && g.hero.photo ? p.folder + g.hero.photo : p.cover;
+      return g && g.hero.photo ? p.folder + fileUrl(g.hero.photo) : p.cover;
     }
     /* How it is framed: the group's hero setting, then the project's own thumbPosition */
     function titlePhotoStyle(p) {
@@ -3166,6 +3192,7 @@
         img.addEventListener('error', () => {
           const src = img.getAttribute('src');
           if (!p.gallery.some(g => g.src === src)) return;
+          if (!img.dataset.again) { img.dataset.again = 1; setTimeout(() => { if (img.isConnected && img.getAttribute('src') === src) img.src = src; }, 1200); return; }   /* it may only be the connection */
           p.gallery = gItems = p.gallery.filter(g => g.src !== src);
           gThumbs.querySelectorAll('.g-thumb').forEach(t => { if (t.getAttribute('src') === src) t.remove(); });
           gThumbs.querySelectorAll('.g-thumb').forEach((t, i) => { t.dataset.gi = i; });
@@ -3195,7 +3222,7 @@
     async function learnShapes(p) {
       const box = gSheet.querySelector('.pv-thumbs'), frames = [...box.children];
       const imgs = frames.map(f => f.querySelector('img'));
-      await Promise.all(imgs.map(m => m.complete ? 0 : new Promise(ok => { m.addEventListener('load', ok); m.addEventListener('error', ok); })));
+      await Promise.all(imgs.map(m => m.complete ? 0 : new Promise(ok => { m.addEventListener('load', ok); m.addEventListener('error', () => { if (m.dataset.again) ok(); }); })));
       if (!box.isConnected || imgs.some(m => !m.naturalWidth)) return;
       imgs.forEach((m, i) => { p.gallery[i].shape = m.naturalWidth / m.naturalHeight; });
       const ar = p.gallery.map(g => g.shape);
@@ -3227,7 +3254,7 @@
       const next = document.createElement('span');
       next.className = 'pv-set' + (set.length > 1 ? ' pair' : '') + (gItems[i].shape < .95 ? ' upright' : '');
       next.append(...set.map(k => { const m = new Image(); m.src = gItems[k].src; m.alt = altText(gProject, k, gItems.length); m.dataset.gi = k; return m; }));
-      try { await Promise.all([...next.children].map(m => m.decode())); } catch (_) { return; }
+      try { await Promise.all([...next.children].map(m => m.decode())); } catch (_) { if (big.dataset.set === key) delete big.dataset.set; return; }   /* so it can be asked for again */
       if (big.dataset.set !== key) return;
       if (cut) { next.classList.add('on'); big.replaceChildren(next); return; }
       big.append(next);
@@ -3547,7 +3574,8 @@
               let shown = false;
               const show = () => { if (shown) return; shown = true; iframe.style.opacity = '1'; setTimeout(() => loader.remove(), 550); };
               player.on('timeupdate', d => { if (d.seconds > .2) show(); });   /* not on the very first tick, when nothing is drawn yet */
-              setTimeout(show, 5000);
+              /* a phone that will not start it by itself shows its first frame. One that is only slow keeps the picture */
+              const look = setInterval(() => { if (shown || !iframe.isConnected) return clearInterval(look); if (!gallery.classList.contains('paused')) player.getPaused().then(s => s && show()).catch(() => {}); }, 5000);
             }).catch(() => { clearTimeout(tooSlow); failed(); });
           });
 
@@ -3654,6 +3682,7 @@
     document.addEventListener('keydown', e => {
       if (!gallery.classList.contains('open')) return;
       if (gallery.classList.contains('sheet')) { sheetKey(e); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   /* Alt and an arrow is the browser's own Back */
       if (e.key==='Escape') {
         if (gallery.classList.contains('expanded')) setExpanded(false);
         else galleryBack();
@@ -3984,9 +4013,10 @@
          still loading and pushing it down, until the visitor scrolls, or five seconds
          after everything is in */
       takeLink();
-      const section = /^#[\w-]+$/.test(location.hash) && document.querySelector(location.hash);
-      if (section) {
-        const there = () => section.scrollIntoView({ behavior:'instant' }), watch = new ResizeObserver(there);
+      const name = /^#[\w-]+$/.test(location.hash) && location.hash.slice(1);
+      if (name) {
+        /* looked up each time: the photography groups are only there once their list has loaded */
+        const there = () => document.getElementById(name)?.scrollIntoView({ behavior:'instant' }), watch = new ResizeObserver(there);
         const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
         const stop = () => { watch.disconnect(); inputs.forEach(n => window.removeEventListener(n, stop, true)); };
         inputs.forEach(n => window.addEventListener(n, stop, { passive:true, capture:true }));
