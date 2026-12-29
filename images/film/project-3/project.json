@@ -43,15 +43,27 @@
     { "role": "Runner",             "name": "Holly McLaughlin" },
     { "role": "Runner",             "name": "Juliette Berry" },
     { "role": "Editor",             "name": "Jonnie Howard" },
-    { "role": "Composer",           "name": "Dilan Shant" }
+    { "role": "Composer",           "name": "Dilan Kumar" }
   ],
 
+  "main": { "still": "glasshouse-woman.webp", "position": "50% 40%", "zoom": 1, "phonePosition": "61% 50%", "phoneZoom": 1 },
+  "slides": [
+    { "background": "glasshouse-aisle.webp", "video": "glasshouse-aisle.mp4", "phoneVideo": "glasshouse-aisle-phone.mp4", "shade": "bottom", "dark": 1, "position": "50% 40%", "zoom": 1, "phonePosition": "45% 50%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "The film", "text": "On a night of unrelenting rain and flooding in the British countryside, a standoff between a stubborn bus driver and a houseless man who can't afford a ticket slides into a mire of tension and social conflict, bringing the passengers to a repugnant dilemma.", "size": "normal", "x": 3.4, "y": 84, "w": 42 } ] },
+    { "background": "glasshouse-face.webp", "shade": "left", "dark": 0.5, "position": "50% 30%", "zoom": 1, "phonePosition": "61% 50%", "phoneZoom": 1, "items": [
+        { "type": "text", "heading": "How it looks", "text": "Working with a minimal budget and crew, it was important that we found creative approaches to the visual language. We created two distinct visual identities: the surreal ‘void’ space, shot in a studio in Cambridge, and the bus, shot on location. Throughout, we emphasised handheld, organic movement and intimacy.", "size": "normal", "x": 3.4, "y": 50, "w": 32 } ] }
+  ],
   "gallery": [
-    "001.webp",
-    "002.webp",
-    "003.webp",
-    "004.webp",
-    "005.webp",
-    { "vimeo": "1192833965" }
+    "glasshouse-woman.webp",
+    "glasshouse-two-seats.webp",
+    "glasshouse-man.webp",
+    "glasshouse-face.webp",
+    "glasshouse-light.webp",
+    "glasshouse-red-collar.webp",
+    "glasshouse-cab.webp",
+    "glasshouse-back-seat.webp",
+    "glasshouse-dance-1.webp",
+    "glasshouse-passenger.webp",
+    "glasshouse-hands.webp"
   ]
 }
