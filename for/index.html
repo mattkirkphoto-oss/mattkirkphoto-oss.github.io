@@ -8,6 +8,7 @@
 <style>
 /* the site's own settings, copied from index.html */
 :root{color-scheme:dark;--bg:#0a0a0a;--bg2:#101010;--text:#f2ede5;--mid:rgba(242,237,229,.72);--line:1px;--rule:rgba(242,237,229,.16);--edge:rgba(242,237,229,.1);--edge-hover:rgba(242,237,229,.28);--edge-on:rgba(242,237,229,.55);--track-text:.02em;--track-cap:.1em;--track-name:.14em;--track-tight:.2em;--track:.28em;--track-wide:.36em;--ease:cubic-bezier(.25,.46,.45,.94);--small:clamp(10px,.7vw,15px);--words:clamp(14px,.92vw,20px);--g:44px}
+:root{--sh:100vh}@supports (height:1svh){:root{--sh:100svh}}   /* the screen's height, clear of a phone's toolbars */
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scrollbar-width:thin;scrollbar-color:rgba(242,237,229,.25) transparent;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:200 14px/1.8 Manrope,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -22,7 +23,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0
 .btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.2;flex:none}
 
 /* one opening screen: the password sits on it, then gives way to the message */
-#cover{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;background:var(--bg2)}
+#cover{position:relative;height:var(--sh);min-height:480px;overflow:hidden;background:var(--bg2)}
 #cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(1);scale:1;transition:filter 1.4s ease,scale 1.8s var(--ease)}
 .shut #cover>img{filter:brightness(.42);scale:1.05}
 #cover::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,10,10,.6),transparent 26%,transparent 40%,rgba(10,10,10,.5) 66%,rgba(10,10,10,.93))}
@@ -47,7 +48,7 @@ form label{display:block;margin-bottom:6px}
 .ph:hover{z-index:1}.ph>button:first-child{display:block;width:100%;height:100%;overflow:hidden;cursor:zoom-in}.ph img{width:100%;height:100%;object-fit:cover;background:var(--bg2)}
 .ph::after{content:'';position:absolute;inset:0;pointer-events:none;border:var(--line) solid var(--edge);transition:border-color .3s}.ph:hover::after{border-color:var(--edge-hover)}
 
-#thanks{min-height:78vh;min-height:78svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:90px var(--g) 60px;gap:22px}
+#thanks{min-height:calc(var(--sh)*.78);display:grid;align-content:center;justify-items:center;text-align:center;padding:90px var(--g) 60px;gap:22px}
 #thanks .say{max-width:44ch}#thanks .row{justify-content:center;margin-top:10px}.top .left{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--text)}#thanks .row+.row{margin-top:-8px}#thanks .left{margin-top:14px}
 footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bottom:26px}footer>*{flex:1;border-top:var(--line) solid var(--rule);padding-top:14px}footer>:last-child{text-align:right}
 
@@ -79,6 +80,27 @@ footer{display:flex;justify-content:space-between;padding:0 var(--g);margin-bott
 @keyframes grain { 0% { transform:translate(0,0) } 10% { transform:translate(-3%,-4%) } 20% { transform:translate(4%,2%) } 30% { transform:translate(-2%,5%) } 40% { transform:translate(5%,-3%) } 50% { transform:translate(-4%,4%) } 60% { transform:translate(2%,-5%) } 70% { transform:translate(-5%,3%) } 80% { transform:translate(3%,-2%) } 90% { transform:translate(-2%,-3%) } }
 @media(prefers-reduced-motion:reduce){#grain{display:none}}
 </style></head><body class="shut off">
+  <script>
+    /* --sh, the height of the screen clear of a phone's toolbars. The browser's own figure is used wherever it is right.
+       Where it is taller than what can be seen, the measured height is used, until the screen turns or changes size. */
+    (() => {
+      const root = document.documentElement;
+      const box = css => { const e = document.createElement('div'); e.setAttribute('aria-hidden', 'true'); e.style.cssText = 'position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;' + css; return document.body.appendChild(e); };
+      const seen = box('bottom:0'), said = box('height:100vh;height:100svh');
+      let was = '', low = 0, wait = 0;
+      const fit = () => {
+        const h = said.offsetHeight, now = root.clientWidth + 'x' + h;
+        if (now !== was) { was = now; low = h; }
+        const s = seen.offsetHeight;
+        if (s > h * .6) low = Math.min(low, s);   /* less than that is not a toolbar */
+        if (low < h - 1) root.style.setProperty('--sh', low + 'px'); else root.style.removeProperty('--sh');
+      };
+      const soon = () => { clearTimeout(wait); wait = setTimeout(fit, 120); };   /* once a turn of the phone is over */
+      fit();
+      ['resize', 'orientationchange', 'pageshow'].forEach(n => window.addEventListener(n, soon));
+      if (window.ResizeObserver) { const o = new ResizeObserver(soon); o.observe(seen); o.observe(said); }
+    })();
+  </script>
 <div id="grain" aria-hidden="true"></div>
 <section id="cover"><img alt="" hidden>
  <div class="top"><a href="/">Matt Kirkham</a><span class="idx left"></span></div>
