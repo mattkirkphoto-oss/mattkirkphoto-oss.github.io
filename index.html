@@ -79,6 +79,7 @@
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     img { -webkit-touch-callout:none; }
     html { scroll-behavior: smooth; }
+    html.gliding { overflow:hidden; scrollbar-gutter:stable; }   /* the wheel is held while the page glides (see lock in the script) */
     /* Suppress the default focus ring on click/tap but keep a subtle
        keyboard-only indicator so tab-navigation is discoverable without
        polluting the mouse-driven aesthetic. */
@@ -2982,20 +2983,48 @@
     window.addEventListener('resize', measure);
     new ResizeObserver(measure).observe(document.body);
 
+    /* Once a turn of the wheel has scrolled the page, Chrome and Edge won't let the next ones be cancelled
+       until the wheel has rested. They pulled against the glide and shook the page, so while a glide has
+       the page the browser's own scrolling is shut off, until the wheel has gone quiet. */
+    let wheelFree = false, locked = 0, glideDir = 0;   /* glideDir: which way the glide set off */
+    const lock = () => { if (!locked) document.documentElement.classList.add('gliding'); clearTimeout(locked); locked = setTimeout(quiet, 160); };
+    const unlock = () => { if (locked) { clearTimeout(locked); locked = 0; document.documentElement.classList.remove('gliding'); } };
+    const quiet = () => glide || performance.now() - wheelAt < 150 ? lock() : unlock();
+
     /* The glide sets off at the speed the page is already moving, so taking over from the
        browser never shows as a stop or a jump. speed is in pixels per millisecond. */
     function flickTo(to) {
       if (glide && glideTo === to) return;
-      const now = performance.now(), from = window.scrollY, dist = to - from;
+      const now = performance.now();
       if (!glide && now - movedAt > 90) speed = 0;
       cancelAnimationFrame(glide);
-      const ms = gCalm.matches ? 1 : Math.max(280, FLICK_MS * Math.sqrt(Math.min(1, Math.abs(dist) / photoTop())));
-      const turning = speed * dist < 0;
-      const v = turning ? speed * ms : Math.sign(dist) * Math.min(Math.abs(dist) * 2.6, Math.max(Math.abs(dist) * 1.2, Math.abs(speed) * ms));
-      glideTo = to; tail = now - wheelAt < 200 ? pushDir : 0;   /* which way a wheel or trackpad set it off */
-      let was = from, wasAt = 0, begun = 0;
+      if (now - wheelAt < 400 && !byTouch) lock();
+      glideTo = to; glideDir = Math.sign(to - window.scrollY); tail = now - wheelAt < 200 ? pushDir : 0;   /* which way a wheel or trackpad set it off */
+      let from, dist, ms, v, begun = 0, was = window.scrollY, wasAt = 0;
+      /* The last turns of a mouse wheel can still be running in the browser, and nothing can stop
+         them. Setting positions of our own against that shook the page up and down. So until the
+         browser is done the glide only adds a growing nudge to wherever the page has got to. */
+      let still = byTouch || gCalm.matches || (now - movedAt > 120 && !(wheelFree && now - wheelAt < 400)) ? 2 : 0, put = was, first = 0;
       const step = time => {
-        if (!begun) begun = wasAt = time - 16;   /* moves from its very first frame */
+        const here = window.scrollY;
+        if (begun && first && time - first < 700 && Math.abs(here - was) > 4) { still = begun = 0; put = here; }   /* a busy moment hid that it was still moving */
+        if (still < 2 && (!first || time - first < 700)) {
+          first ||= time;
+          still = Math.abs(here - put) < 1.5 && time - first > 100 ? still + 1 : 0;
+          const gap = wasAt ? Math.min(100, time - wasAt) : 16, nudge = 1 - Math.pow(1 - .1 * Math.min(1, (time - first + 16) / 250), gap / 16.7);
+          put = here + (to - here) * nudge;
+          window.scrollTo({ top:put, behavior:'instant' });
+          if (wasAt) speed = speed * .5 + (put - was) / gap * .5;
+          was = put; wasAt = time;
+          glide = requestAnimationFrame(step);
+          return;
+        }
+        if (!begun) {
+          from = was = here; dist = to - from;
+          ms = gCalm.matches ? 1 : Math.max(280, FLICK_MS * Math.sqrt(Math.min(1, Math.abs(dist) / photoTop())));
+          v = speed * dist < 0 ? speed * ms : Math.sign(dist) * Math.min(Math.abs(dist) * 2.6, Math.max(Math.abs(dist) * 1.2, Math.abs(speed) * ms));
+          begun = wasAt = time - 16;   /* moves from its very first frame */
+        }
         const t = Math.max(0, Math.min(1, (time - begun) / ms)), y = t < 1 ? from + dist * t * t * (3 - 2 * t) + v * t * (1 - t) * (1 - t) : to;
         window.scrollTo({ top:y, behavior:'instant' });
         if (time > wasAt) { speed = (y - was) / (time - wasAt); was = y; wasAt = time; }
@@ -3026,10 +3055,10 @@
       const fresh = e.timeStamp - turnAt > 160, fading = !fresh && (size < was || (size === was && size < 60));
       rush = (dir === pushDir ? rush * Math.exp((turnAt - e.timeStamp) / 200) : 0) + size; turnAt = e.timeStamp;   /* the mouse's own clock, so a busy moment on the page doesn't look like a pause */
       push = fresh || dir !== pushDir ? size : push + size; pushDir = dir;
-      wheelAt = now; wheelSize = size;
+      wheelAt = now; wheelSize = size; wheelFree = !e.cancelable;
       if (glide) {   /* only a real push the other way turns it round */
         e.preventDefault();
-        const back = dir !== Math.sign(glideTo - window.scrollY) && !fading && push >= 24 && flickGoal(dir);
+        const back = dir !== glideDir && !fading && push >= 24 && flickGoal(dir);
         if (back && !back.stop) flickTo(back.to);
         return;
       }
@@ -3038,19 +3067,19 @@
         if (!fresh && dir === tail && now - glideEnd < 2500 && (size <= was * 1.3 + 8) && !(size === was && size >= 60)) { e.preventDefault(); return; }
         tail = 0;
       }
-      if (rush > RUSH && !fresh) { rushAt = now; wheelHeld = wheelIn = false; clearTimeout(rushEnd); rushEnd = setTimeout(paintVeil, 420); return; }   /* going fast: the browser scrolls, nothing gets in its way */
+      if (rush > RUSH && !fresh) { rushAt = now; wheelHeld = wheelIn = false; clearTimeout(rushEnd); rushEnd = setTimeout(paintVeil, 420); unlock(); return; }   /* going fast: the browser scrolls, nothing gets in its way */
       const g = flickGoal(dir);
       if (fresh) { wheelHeld = !!(g && g.stop); wheelIn = !!(g && g.join); }
-      if (!g) return;
+      if (!g) return unlock();
       if (g.join && !wheelIn) {   /* came from reading the section: carries on as normal until it is over the edge */
         const c = crossing(dir);
-        if (c && c.over) { e.preventDefault(); flickTo(c.to); }
+        if (c && c.over) { e.preventDefault(); flickTo(c.to); } else unlock();
         return;
       }
       if (g.stop) {
         /* aim is where the browser's own smooth scrolling is heading, which the page may not have reached yet */
         aim = (now - aimAt < 220 ? aim : window.scrollY) + dir * size; aimAt = now;
-        if ((g.to - aim) * dir > 0) return;
+        if ((g.to - aim) * dir > (e.cancelable ? 0 : size)) return unlock();   /* a turn that can't be cancelled is caught one early, or the next would run past the photo */
         e.preventDefault(); wheelHeld = true; push = 0; flickTo(g.to); return;
       }
       e.preventDefault();
@@ -3087,8 +3116,9 @@
     });
     /* When the page comes to rest: never half way between the reel and the photo, and near
        the top of a section it is drawn onto it */
+    let arriving = false;   /* a link straight to a section is still holding the page there while it loads */
     const settle = () => {
-      if (glide || finger || !flickOn()) return;
+      if (glide || finger || arriving || !flickOn()) return;
       if (performance.now() - wheelAt < 240) { clearTimeout(settling); settling = setTimeout(settle, 250); return; }   /* the next turn of the wheel may be on its way */
       const y = window.scrollY, j = joins().find(j => !j.dark && y > j.a + 2 && y < j.b - 2);
       if (!j) {
@@ -4063,8 +4093,9 @@
         /* looked up each time: the photography groups are only there once their list has loaded */
         const there = () => document.getElementById(name)?.scrollIntoView({ behavior:'instant' }), watch = new ResizeObserver(there);
         const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-        const stop = () => { watch.disconnect(); inputs.forEach(n => window.removeEventListener(n, stop, true)); };
+        const stop = () => { arriving = false; watch.disconnect(); inputs.forEach(n => window.removeEventListener(n, stop, true)); };
         inputs.forEach(n => window.addEventListener(n, stop, { passive:true, capture:true }));
+        arriving = true;
         watch.observe(document.body);
         siteReady.then(() => setTimeout(stop, 5000));
       }
