@@ -9,6 +9,8 @@
 /* the site's own settings, copied from index.html */
 :root{color-scheme:dark;--bg:#0a0a0a;--bg2:#101010;--text:#f2ede5;--mid:rgba(242,237,229,.72);--line:1px;--rule:rgba(242,237,229,.16);--edge:rgba(242,237,229,.1);--edge-hover:rgba(242,237,229,.28);--edge-on:rgba(242,237,229,.55);--track-text:.02em;--track-cap:.1em;--track-name:.14em;--track-tight:.2em;--track:.28em;--track-wide:.36em;--ease:cubic-bezier(.25,.46,.45,.94);--small:clamp(10px,.7vw,15px);--words:clamp(14px,.92vw,20px);--g:44px}
 :root{--sh:100vh}@supports (height:1svh){:root{--sh:100svh}}   /* the screen's height, clear of a phone's toolbars */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:900px),(hover:none) and (pointer:coarse){:root{--small:max(11px,.7vw)}}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
 html{scrollbar-width:thin;scrollbar-color:rgba(242,237,229,.25) transparent;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:200 14px/1.8 Manrope,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}

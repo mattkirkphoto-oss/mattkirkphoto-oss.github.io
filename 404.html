@@ -7,6 +7,8 @@
 <style>
 /* the site's own settings, copied from index.html */
 :root{color-scheme:dark;--bg:#0a0a0a;--text:#f2ede5;--mid:rgba(242,237,229,.72);--line:1px;--rule:rgba(242,237,229,.16);--edge-on:rgba(242,237,229,.55);--small:clamp(10px,.7vw,15px);--words:clamp(14px,.92vw,20px);--g:44px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:900px),(hover:none) and (pointer:coarse){:root{--small:max(11px,.7vw)}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:30px var(--g) 26px;background:var(--bg);color:var(--text);font:200 var(--words)/1.7 Manrope,sans-serif;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;opacity:.78;transition:opacity .3s}a:hover{opacity:1}

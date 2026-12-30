@@ -59,8 +59,9 @@
       --edge: rgba(242,237,229,0.1);       /* the outline round every photo... */
       --edge-hover: rgba(242,237,229,0.28);  /* ...under the mouse... */
       --edge-on: rgba(242,237,229,0.55);     /* ...and on the chosen small photo */
-      /* Small lettering. One size, and one of these spacings, for every label. */
-      --small: 10px;
+      /* Small lettering. One size, and one of these spacings, for every label. Both grow a little on wide screens. */
+      --small: clamp(10px, .7vw, 15px);
+      --words: clamp(14px, .92vw, 20px);    /* short pieces of text */
       --track-text: .02em;                  /* sentences */
       --track-cap: .1em;                    /* captions and numbers */
       --track-name: .14em;                  /* the big name on phones, and the landing titles */
@@ -71,7 +72,9 @@
       --melt:1.3s cubic-bezier(.45,0,.35,1);   /* a cover picture fading into its video */
       --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
     }
+    @media (max-width:900px), (hover:none) and (pointer:coarse) { :root { --small:max(11px, .7vw); } }   /* phones and tablets */
     @supports (height:1svh) { :root { --sh:100svh; } }
+    html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }   /* an iPhone on its side would make the words bigger than they are set */
 
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     img { -webkit-touch-callout:none; }
@@ -198,7 +201,7 @@
     }
     .nav-logo {
       font-family:var(--f); font-weight:300;
-      font-size:11px; letter-spacing:var(--track); text-transform:uppercase;
+      font-size:max(11px, var(--small)); letter-spacing:var(--track); text-transform:uppercase;
       color:var(--text); text-decoration:none; opacity:1;
     }
     /* Nav links sit at body level to avoid stacking context issues on mobile.
@@ -347,7 +350,7 @@
     .info-r { text-align:right; font-size:var(--small); font-weight:300; letter-spacing:var(--track-cap); color:var(--mid); line-height:1.75; white-space:nowrap; }
 
     /* ── FILM: the main screen, a page of slides for each film, and the player ── */
-    .fp { --small:clamp(10px,.7vw,15px); --words:clamp(14px,.92vw,20px); --g:44px; color-scheme:dark; font:200 14px/1.8 var(--f); }
+    .fp { --g:44px; color-scheme:dark; font:200 14px/1.8 var(--f); }
     .fp * { box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent }
     .fp button { font:inherit;color:inherit;background:none;border:0;text-align:left }
     .fp img { display:block }
@@ -603,7 +606,7 @@
       .fp .top { display:block;inset:26px var(--g) auto }
       .fp .top .idx { margin-top:8px }
       .fp .now { grid-template-columns:1fr;padding-bottom:18px }
-      .fp .now p.say { font-size:13px }
+      .fp .now p.say { font-size:14px }
       .fp .big { font-size:calc(34px*min(var(--tmp,var(--tm,1)),1.3));translate:var(--tmovep,var(--tmove,0 0)) }
       .fp .big img { width:min(100%,calc(270px*var(--tmp,var(--tm,1)))) }
       .fp .low { bottom:20px }
@@ -625,7 +628,7 @@
       .fp .part.beside, .fp .part.beside.flip { grid-template-columns:1fr;align-content:center;gap:26px }
       .fp .part.beside.flip .shot { order:0 }
       .fp .shot { width:calc(100% + 2*var(--g) - 16px);margin-inline:calc(8px - var(--g));justify-self:start }
-      .fp .cr li { font-size:13px }
+      .fp .cr li { font-size:14px }
       .fp .cr:not(.cg) li { gap:12px;padding:7px 0 }
       .fp .fin { gap:22px;padding-bottom:22px }
       .fp .ft { display:block }
@@ -683,7 +686,7 @@
       border-bottom:var(--line) solid var(--rule); overflow:hidden; max-height:52px;
       transition:max-height .35s ease, opacity .3s ease, border-color .3s ease;
     }
-    #g-title { font-size:11px; font-weight:300; letter-spacing:var(--track-tight); text-transform:uppercase; }
+    #g-title { font-size:max(11px, var(--small)); font-weight:300; letter-spacing:var(--track-tight); text-transform:uppercase; }
     #g-meta { font-size:var(--small); font-weight:300; letter-spacing:var(--track); text-transform:uppercase; color:var(--mid); }
     #g-close {
       background:none; border:none; font-family:var(--f);
@@ -1112,7 +1115,7 @@
     .pv-frame { position:relative; display:block; width:100%; padding:0; border:0; background:none; }
     .pv-frame img { display:block; width:100%; height:auto; }
     .pv-title { font-size:clamp(22px,3.5vw,46px); font-weight:200; letter-spacing:var(--track-tight); line-height:1.35; text-transform:uppercase; overflow-wrap:break-word; }
-    .pv-text { font-size:14px; font-weight:300; line-height:1.9; color:var(--text); opacity:.85; max-width:44em; }
+    .pv-text { font-size:var(--words); font-weight:300; line-height:1.9; color:var(--text); opacity:.85; max-width:44em; }
     .pv-meta { font-size:var(--small); font-weight:300; letter-spacing:var(--track); text-transform:uppercase; color:var(--mid); }
     .pv-in { animation:pv-in .7s var(--ease) both; }
     @keyframes pv-in { from { opacity:0; } }
@@ -1140,7 +1143,8 @@
     .pv-side { min-height:0; overflow-y:auto; scrollbar-width:none; }
     .pv-side .pv-title { font-size:clamp(18px,1.8vw,26px); }
     .pv-side .pv-meta { display:block; margin:12px 0 18px; }
-    .pv-side .pv-text { font-size:13px; }
+    .pv-side .pv-text { font-size:clamp(13px, .86vw, 18px); }
+    @media (max-width:900px) { .pv-side .pv-text { font-size:14px; } }
     .pv-thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:32px; }
     .pv-thumbs img { aspect-ratio:3/2; object-fit:cover; opacity:.45; transition:opacity .3s; }
     .pv-thumbs .on img, .pv-thumbs .pv-frame:hover img { opacity:1; }
@@ -1290,11 +1294,10 @@
     .v-low { position:absolute; z-index:2; left:44px; right:44px; bottom:22px; pointer-events:none; }
     .v-now { display:grid; grid-template-columns:1fr minmax(0,46ch); gap:12px 40px; align-items:end; padding-bottom:26px; transition:opacity .35s ease; }
     .v-now.off { opacity:0; }
+    .v-now .section-idx { margin-bottom:8px; }   /* the same gap as in the film section */
     .v-big { font-size:clamp(30px,5vw,68px); font-weight:200; letter-spacing:var(--track); line-height:1.1; text-transform:uppercase; }
-    /* Wide screens get bigger words here and in the video viewer. The 10px and 14px are the smallest they go */
-    #videography, .films { --small:clamp(10px, .7vw, 15px); --words:clamp(14px, .92vw, 20px); }
     .v-say { font-size:var(--words); font-weight:200; letter-spacing:var(--track-text); line-height:1.9; }
-    .v-now .v-say { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; line-clamp:4; overflow:hidden; line-height:1.7; }
+    .v-now .v-say { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:8; line-clamp:8; overflow:hidden; line-height:1.7; }
     .v-btn { background:none; border:0; font-family:var(--f); font-size:var(--small); font-weight:300; letter-spacing:var(--track); text-transform:uppercase; color:var(--text); opacity:.75; white-space:nowrap; height:44px; transition:opacity .3s ease; }
     .v-btn:hover { opacity:1; }
     .v-now .v-btn { display:block; margin-top:4px; pointer-events:auto; }
@@ -1324,16 +1327,30 @@
 
     /* A picture that is still loading stays invisible, then fades in whole */
     img.hold { opacity:0 !important; }
+    @media (max-width:900px) and (orientation:portrait) { #v-stage, .fp #stage { min-height:545px; } }   /* on a very short phone the words need this much */
     @media (max-width:900px) {
       #videography.has-set > .section-inner { padding-top:56px; }
       .v-top { display:block; left:22px; right:22px; top:26px; } .v-top .section-idx { display:block; margin-top:8px; line-height:2.1; }
       .v-low { left:22px; right:22px; bottom:20px; }
-      .v-now { grid-template-columns:1fr; padding-bottom:18px; } .v-big { font-size:34px; letter-spacing:var(--track-tight); } .v-now .v-say { font-size:13px; -webkit-line-clamp:5; line-clamp:5; }
+      .v-now { grid-template-columns:1fr; padding-bottom:18px; } .v-big { font-size:34px; letter-spacing:var(--track-tight); } .v-now .v-say { font-size:14px; -webkit-line-clamp:8; line-clamp:8; }
       .v-names { gap:6px; } .v-names button { padding:10px 0; min-height:44px; } .v-names .p-title { display:none; } .v-num { font-size:12px; }
       .v-about { grid-template-columns:1fr; padding:44px 22px 0; }
       .v-no { display:none; }
       .v-top, .v-low { left:max(22px, env(safe-area-inset-left)); right:max(22px, env(safe-area-inset-right)); }
       .ph-hero-text, .pv-lead-text { left:max(20px, env(safe-area-inset-left)); right:max(20px, env(safe-area-inset-right)); }
+    }
+    /* Tablets held upright get the phone layout, with words to suit the bigger screen and lines that aren't too long to read */
+    @media (min-width:600px) and (max-width:900px) and (min-height:600px) {
+      :root { --small:12px; --words:16px; }
+      .v-now .v-say, .fp .now p.say, .fp .cr li, .pv-side .pv-text { font-size:16px; }
+      .v-now .v-say, .fp .now p.say { max-width:62ch; }
+      .fp .part .body, .fp .part.words:not(.free)>div, .about-body { font-size:18px; }
+      .fp .thing.text { font-size:calc(18px*min(var(--fs,1),1.8)); }
+      .fp .thing.small { font-size:calc(16px*min(var(--fs,1),1.8)); }
+      .fp .thing.large { font-size:calc(26px*min(var(--fs,1),1.8)); }
+      .fp .thing .body { font-size:1em; max-width:62ch; }
+      .v-big { font-size:46px; }
+      .landing-titles .landing-title { font-size:34px; }
     }
 </style>
 </head>
@@ -1903,6 +1920,8 @@
     /* ── NAV scroll state + active section + back-to-top ── */
     const nav = document.getElementById('nav');
     const backTop = document.getElementById('back-top');
+    const phoneWide = window.matchMedia('(max-width: 900px)');
+    let backWas = 0, goingUp = false;
     const navSections = ['photography','videography','film','about','contact'];
     const navLinkEls  = {};
     document.querySelectorAll('.nav-links a').forEach(a => {
@@ -1913,7 +1932,9 @@
     window.addEventListener('scroll', () => {
       nav.classList.toggle('scrolled', scrollY > 40);
       /* Back to top visibility */
-      if (backTop) backTop.classList.toggle('vis', scrollY > (photoSection.classList.contains('over') ? photoSection.offsetTop + innerHeight * .6 : 600));   /* not over the first photo, where the group links are */
+      /* not over the first photo, where the group links are. On phones it would cover the words under the photos, so there it comes when you scroll back up */
+      if (Math.abs(scrollY - backWas) > 6) { goingUp = scrollY < backWas; backWas = scrollY; }
+      if (backTop) backTop.classList.toggle('vis', (goingUp || !phoneWide.matches) && scrollY > (photoSection.classList.contains('over') ? photoSection.offsetTop + innerHeight * .6 : 600));
       /* Active nav section */
       let current = '';
       for (const id of navSections) {
@@ -2619,7 +2640,9 @@
     /* Vimeo: a silent loop on video slides, only while that slide is showing; the full player (see watch) with sound on request */
     const vimeo = (id, silent) => { const e = document.createElement('iframe'); e.allow = 'autoplay; fullscreen; picture-in-picture'; e.title = 'Video'; e.onload = () => setTimeout(() => e.classList.add('on'), silent ? 700 : 100);
       e.src = `https://player.vimeo.com/video/${id.split('/')[0]}?${id.includes('/') ? `h=${id.split('/')[1]}&` : ''}dnt=1&autoplay=1&` + (silent ? 'background=1&loop=1&muted=1' : 'title=0&byline=0&portrait=0&color=f2ede5'); return e; };
-    const movie = (id, silent) => { const v = document.createElement('video'); v.src = id.slice(5); v.playsInline = true; v.loop = v.muted = silent; v.controls = !silent; v.oncanplay = () => v.classList.add('on'); v.play().catch(() => {}); return v; };
+    /* a phone saving its battery won't start a clip by itself: the still stays, without the phone's own play sign on it */
+    const start = v => v.play().catch(e => { if (e.name === 'NotAllowedError' && !v.controls) { v.kept = true; v.classList.remove('on'); } });
+    const movie = (id, silent) => { const v = document.createElement('video'); v.src = id.slice(5); v.playsInline = true; v.loop = v.muted = silent; v.controls = !silent; v.oncanplay = () => { if (!v.kept) v.classList.add('on'); }; v.onplaying = () => { v.kept = false; v.classList.add('on'); }; start(v); return v; };
     function loops() { parts.forEach((q, k) => $$('.clip', q.el).forEach(e => { const box = $('.shot', e), id = q.p.items[+e.dataset.it].vimeo, file = id.startsWith('file:'), has = $('iframe,video', box), want = id && k === part && !light && page.classList.contains('open') && !$('#player.open'); if (want && !has) box.append((file ? movie : vimeo)(id, true)); if (!want && has) has.remove(); })); backs(); }
     /* moving backgrounds: the next slide's one loads ahead and waits, only the one on screen plays. A slide can have its own clip for phones */
     const tallNow = matchMedia('(orientation:portrait)'); tallNow.addEventListener('change', () => { if (parts.length) backs(); });
@@ -2627,7 +2650,7 @@
     function backs() { parts.forEach((q, k) => { const file = tallNow.matches && q.p.tallLoop || q.p.loop; if (!file && !q.p.tallLoop) return; const near = () => !light && page.classList.contains('open') && Math.abs(k - part) <= 1; let v = $('video', q.pic); if (v && v.dataset.f !== file) { v.remove(); v = null; }
       const still = $('img', q.pic); if (still && !still.complete) { ['load', 'error'].forEach(n => still.addEventListener(n, () => setTimeout(backs), { once:true })); return; }   /* the still comes first, then its video */
       if (file && near() && !v) { v = movie(file, true); v.dataset.f = file; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true'); q.pic.append(v); } if (!v) return;
-      if (k === part && near() && !$('#player.open')) v.play().catch(() => {}); else v.pause(); if (!near()) setTimeout(() => { if (!near()) v.remove(); }, 1200); }); }
+      if (k === part && near() && !$('#player.open')) start(v); else v.pause(); if (!near()) setTimeout(() => { if (!near()) v.remove(); }, 1200); }); }
     function play(id) { if (!id.startsWith('file:')) return watch(id); box.classList.remove('vid', 'paused'); $('#player .frame').replaceChildren(movie(id)); upPlayer(); }
     function upPlayer() { if ($('#player.open')) return; $('#player').classList.add('open'); page.inert = true; document.body.style.overflow = 'hidden'; loops(); openLayer('player', $(box.classList.contains('vid') ? '[data-do=pause]' : '[data-stop]', box)); }
 
